@@ -76,6 +76,20 @@
 
 /* ---------- pick / gap : grosses étiquettes de choix ---------- */
 
+.spl-definition {
+  margin: 0;
+  padding: 14px 18px;
+  max-width: 320px;
+  border-radius: 18px;
+  background: #fff6e0;
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink, #3d2c1e);
+}
+
 .spl-choices {
   display: flex;
   flex-wrap: wrap;

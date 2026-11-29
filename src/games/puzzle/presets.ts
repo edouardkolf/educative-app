@@ -95,10 +95,11 @@ export const PUZZLE_PRESET_PARAMS: { [G in PuzzleGameId]: Record<PuzzlePreset, P
     medium: { size: 5, mode: 'trace', minPath: 10 },
     hard: { size: 6, mode: 'trace', minPath: 14 },
   },
-  // Mots invariables (CE1) : le choix multiple des niveaux ce1-mots-sN-1, -3 et -4 de la carte, sur les
-  // 40 mots des séries 1 à 8. L'écran remplace `words` par le mot tiré (pondéré par les erreurs).
+  // Mots invariables (CE1) : la bonne orthographe parmi 4 (3 fausses), sur les 40 mots des séries 1 à 8.
+  // L'écran remplace `words` par le mot tiré (pondéré par les erreurs) et intercale une manche sur deux en
+  // mode « usage » (phrase à trou ou définition, 4 mots bien écrits), quelle que soit la difficulté.
   words: {
-    easy: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 3, closeness: 1 },
+    easy: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 4, closeness: 1 },
     medium: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 4, closeness: 2 },
     hard: { words: [...WORD_IDS], mode: 'pick', sentence: false, choices: 4, closeness: 3 },
   },

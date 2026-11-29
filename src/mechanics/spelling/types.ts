@@ -65,6 +65,14 @@ export interface TilesRoundData extends SpellingRoundBase {
   tiles: string[];
 }
 
-export type SpellingRoundData = PickRoundData | GapRoundData | TilesRoundData;
+export interface UsageRoundData extends SpellingRoundBase {
+  mode: 'usage';
+  /** Définition à la place de la phrase (une des deux, jamais les deux). */
+  definition?: string;
+  /** Le mot et ses pièges, tous bien écrits. */
+  choices: SpellingChoiceOption[];
+}
+
+export type SpellingRoundData = PickRoundData | GapRoundData | TilesRoundData | UsageRoundData;
 
 export type { SpellingParams };

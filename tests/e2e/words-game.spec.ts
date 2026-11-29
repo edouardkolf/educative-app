@@ -55,7 +55,7 @@ async function longPress(page: Page, locator: Locator, ms: number): Promise<void
 
 const round = (page: Page): Locator => page.locator('.play-round[data-answer]');
 
-test('mots invariables : une erreur puis la bonne réponse, mot suivant différent, mot à retravailler côté parent', async ({
+test('mots invariables : orthographe puis usage en alternance, une erreur compte côté parent', async ({
   page,
 }) => {
   test.slow();
@@ -68,10 +68,11 @@ test('mots invariables : une erreur puis la bonne réponse, mot suivant différe
   await page.getByTestId('puzzle-play').click();
   await expect(page.getByTestId('puzzle')).toHaveAttribute('data-phase', 'play');
 
-  // ★ : trois propositions, avec la phrase.
+  // Manche 1, orthographe : 4 propositions dont 3 fausses, avec la phrase.
   const answer = (await round(page).getAttribute('data-answer'))!;
+  await expect(page.locator('.spl-view')).toHaveAttribute('data-mode', 'pick');
   const choices = page.locator('.puzzle-stage [data-choice]');
-  await expect(choices).toHaveCount(3);
+  await expect(choices).toHaveCount(4);
   await expect(page.locator('.spl-sentence')).toBeVisible();
 
   const wrong = page.locator(`.puzzle-stage [data-choice]:not([data-choice="${answer}"])`).first();
@@ -80,8 +81,17 @@ test('mots invariables : une erreur puis la bonne réponse, mot suivant différe
   await page.locator(`.puzzle-stage [data-choice="${answer}"]`).click();
   await expect(page.getByTestId('puzzle-solved')).toHaveAttribute('data-count', '1');
 
-  // Nouvelle manche, jamais le même mot deux fois de suite.
-  await expect(round(page)).not.toHaveAttribute('data-answer', answer, { timeout: 5000 });
+  // Manche 2, usage : un autre mot, à retrouver parmi 4 mots bien écrits (phrase à trou ou définition).
+  await expect(page.locator('.spl-view')).toHaveAttribute('data-mode', 'usage', { timeout: 5000 });
+  await expect(round(page)).not.toHaveAttribute('data-answer', answer);
+  await expect(choices).toHaveCount(4);
+  await expect(page.locator('.spl-sentence, [data-testid="spl-definition"]')).toHaveCount(1);
+  const second = (await round(page).getAttribute('data-answer'))!;
+  await page.locator(`.puzzle-stage [data-choice="${second}"]`).click();
+  await expect(page.getByTestId('puzzle-solved')).toHaveAttribute('data-count', '2');
+
+  // Manche 3 : retour à l'orthographe.
+  await expect(page.locator('.spl-view')).toHaveAttribute('data-mode', 'pick', { timeout: 5000 });
 
   await backToProfiles(page);
   await longPress(page, page.getByTestId('parent-access'), 2100);

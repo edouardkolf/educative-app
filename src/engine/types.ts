@@ -284,9 +284,11 @@ export interface SpellingParams {
   /**
    * "pick" : choisir la bonne orthographe parmi des variantes fautives plausibles ;
    * "gap" : choisir les lettres manquantes du mot (ex. au__itôt → ss / s / c) ;
-   * "tiles" : reconstituer le mot en tapant des étiquettes-lettres dans l'ordre, puis valider.
+   * "tiles" : reconstituer le mot en tapant des étiquettes-lettres dans l'ordre, puis valider ;
+   * "usage" : retrouver le mot, parmi des mots de la liste tous bien écrits, d'après une phrase à trou ou
+   * sa définition (jeu « Mots invariables » du hub ; pas dans les niveaux de la carte).
    */
-  mode: 'pick' | 'gap' | 'tiles';
+  mode: 'pick' | 'gap' | 'tiles' | 'usage';
   /** Affiche une phrase d'exemple où le mot est remplacé par un trou (sens + contexte). */
   sentence: boolean;
   /** pick / gap : nombre de propositions (2 à 4). */

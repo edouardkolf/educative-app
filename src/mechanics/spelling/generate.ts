@@ -1,6 +1,7 @@
 // Génération pure des manches de la mécanique « orthographe ». Aucun DOM, aucun stockage.
 import type { ChoiceId, Rng, Round, SpellingParams, WordId } from '../../engine/types';
-import type { Closeness, GapRoundData, PickRoundData, SpellingRoundData, TilesRoundData } from './types';
+import type { Closeness, GapRoundData, PickRoundData, SpellingRoundData, TilesRoundData, UsageRoundData } from './types';
+import { WORD_USAGE } from './usage';
 import { WORDS } from './words';
 
 const MIN_CHOICES = 2;
@@ -51,6 +52,20 @@ function buildPickRound(wordId: WordId, params: SpellingParams, rng: Rng): PickR
   const wrongs = pickMisspellings(entry.misspellings, wanted - 1, params.closeness, rng);
   const choices = rng.shuffle([entry.text, ...wrongs]).map((text) => ({ id: text as ChoiceId, text }));
   return { mode: 'pick', wordId, word: entry.text, sentence, choices };
+}
+
+// ---------- Mode "usage" ----------
+
+/** Une définition une fois sur deux quand le mot en a une, sinon une de ses phrases à trou. */
+function buildUsageRound(wordId: WordId, params: SpellingParams, rng: Rng): UsageRoundData {
+  const entry = WORDS[wordId];
+  const usage = WORD_USAGE[wordId];
+  const definition = usage.definition !== undefined && rng.next() < 0.5 ? usage.definition : undefined;
+  const sentence = definition === undefined ? rng.pick(entry.sentences) : undefined;
+  const wanted = clamp(params.choices ?? 4, MIN_CHOICES, MAX_CHOICES);
+  const others = rng.shuffle([...usage.distractors]).slice(0, wanted - 1).map((id) => WORDS[id].text);
+  const choices = rng.shuffle([entry.text, ...others]).map((text) => ({ id: text as ChoiceId, text }));
+  return { mode: 'usage', wordId, word: entry.text, sentence, definition, choices };
 }
 
 // ---------- Mode "gap" ----------
@@ -141,6 +156,10 @@ function buildOneRound(wordId: WordId, params: SpellingParams, rng: Rng): Round<
   if (params.mode === 'gap') {
     const data = buildGapRound(wordId, params, rng);
     return { data, answer: data.missing };
+  }
+  if (params.mode === 'usage') {
+    const data = buildUsageRound(wordId, params, rng);
+    return { data, answer: data.word };
   }
   const data = buildTilesRound(wordId, params, rng);
   return { data, answer: data.word };

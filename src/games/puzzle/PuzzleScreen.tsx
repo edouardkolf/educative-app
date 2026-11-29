@@ -71,6 +71,8 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
   // Jeu « words » : poids de tirage par mot (src/games/words/weights.ts), chargés depuis l'historique.
   const weightsRef = useRef<WordWeights>(new Map());
   const lastWordRef = useRef<string | null>(null);
+  /** Manches lancées : une manche d'orthographe, puis une d'usage (phrase ou définition), en alternance. */
+  const wordRoundsRef = useRef(0);
   /** Résultat de la manche en cours déjà compté dans les poids (une erreur suffit). */
   const outcomeCountedRef = useRef(false);
 
@@ -163,10 +165,15 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
     let params: unknown = PUZZLE_PRESET_PARAMS[game][presetRef.current];
     if (game === 'words') {
       // Un seul mot par manche, tiré au hasard ; un mot raté a plus de chances de revenir.
+      // Une manche sur deux : le mot parmi 4 mots bien écrits, d'après une phrase à trou ou une définition.
       const base = params as SpellingParams;
       const word = pickWeighted(base.words, weightsRef.current, rng, lastWordRef.current);
       lastWordRef.current = word;
-      params = { ...base, words: [word] };
+      const usage = wordRoundsRef.current % 2 === 1;
+      wordRoundsRef.current += 1;
+      params = usage
+        ? { words: [word], mode: 'usage', sentence: true, choices: 4 }
+        : { ...base, words: [word] };
     }
     const [next] = mechanic.generateRounds(params as never, 1, rng);
     if (!next) return;

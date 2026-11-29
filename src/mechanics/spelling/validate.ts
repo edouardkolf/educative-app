@@ -17,7 +17,7 @@ export function validateParams(p: SpellingParams): string[] {
     if (!WORDS[wordId]) errors.push(`Le mot "${wordId}" n'existe pas dans le catalogue.`);
   }
 
-  if (p.mode === 'pick' || p.mode === 'gap') {
+  if (p.mode === 'pick' || p.mode === 'gap' || p.mode === 'usage') {
     if (p.choices === undefined) {
       errors.push('Il manque le nombre de propositions (choices) pour ce mode.');
     } else if (p.choices < MIN_CHOICES || p.choices > MAX_CHOICES) {
@@ -26,7 +26,9 @@ export function validateParams(p: SpellingParams): string[] {
       for (const wordId of p.words) {
         const entry = WORDS[wordId];
         if (!entry) continue;
-        if (p.mode === 'pick') {
+        if (p.mode === 'usage') {
+          if (p.choices > 4) errors.push('Le mode "usage" propose au plus 4 mots.');
+        } else if (p.mode === 'pick') {
           const available = Object.values(entry.misspellings).flat().length;
           if (available < p.choices - 1) {
             errors.push(
