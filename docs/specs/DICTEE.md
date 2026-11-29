@@ -344,8 +344,11 @@ enfant de 7 ans, et aucun homophone non déclaré ne crée d'ambiguïté (car / 
 3. Lancer `npm run validate:content`.
 4. Faire une dictée de cette série sur le téléphone, puis ajouter `say` là où la voix se trompe.
 
-**Séries 5 à 8** (période 2, de « cependant » à « envers »). Il faut la liste exacte de la classe (Q2) : 20 mots, leur
-orthographe et leur découpage. Viennent ensuite 60 phrases à écrire et à écouter. Ces séries n'ont pas de monde.
+**Séries 5 à 8** (période 2, de « cependant » à « envers ») : livrées le 29/11/2026 d'après la photo de la liste de la
+classe (Q2) — s5 cependant, chez, comme, comment, dans ; s6 dedans, dehors, déjà, depuis, dessous ; s7 dessus, devant,
+donc, dont, durant ; s8 encore, enfin, ensuite, entre, envers. Leurs mots sont dans `WORDS` (avec variantes fautives et
+trous, pour le jeu « Mots invariables » du hub), `EXTRA_WORDS` reste vide. Phrases à écouter sur le téléphone (surtout
+donc et dont). Ces séries n'ont pas de monde sur la carte.
 
 **Clavier** (`keyboard-layout.ts`) :
 - `KEY_ROWS` : les 5 rangées de lettres du §2.2, puis `["'", "-"]` ;

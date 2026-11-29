@@ -246,7 +246,7 @@
     },
     "compareForm": {"enum": ["numbers", "sum-vs-number", "sums"]},
     "intRange": {"type": "object", "required": ["min", "max"], "additionalProperties": false, "properties": {"min": {"type": "integer", "minimum": 0, "maximum": 999}, "max": {"type": "integer", "minimum": 0, "maximum": 999}}},
-    "wordId": {"enum": ["apres", "aupres", "aussi", "aussitot", "assez", "afin", "aujourdhui", "autour", "autant", "autrefois", "alors", "autrement", "avant", "avec", "beaucoup", "bien", "bientot", "car", "ceci", "cela"]},
+    "wordId": {"enum": ["apres", "aupres", "aussi", "aussitot", "assez", "afin", "aujourdhui", "autour", "autant", "autrefois", "alors", "autrement", "avant", "avec", "beaucoup", "bien", "bientot", "car", "ceci", "cela", "cependant", "chez", "comme", "comment", "dans", "dedans", "dehors", "deja", "depuis", "dessous", "dessus", "devant", "donc", "dont", "durant", "encore", "enfin", "ensuite", "entre", "envers"]},
     "compareParams": {
       "type": "object",
       "description": "Comparer deux quantités écrites et taper <, = ou >.",

@@ -142,6 +142,7 @@ function renderRoute(route: Route, profile: Profile | null) {
     case 'memory':
     case 'order':
     case 'maze':
+    case 'words':
       return profile ? <PuzzleScreen game={route.name} key={route.name} /> : null;
     case 'parent':
       return <ParentSpace path={route.path} />;

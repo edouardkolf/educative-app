@@ -8,4 +8,9 @@ export const DICTATION_SERIES: readonly DictationSeries[] = [
   { id: 's2', number: 2, world: 'sea', words: ['aupres', 'aussi', 'aussitot', 'autant', 'autour'] },
   { id: 's3', number: 3, world: 'mountain', words: ['autrefois', 'autrement', 'avant', 'avec', 'beaucoup'] },
   { id: 's4', number: 4, world: 'clouds', words: ['bien', 'bientot', 'car', 'ceci', 'cela'] },
+  // Période 2 : pas de monde sur la carte.
+  { id: 's5', number: 5, words: ['cependant', 'chez', 'comme', 'comment', 'dans'] },
+  { id: 's6', number: 6, words: ['dedans', 'dehors', 'deja', 'depuis', 'dessous'] },
+  { id: 's7', number: 7, words: ['dessus', 'devant', 'donc', 'dont', 'durant'] },
+  { id: 's8', number: 8, words: ['encore', 'enfin', 'ensuite', 'entre', 'envers'] },
 ];

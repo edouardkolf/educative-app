@@ -39,7 +39,7 @@ Les mots viennent de la liste de la classe (période 1), **une série par monde*
 | Montagne | 3 | autrefois, autrement, avant, avec, beaucoup |
 | Nuages | 4 | bien, bientôt, car, ceci, cela |
 
-Les séries 5 à 8 (période 2 : cependant… envers) attendront un cinquième monde.
+Les séries 5 à 8 (période 2 : cependant… envers) sont dans la dictée quotidienne ; sur la carte, elles attendront un cinquième monde.
 
 Chaque série suit les mêmes quatre marches, réparties dans son monde :
 
@@ -199,9 +199,23 @@ La carte entraîne à **reconnaître** l'orthographe ; la dictée entraîne à l
 - Elle écrit avec un **clavier intégré** en ordre alphabétique, accents compris (à, â, ç, é, è, ê, î, ô, ù).
 - **Correction immédiate** : juste, le mot suivant arrive ; faux, elle voit sa saisie barrée et le mot juste, puis
   le **réécrit lettre à lettre**, guidée. Sa saisie fausse s'efface dès la première lettre réécrite.
-- Séries disponibles : s1 à s4, les mêmes mots que les mondes de la carte. **Les séries 5 à 8 attendent la liste
-  exacte de la classe** (période 2, de « cependant » à « envers »).
+- Séries disponibles : s1 à s8. s1 à s4 ont les mêmes mots que les mondes de la carte ; s5 à s8 (période 2, de
+  « cependant » à « envers », d'après la liste de la classe du 29/11/2026) n'existent que dans la dictée.
 - **À observer dans les statistiques** : les mots fragiles (dernière tentative fausse, ou 2 fausses sur les 3
   dernières), avec les graphies qu'elle a écrites.
 
 Détails : `docs/specs/DICTEE.md`. Contenu : `docs/CONTENU.md`.
+
+## Jeu libre « Mots invariables » (hub, 29/11/2026)
+
+Demande du PM : « un jeu avec le choix multiple (le même qui existe), accessible depuis le hub, où les mots sont proposés
+au hasard, et si elle a faux, tu augmentes la proba de réapparition ».
+
+- Jeu libre du hub CE1 (route `#/words`), joué par `PuzzleScreen` avec la mécanique `spelling` en mode `pick` ; store
+  `puzzles` (`game: 'words'`, `wordId` du mot de la manche). Une manche = un mot.
+- Les 40 mots des séries 1 à 8. Difficulté : ★ 3 choix, phrase, variantes grossières ; ★★ 4 choix, phrase, variantes
+  moyennes ; ★★★ 4 choix, sans phrase, variantes subtiles (les marches 1, 3 et 4 de la carte).
+- Tirage pondéré (`src/games/words/weights.ts`) : poids 1 au départ ; une manche avec au moins une erreur ajoute 5
+  (plafond 16) ; une réussite du premier coup divise le poids par deux (jamais sous 1). Jamais deux fois le même mot
+  de suite. Les poids se recalculent depuis l'historique du profil : ils survivent d'une partie à l'autre.
+- Fiche enfant : « Mots qui reviennent plus souvent » (mot, nombre d'erreurs, poids).

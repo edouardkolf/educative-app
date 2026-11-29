@@ -57,6 +57,15 @@ export const GAMES: readonly GameDefinition[] = [
     store: 'dictations',
     checkAvailability: checkDictationAvailability,
   },
+  // Mots invariables : le choix multiple de la carte, sur les 40 mots ; un mot raté revient plus souvent.
+  {
+    id: 'words',
+    route: { name: 'words' },
+    parentLabel: 'Mots invariables',
+    tileLabel: 'Mots invariables',
+    defaultTracks: ['ce1'],
+    store: 'puzzles',
+  },
   {
     id: 'coloring',
     route: { name: 'coloring' },

@@ -9,6 +9,7 @@ import { ColoringStats } from '../games/coloring/ColoringStats';
 import { DictationStats } from '../games/dictation/DictationStats';
 import { HangmanStats } from '../games/hangman/HangmanStats';
 import { PuzzleStats } from '../games/puzzle/PuzzleStats';
+import { WordsStats } from '../games/words/WordsStats';
 import { ReadingStats } from '../games/reading/ReadingStats';
 import { TicTacToeStats } from '../games/tictactoe/TicTacToeStats';
 import {
@@ -291,6 +292,7 @@ export function ChildStats(props: { profileId: string }) {
     memory: puzzles.filter((r) => r.game === 'memory'),
     order: puzzles.filter((r) => r.game === 'order'),
     maze: puzzles.filter((r) => r.game === 'maze'),
+    words: puzzles.filter((r) => r.game === 'words'),
   };
   const groups: Array<{ key: string; label: string; testId: string; summary: GroupSummary }> =
     groupBy === 'skill'
@@ -417,6 +419,12 @@ export function ChildStats(props: { profileId: string }) {
             {game.id === 'reading' && <ReadingStats profile={profile} records={records as ReadingRecord[]} />}
             {(game.id === 'guess-number' || game.id === 'code-breaker' || game.id === 'robot' || game.id === 'memory' || game.id === 'order' || game.id === 'maze') && (
               <PuzzleStats profile={profile} records={records as PuzzleRecord[]} />
+            )}
+            {game.id === 'words' && (
+              <>
+                <PuzzleStats profile={profile} records={records as PuzzleRecord[]} />
+                <WordsStats records={records as PuzzleRecord[]} />
+              </>
             )}
           </section>
         );

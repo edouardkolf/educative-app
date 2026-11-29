@@ -93,27 +93,28 @@ test('hub MS : carte, coloriage, lecture, robot, memory, ranger et labyrinthe (p
 
 // ==================== 2. Hub d'un enfant CE1 : carte + 6 jeux, grille de 3 colonnes ====================
 
-test('hub CE1 : carte, dictée, morpion, pendu et les trois jeux de logique, en 3 colonnes sans défiler', async ({
+test('hub CE1 : carte, dictée, mots invariables, morpion, pendu et les trois jeux de logique, en 3 colonnes sans défiler', async ({
   page,
 }) => {
   await onboardWithChild(page, 'Timéo', 'ce1');
   await chooseProfile(page, 'Timéo');
 
   const hub = page.getByTestId('hub');
-  for (const id of ['map', 'dictation', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']) {
+  for (const id of ['map', 'dictation', 'words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']) {
     await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
   }
   await expect(hub.getByTestId('hub-tile-coloring')).toHaveCount(0);
-  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '7');
+  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '8');
   await expect(hub).toHaveText(''); // toujours aucun texte visible
   const cols = await page
     .locator('.hub-tiles')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   expect(cols).toBe(3);
-  // 7 tuiles : la carte s'étend sur les 3 colonnes (pas de trou), JEUX-LOGIQUE.md §5.
+  // 8 tuiles : la carte s'étend sur 2 colonnes (pas de trou), JEUX-LOGIQUE.md §5.
   const mapBox = await hub.getByTestId('hub-tile-map').boundingBox();
   const gridBox = await page.locator('.hub-tiles').boundingBox();
-  expect(mapBox!.width).toBeGreaterThan(gridBox!.width * 0.9);
+  expect(mapBox!.width).toBeGreaterThan(gridBox!.width * 0.6);
+  expect(mapBox!.width).toBeLessThan(gridBox!.width * 0.9);
   const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight);
   expect(scrolls).toBe(false);
 });

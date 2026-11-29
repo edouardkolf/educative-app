@@ -289,8 +289,8 @@ test('choix de série : 4 cartes ; s2 tire 10 mots ; la voix dit mot, phrase, mo
   await page.getByTestId('hub-tile-dictation').click();
 
   const cards = page.locator('.dict-series-card');
-  await expect(cards).toHaveCount(4);
-  for (let i = 0; i < 4; i += 1) {
+  await expect(cards).toHaveCount(8);
+  for (let i = 0; i < 8; i += 1) {
     await expect(cards.nth(i).locator('.dict-series-card__words')).not.toHaveText('');
   }
 

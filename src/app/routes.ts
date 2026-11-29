@@ -16,12 +16,13 @@ export type Route =
   | { name: 'memory' }
   | { name: 'order' }
   | { name: 'maze' }
+  | { name: 'words' }
   | { name: 'locked' }
   /** Espace parent : `path` = segments après "#/parent", interprétés par le module parent. */
   | { name: 'parent'; path: string[] };
 
 /** Jeux hors parcours : une route du même nom par jeu (registre : src/games/index.ts). */
-export const GAME_ROUTES = ['dictation', 'coloring', 'tictactoe', 'hangman', 'reading', 'guess-number', 'code-breaker', 'robot', 'memory', 'order', 'maze'] as const;
+export const GAME_ROUTES = ['dictation', 'coloring', 'tictactoe', 'hangman', 'reading', 'guess-number', 'code-breaker', 'robot', 'memory', 'order', 'maze', 'words'] as const;
 export type GameRouteName = (typeof GAME_ROUTES)[number];
 
 export function isGameRoute(name: string): name is GameRouteName {
@@ -70,6 +71,8 @@ export function parseHash(hash: string): Route {
       return { name: 'order' };
     case 'maze':
       return { name: 'maze' };
+    case 'words':
+      return { name: 'words' };
     case 'locked':
       return { name: 'locked' };
     case 'parent':
@@ -111,6 +114,8 @@ export function toHash(route: Route): string {
       return '#/order';
     case 'maze':
       return '#/maze';
+    case 'words':
+      return '#/words';
     case 'locked':
       return '#/locked';
     case 'parent':

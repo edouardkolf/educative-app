@@ -4,7 +4,7 @@ import { WORD_IDS } from '../../engine/types';
 import { WORDS } from '../../mechanics/spelling/words';
 import type { DictationWord, DictationWordId } from './types';
 
-/** Mots propres à la dictée (séries 5-8, homophones) : vide en V1, complété par D9 (période 2). */
+/** Mots propres à la dictée (homophones…) ; les séries 1 à 8 viennent toutes de `WORDS`. */
 export const EXTRA_WORDS: readonly DictationWord[] = [];
 
 /** Ajoute `say` ou `homophones` à des mots déjà dans `WORDS`, sans dupliquer `text`/`sentences`. */

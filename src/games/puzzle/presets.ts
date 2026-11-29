@@ -1,6 +1,16 @@
 // Difficultés des trois jeux libres de logique (docs/specs/JEUX-LOGIQUE.md §4) : un jeu de paramètres de la
 // mécanique par palier (1, 2 ou 3 étoiles), contrôlé par le même validateur que les niveaux.
-import type { CodeBreakerParams, GuessNumberParams, MazeParams, MemoryParams, OrderParams, RobotParams } from '../../engine/types';
+import {
+  WORD_IDS,
+  type CodeBreakerParams,
+  type GuessNumberParams,
+  type MazeParams,
+  type MechanicId,
+  type MemoryParams,
+  type OrderParams,
+  type RobotParams,
+  type SpellingParams,
+} from '../../engine/types';
 import type { PuzzleGameId, PuzzlePreset } from '../../storage/puzzles';
 
 export interface PuzzleParamsMap {
@@ -10,7 +20,19 @@ export interface PuzzleParamsMap {
   memory: MemoryParams;
   order: OrderParams;
   maze: MazeParams;
+  words: SpellingParams;
 }
+
+/** Mécanique jouée par chaque jeu libre (son id, sauf « words » qui joue l'orthographe). */
+export const PUZZLE_MECHANIC: Record<PuzzleGameId, MechanicId> = {
+  'guess-number': 'guess-number',
+  'code-breaker': 'code-breaker',
+  robot: 'robot',
+  memory: 'memory',
+  order: 'order',
+  maze: 'maze',
+  words: 'spelling',
+};
 
 export const PUZZLE_PRESET_PARAMS: { [G in PuzzleGameId]: Record<PuzzlePreset, PuzzleParamsMap[G]> } = {
   'guess-number': {
@@ -72,5 +94,12 @@ export const PUZZLE_PRESET_PARAMS: { [G in PuzzleGameId]: Record<PuzzlePreset, P
     easy: { size: 4, mode: 'tap', minPath: 6 },
     medium: { size: 5, mode: 'trace', minPath: 10 },
     hard: { size: 6, mode: 'trace', minPath: 14 },
+  },
+  // Mots invariables (CE1) : le choix multiple des niveaux ce1-mots-sN-1, -3 et -4 de la carte, sur les
+  // 40 mots des séries 1 à 8. L'écran remplace `words` par le mot tiré (pondéré par les erreurs).
+  words: {
+    easy: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 3, closeness: 1 },
+    medium: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 4, closeness: 2 },
+    hard: { words: [...WORD_IDS], mode: 'pick', sentence: false, choices: 4, closeness: 3 },
   },
 };
