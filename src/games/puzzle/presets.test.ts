@@ -7,9 +7,8 @@ import { validateMemory } from '../../mechanics/memory/validate';
 import { validateOrder } from '../../mechanics/order/validate';
 import { validateGuessNumber } from '../../mechanics/guess-number/validate';
 import { validateRobot } from '../../mechanics/robot/validate';
-import { validateParams as validateSpelling } from '../../mechanics/spelling/validate';
-import { PUZZLE_GAMES, PUZZLE_PRESETS } from '../../storage/puzzles';
-import { PUZZLE_MECHANIC, PUZZLE_PRESET_PARAMS } from './presets';
+import { PUZZLE_PRESETS } from '../../storage/puzzles';
+import { PRESET_GAMES, PUZZLE_PRESET_PARAMS } from './presets';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const validators: Record<string, (params: any) => string[]> = {
@@ -19,11 +18,10 @@ const validators: Record<string, (params: any) => string[]> = {
   memory: validateMemory,
   order: validateOrder,
   maze: validateMaze,
-  words: validateSpelling,
 };
 
 describe('PUZZLE_PRESET_PARAMS', () => {
-  for (const game of PUZZLE_GAMES) {
+  for (const game of PRESET_GAMES) {
     for (const preset of PUZZLE_PRESETS) {
       describe(`${game} / ${preset}`, () => {
         const params = PUZZLE_PRESET_PARAMS[game][preset];
@@ -33,7 +31,7 @@ describe('PUZZLE_PRESET_PARAMS', () => {
         });
 
         it('génère une manche pour 20 graines', () => {
-          const mechanic = getMechanic(PUZZLE_MECHANIC[game])!;
+          const mechanic = getMechanic(game)!;
           for (let seed = 1; seed <= 20; seed++) {
             const rounds = mechanic.generateRounds(params as never, 1, createRng(seed));
             expect(rounds).toHaveLength(1);

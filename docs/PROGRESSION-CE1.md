@@ -222,3 +222,21 @@ au hasard, et si elle a faux, tu augmentes la proba de réapparition ».
   (plafond 16) ; une réussite du premier coup divise le poids par deux (jamais sous 1). Jamais deux fois le même mot
   de suite. Les poids se recalculent depuis l'historique du profil : ils survivent d'une partie à l'autre.
 - Fiche enfant : « Mots qui reviennent plus souvent » (mot, nombre d'erreurs, poids).
+
+## « Mots invariables » : mission du jour, tableau, calendrier (30/11/2026)
+
+Demande du PM (sa fille s'ennuie vite et vit l'exercice comme une corvée) ; maquettes validées. Écran
+`src/games/words/WordsScreen.tsx` (plus `PuzzleScreen`), plus d'étoiles de difficulté.
+
+- **Accueil du jeu** : mission du jour (médailles bronze 10, argent 20, or 30 questions réussies dans la journée),
+  frise de la semaine, aperçu du tableau.
+- **Mission** : 10 questions par palier, puis « Encore 10 » jusqu'à l'or ; après l'or, on peut rejouer sans médaille.
+  Une question sur deux : orthographe (4 propositions, 3 fausses ; variantes plus subtiles quand le mot est su),
+  puis usage (phrase à trou ou définition). Tirage pondéré par les erreurs, inchangé.
+- **Fin de mission** : médaille, réponses justes du premier coup, mots devenus verts, mots à retravailler.
+- **Tableau** : 40 mots par série. Gris = pas encore vu ; orange = j'apprends ; vert = je sais (juste du premier
+  coup sur `MASTERY_DAYS` = 3 jours différents, sans erreur entre) ; violet = à revoir (su, puis raté).
+- **Calendrier** : la semaine jour par jour (médaille, questions, mots devenus verts à déplier), puis les semaines
+  d'avant en frises.
+- Règles pures et testées : `src/games/words/progress.ts`.
+

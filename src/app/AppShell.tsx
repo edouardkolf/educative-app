@@ -18,6 +18,7 @@ import { TicTacToeScreen } from '../games/tictactoe/TicTacToeScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
 import { ReadingScreen } from '../games/reading/ReadingScreen';
 import { PuzzleScreen } from '../games/puzzle/PuzzleScreen';
+import { WordsScreen } from '../games/words/WordsScreen';
 
 export function AppShell() {
   // Premier rendu : pose `history.state.depth = 0` si l'entrée courante n'en a pas encore (HUB.md §4.1).
@@ -139,8 +140,9 @@ function renderRoute(route: Route, profile: Profile | null) {
     case 'memory':
     case 'order':
     case 'maze':
-    case 'words':
       return profile ? <PuzzleScreen game={route.name} key={route.name} /> : null;
+    case 'words':
+      return profile ? <WordsScreen /> : null;
     case 'parent':
       return <ParentSpace path={route.path} />;
     default:

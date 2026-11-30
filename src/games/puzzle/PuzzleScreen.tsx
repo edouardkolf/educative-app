@@ -6,16 +6,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { returnTo } from '../../app/routes';
 import { useProfile } from '../../app/context';
 import { createRng } from '../../engine/rng';
-import { MISS, type ChoiceId, type Round, type SpellingParams } from '../../engine/types';
+import { MISS, type ChoiceId, type Round } from '../../engine/types';
 import { getMechanic } from '../../mechanics';
 import {
   abandonPuzzle,
   completePuzzle,
-  listPuzzles,
   PUZZLE_PRESETS,
   recordPuzzleMiss,
   startPuzzle,
-  type PuzzleGameId,
   type PuzzlePreset,
 } from '../../storage/puzzles';
 import type { GameEndReason } from '../../storage/types';
@@ -25,13 +23,11 @@ import { IconButton } from '../../ui/IconButton';
 import { playError, playSuccess, playTap } from '../../ui/sound';
 import { useActiveClock } from '../useActiveClock';
 import { useSoftEnd } from '../useSoftEnd';
-import { PUZZLE_MECHANIC, PUZZLE_PRESET_PARAMS } from './presets';
-import { outcomesFromRecords } from '../words/history';
-import { applyOutcome, computeWeights, pickWeighted, type WordWeights } from '../words/weights';
+import { PUZZLE_PRESET_PARAMS, type PresetGameId } from './presets';
 import './puzzle.css';
 
 export interface PuzzleScreenProps {
-  game: PuzzleGameId;
+  game: PresetGameId;
 }
 
 const DEFAULT_SOLVED_DELAY_MS = 900;
@@ -50,7 +46,7 @@ const STAR_COUNT: Record<PuzzlePreset, number> = { easy: 1, medium: 2, hard: 3 }
 
 export function PuzzleScreen({ game }: PuzzleScreenProps) {
   const { profile } = useProfile();
-  const mechanic = getMechanic(PUZZLE_MECHANIC[game]);
+  const mechanic = getMechanic(game);
   const [phase, setPhase] = useState<'choose' | 'play'>('choose');
   const [preset, setPreset] = useState<PuzzlePreset>('easy');
   const [round, setRound] = useState<Round<unknown> | null>(null);
@@ -68,34 +64,6 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
   const timersRef = useRef(new Set<number>());
   const unmountedRef = useRef(false);
   const clock = useActiveClock();
-  // Jeu « words » : poids de tirage par mot (src/games/words/weights.ts), chargés depuis l'historique.
-  const weightsRef = useRef<WordWeights>(new Map());
-  const lastWordRef = useRef<string | null>(null);
-  /** Manches lancées : une manche d'orthographe, puis une d'usage (phrase ou définition), en alternance. */
-  const wordRoundsRef = useRef(0);
-  /** Résultat de la manche en cours déjà compté dans les poids (une erreur suffit). */
-  const outcomeCountedRef = useRef(false);
-
-  useEffect(() => {
-    if (game !== 'words' || !profile) return;
-    let cancelled = false;
-    listPuzzles(profile.id, 'words')
-      .then((records) => {
-        if (!cancelled) weightsRef.current = computeWeights(outcomesFromRecords(records));
-      })
-      .catch((err) => console.error('words history failed', err));
-    return () => {
-      cancelled = true;
-    };
-  }, [game, profile]);
-
-  function countOutcome(wrong: boolean) {
-    const current = roundRef.current;
-    const wordId = currentWordId(current);
-    if (!wordId || outcomeCountedRef.current) return;
-    outcomeCountedRef.current = true;
-    weightsRef.current = applyOutcome(weightsRef.current, { wordId, wrong });
-  }
 
   // Une manche commencée et pas encore remplacée (animation de réussite comprise) est une unité en cours.
   const softEnd = useSoftEnd({
@@ -151,8 +119,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
     slot.started = true;
     setStarted(true);
     enqueue(async () => {
-      const wordId = currentWordId(roundRef.current) ?? undefined;
-      const created = await startPuzzle(profile.id, { game, preset: presetRef.current, wordId });
+      const created = await startPuzzle(profile.id, { game, preset: presetRef.current });
       slot.id = created.id;
     });
   }
@@ -160,24 +127,10 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
   /** Début d'une unité : point de contrôle de la fin douce, puis nouvelle manche (graine nouvelle). */
   function startRound() {
     if (softEnd.checkpoint() || !mechanic) return;
+    const params = PUZZLE_PRESET_PARAMS[game][presetRef.current];
     const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
-    const rng = createRng(seed);
-    let params: unknown = PUZZLE_PRESET_PARAMS[game][presetRef.current];
-    if (game === 'words') {
-      // Un seul mot par manche, tiré au hasard ; un mot raté a plus de chances de revenir.
-      // Une manche sur deux : le mot parmi 4 mots bien écrits, d'après une phrase à trou ou une définition.
-      const base = params as SpellingParams;
-      const word = pickWeighted(base.words, weightsRef.current, rng, lastWordRef.current);
-      lastWordRef.current = word;
-      const usage = wordRoundsRef.current % 2 === 1;
-      wordRoundsRef.current += 1;
-      params = usage
-        ? { words: [word], mode: 'usage', sentence: true, choices: 4 }
-        : { ...base, words: [word] };
-    }
-    const [next] = mechanic.generateRounds(params as never, 1, rng);
+    const [next] = mechanic.generateRounds(params as never, 1, createRng(seed));
     if (!next) return;
-    outcomeCountedRef.current = false;
     slotRef.current = { id: null, started: false, closed: false };
     roundRef.current = next;
     solvedRef.current = false;
@@ -211,7 +164,6 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
       solvedRef.current = true;
       setSolved(true);
       setSolvedCount((n) => n + 1);
-      countOutcome(false);
       playSuccess();
       enqueue(async () => {
         if (slot.closed) return;
@@ -224,7 +176,6 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
     }
     // MISS (budget de coups épuisé) ou tout autre choix : erreur douce, la manche continue.
     playError();
-    countOutcome(true);
     if (choice !== MISS) setWrongChoices((prev) => new Set(prev).add(choice));
     enqueue(async () => {
       if (slot.closed || !slot.id) return;
@@ -320,12 +271,6 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
       </div>
     </div>
   );
-}
-
-/** Mot de la manche (jeu « words ») : les manches de l'orthographe portent `wordId`. */
-function currentWordId(round: Round<unknown> | null): string | null {
-  const data = round?.data as { wordId?: unknown } | undefined;
-  return typeof data?.wordId === 'string' ? data.wordId : null;
 }
 
 function Stars({ count, size }: { count: number; size: number }) {

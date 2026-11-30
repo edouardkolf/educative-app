@@ -1,17 +1,11 @@
 // Difficultés des trois jeux libres de logique (docs/specs/JEUX-LOGIQUE.md §4) : un jeu de paramètres de la
 // mécanique par palier (1, 2 ou 3 étoiles), contrôlé par le même validateur que les niveaux.
-import {
-  WORD_IDS,
-  type CodeBreakerParams,
-  type GuessNumberParams,
-  type MazeParams,
-  type MechanicId,
-  type MemoryParams,
-  type OrderParams,
-  type RobotParams,
-  type SpellingParams,
-} from '../../engine/types';
-import type { PuzzleGameId, PuzzlePreset } from '../../storage/puzzles';
+import type { CodeBreakerParams, GuessNumberParams, MazeParams, MemoryParams, OrderParams, RobotParams } from '../../engine/types';
+import { PUZZLE_GAMES, type PuzzleGameId, type PuzzlePreset } from '../../storage/puzzles';
+
+/** Jeux libres joués par `PuzzleScreen`, à 1, 2 ou 3 étoiles. « words » partage le store mais a son écran. */
+export type PresetGameId = Exclude<PuzzleGameId, 'words'>;
+export const PRESET_GAMES = PUZZLE_GAMES.filter((g): g is PresetGameId => g !== 'words');
 
 export interface PuzzleParamsMap {
   'guess-number': GuessNumberParams;
@@ -20,21 +14,9 @@ export interface PuzzleParamsMap {
   memory: MemoryParams;
   order: OrderParams;
   maze: MazeParams;
-  words: SpellingParams;
 }
 
-/** Mécanique jouée par chaque jeu libre (son id, sauf « words » qui joue l'orthographe). */
-export const PUZZLE_MECHANIC: Record<PuzzleGameId, MechanicId> = {
-  'guess-number': 'guess-number',
-  'code-breaker': 'code-breaker',
-  robot: 'robot',
-  memory: 'memory',
-  order: 'order',
-  maze: 'maze',
-  words: 'spelling',
-};
-
-export const PUZZLE_PRESET_PARAMS: { [G in PuzzleGameId]: Record<PuzzlePreset, PuzzleParamsMap[G]> } = {
+export const PUZZLE_PRESET_PARAMS: { [G in PresetGameId]: Record<PuzzlePreset, PuzzleParamsMap[G]> } = {
   'guess-number': {
     easy: { range: { min: 1, max: 20 }, maxGuesses: 5, input: 'tiles' },
     medium: { range: { min: 1, max: 100 }, maxGuesses: 8, input: 'keypad' },
@@ -94,13 +76,5 @@ export const PUZZLE_PRESET_PARAMS: { [G in PuzzleGameId]: Record<PuzzlePreset, P
     easy: { size: 4, mode: 'tap', minPath: 6 },
     medium: { size: 5, mode: 'trace', minPath: 10 },
     hard: { size: 6, mode: 'trace', minPath: 14 },
-  },
-  // Mots invariables (CE1) : la bonne orthographe parmi 4 (3 fausses), sur les 40 mots des séries 1 à 8.
-  // L'écran remplace `words` par le mot tiré (pondéré par les erreurs) et intercale une manche sur deux en
-  // mode « usage » (phrase à trou ou définition, 4 mots bien écrits), quelle que soit la difficulté.
-  words: {
-    easy: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 4, closeness: 1 },
-    medium: { words: [...WORD_IDS], mode: 'pick', sentence: true, choices: 4, closeness: 2 },
-    hard: { words: [...WORD_IDS], mode: 'pick', sentence: false, choices: 4, closeness: 3 },
   },
 };
