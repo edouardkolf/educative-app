@@ -1,4 +1,9 @@
-# Dictée quotidienne (CE1)
+# Dictée quotidienne (CE1) — retirée le 30/11/2026
+
+> **Retirée de l'app le 30/11/2026** (décision du PM) : le clavier était trop long et trop complexe ; l'enfant
+> cherchait les lettres au lieu de penser à l'orthographe. Le code `src/games/dictation/` est supprimé ; le store
+> `dictations` et son import/export restent, pour ne perdre ni les parties ni les sauvegardes existantes.
+> Les mots s'entraînent dans le jeu « Mots invariables » du hub (docs/PROGRESSION-CE1.md).
 
 Cadre commun : [README.md](README.md), qui fait foi. Hub, routes, session et stockage v2 : [HUB.md](HUB.md).
 Code : `src/games/dictation/`. Voix partagée : `src/ui/voice.ts`. Store : `dictations`.

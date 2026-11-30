@@ -13,7 +13,6 @@ import { LevelPlayer } from '../screens/LevelPlayer';
 import { LockScreen } from '../screens/LockScreen';
 import { ParentSpace } from '../parent/ParentSpace';
 import { Hub } from '../screens/Hub';
-import { DictationScreen } from '../games/dictation/DictationScreen';
 import { ColoringScreen } from '../games/coloring/ColoringScreen';
 import { TicTacToeScreen } from '../games/tictactoe/TicTacToeScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
@@ -126,8 +125,6 @@ function renderRoute(route: Route, profile: Profile | null) {
       return profile ? <SagaMap /> : null;
     case 'play':
       return profile ? <LevelPlayer levelId={route.levelId} /> : null;
-    case 'dictation':
-      return profile ? <DictationScreen /> : null;
     case 'coloring':
       return profile ? <ColoringScreen /> : null;
     case 'tictactoe':

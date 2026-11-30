@@ -4,7 +4,6 @@ import type { GameRouteName, Route } from '../app/routes';
 import { getTrackOrDefault } from '../engine';
 import type { GameRecordBase, GameStoreName, Profile } from '../storage/types';
 import { checkVoice, type VoiceProblem } from '../ui/voice';
-import { checkDictationAvailability } from './dictation/availability';
 
 export type GameId = GameRouteName;
 
@@ -32,7 +31,7 @@ const READING_HINT_BY_PROBLEM: Record<VoiceProblem, string> = {
   'no-offline-voice': 'Voix française absente hors connexion : installez les données vocales Français (France).',
 };
 
-/** « J'apprends à lire » passe entièrement par la voix (LECTURE.md §8.1) : même vérification que la dictée. */
+/** « J'apprends à lire » passe entièrement par la voix (LECTURE.md §8.1). */
 async function checkReadingAvailability(): Promise<Availability> {
   const check = await checkVoice();
   if (check.status === 'muted') {
@@ -48,15 +47,6 @@ async function checkReadingAvailability(): Promise<Availability> {
 }
 
 export const GAMES: readonly GameDefinition[] = [
-  {
-    id: 'dictation',
-    route: { name: 'dictation' },
-    parentLabel: 'Dictée quotidienne',
-    tileLabel: 'Dictée',
-    defaultTracks: ['ce1'],
-    store: 'dictations',
-    checkAvailability: checkDictationAvailability,
-  },
   // Mots invariables : le choix multiple de la carte, sur les 40 mots ; un mot raté revient plus souvent.
   {
     id: 'words',

@@ -8,8 +8,8 @@ describe('defaultGameIds', () => {
     expect(defaultGameIds('ms')).toEqual(['coloring', 'reading', 'robot', 'memory', 'order', 'maze']);
   });
 
-  it("'ce1' donne la dictée, les mots invariables, le morpion, le pendu et les jeux de logique", () => {
-    expect(defaultGameIds('ce1')).toEqual(['dictation', 'words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']);
+  it("'ce1' donne les mots invariables, le morpion, le pendu et les jeux de logique", () => {
+    expect(defaultGameIds('ce1')).toEqual(['words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']);
   });
 
   it('un parcours inconnu se replie sur le premier parcours (ms)', () => {
@@ -20,7 +20,6 @@ describe('defaultGameIds', () => {
 describe('visibleGameIds', () => {
   it('profile.games absent : le défaut du parcours', () => {
     expect(visibleGameIds({ trackId: 'ce1', games: undefined })).toEqual([
-      'dictation',
       'words',
       'tictactoe',
       'hangman',
@@ -43,7 +42,7 @@ describe('visibleGameIds', () => {
   });
 
   it("l'ordre suit le registre, pas celui de `games`", () => {
-    expect(visibleGameIds({ trackId: 'ms', games: ['dictation', 'coloring'] })).toEqual(['dictation', 'coloring']);
+    expect(visibleGameIds({ trackId: 'ms', games: ['coloring', 'words'] })).toEqual(['words', 'coloring']);
   });
 
   it('les ids inconnus et les doublons disparaissent', () => {
@@ -53,19 +52,20 @@ describe('visibleGameIds', () => {
 
 describe('getGame', () => {
   it('renvoie la définition connue, undefined sinon', () => {
-    expect(getGame('dictation')?.id).toBe('dictation');
+    expect(getGame('words')?.id).toBe('words');
+    expect(getGame('dictation')).toBeUndefined();
     expect(getGame('n-importe-quoi')).toBeUndefined();
   });
 });
 
 describe('resolveAvailability', () => {
   const base: Omit<GameDefinition, 'checkAvailability'> = {
-    id: 'dictation',
-    route: { name: 'dictation' },
-    parentLabel: 'Dictée quotidienne',
-    tileLabel: 'Dictée',
+    id: 'words',
+    route: { name: 'words' },
+    parentLabel: 'Mots invariables',
+    tileLabel: 'Mots invariables',
     defaultTracks: ['ce1'],
-    store: 'dictations',
+    store: 'puzzles',
   };
 
   it('sans checkAvailability : toujours disponible', async () => {

@@ -59,7 +59,7 @@ describe('parseHash / toHash', () => {
     { name: 'hub' },
     { name: 'map' },
     { name: 'play', levelId: 'ms-01' },
-    { name: 'dictation' },
+    { name: 'words' },
     { name: 'coloring' },
     { name: 'tictactoe' },
     { name: 'hangman' },
@@ -86,7 +86,7 @@ describe('parseHash / toHash', () => {
 describe('prédicats', () => {
   it('isGameRoute', async () => {
     const { isGameRoute } = await import('./routes');
-    expect(isGameRoute('dictation')).toBe(true);
+    expect(isGameRoute('words')).toBe(true);
     expect(isGameRoute('coloring')).toBe(true);
     expect(isGameRoute('tictactoe')).toBe(true);
     expect(isGameRoute('hangman')).toBe(true);
@@ -100,7 +100,7 @@ describe('prédicats', () => {
     expect(isChildRoute('hub')).toBe(true);
     expect(isChildRoute('map')).toBe(true);
     expect(isChildRoute('play')).toBe(true);
-    expect(isChildRoute('dictation')).toBe(true);
+    expect(isChildRoute('words')).toBe(true);
     expect(isChildRoute('coloring')).toBe(true);
     expect(isChildRoute('reading')).toBe(true);
     expect(isChildRoute('profiles')).toBe(false);
@@ -111,7 +111,7 @@ describe('prédicats', () => {
   it('isSoftEndRoute : play et les jeux seulement', async () => {
     const { isSoftEndRoute } = await import('./routes');
     expect(isSoftEndRoute('play')).toBe(true);
-    expect(isSoftEndRoute('dictation')).toBe(true);
+    expect(isSoftEndRoute('words')).toBe(true);
     expect(isSoftEndRoute('coloring')).toBe(true);
     expect(isSoftEndRoute('reading')).toBe(true);
     expect(isSoftEndRoute('hub')).toBe(false);

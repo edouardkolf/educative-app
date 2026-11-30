@@ -193,7 +193,7 @@ describe('activityForRoute', () => {
   });
 
   it('une route de jeu → le jeu lui-même', () => {
-    expect(activityForRoute('dictation')).toBe('dictation');
+    expect(activityForRoute('words')).toBe('words');
     expect(activityForRoute('coloring')).toBe('coloring');
   });
 

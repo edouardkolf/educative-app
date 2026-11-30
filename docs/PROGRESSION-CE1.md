@@ -185,7 +185,10 @@ réponse avant même que les images n'apparaissent.
 Les sujets et les familles de mots qui se ressemblent sont dans `src/mechanics/read/catalog.ts`.
 
 
-## Jeu libre : la dictée quotidienne (hors carte)
+## Jeu libre : la dictée quotidienne (hors carte) — retirée le 30/11/2026
+
+Retirée de l'app (clavier trop long : l'enfant cherchait les lettres plutôt que de penser à l'orthographe). Section
+gardée pour l'historique.
 
 Accessible depuis le hub, en illimité (dans la limite du minuteur et du quota) : il ne donne ni étoile, ni niveau.
 La carte entraîne à **reconnaître** l'orthographe ; la dictée entraîne à l'**écrire**, comme en classe.

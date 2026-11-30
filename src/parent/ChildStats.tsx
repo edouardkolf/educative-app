@@ -6,7 +6,6 @@ import { chanceOfFirstTry, computeLevelStates, computeLevelStats, getLevel, getT
 import type { LevelStats, LevelStatus, MechanicId, SkillId } from '../engine';
 import { GAMES, visibleGameIds } from '../games';
 import { ColoringStats } from '../games/coloring/ColoringStats';
-import { DictationStats } from '../games/dictation/DictationStats';
 import { HangmanStats } from '../games/hangman/HangmanStats';
 import { PuzzleStats } from '../games/puzzle/PuzzleStats';
 import { WordsStats } from '../games/words/WordsStats';
@@ -16,7 +15,6 @@ import {
   dayKey,
   getProfile,
   listColorings,
-  listDictations,
   listHangmans,
   listOverrides,
   listPuzzles,
@@ -28,7 +26,6 @@ import {
 } from '../storage';
 import type {
   ColoringRecord,
-  DictationRecord,
   GameRecordBase,
   HangmanRecord,
   LevelOverride,
@@ -140,7 +137,6 @@ interface StatsData {
   summary: RunsSummary;
   skills: GroupSummary<SkillId>[];
   games: GroupSummary<MechanicId>[];
-  dictations: DictationRecord[];
   colorings: ColoringRecord[];
   tictactoes: TicTacToeRecord[];
   hangmans: HangmanRecord[];
@@ -153,10 +149,9 @@ async function loadStats(profileId: string): Promise<StatsData> {
   const profile = await getProfile(profileId);
   if (!profile) throw new Error('Cet enfant est introuvable.');
 
-  const [runs, overrides, dictations, colorings, tictactoes, hangmans, puzzles, readings, usageDays] = await Promise.all([
+  const [runs, overrides, colorings, tictactoes, hangmans, puzzles, readings, usageDays] = await Promise.all([
     listRuns(profileId),
     listOverrides(profileId),
-    listDictations(profileId),
     listColorings(profileId),
     listTicTacToes(profileId),
     listHangmans(profileId),
@@ -199,7 +194,6 @@ async function loadStats(profileId: string): Promise<StatsData> {
     summary: summarizeRuns(runs),
     skills: summarizeByGroup(runs, groupLevels((l) => l.skill)),
     games: summarizeByGroup(runs, groupLevels((l) => l.mechanic)),
-    dictations,
     colorings,
     tictactoes,
     hangmans,
@@ -277,10 +271,9 @@ export function ChildStats(props: { profileId: string }) {
     );
   }
 
-  const { profile, trackTitle, levels, summary, skills, games, dictations, colorings, tictactoes, hangmans, puzzles, readings, usageDays } =
+  const { profile, trackTitle, levels, summary, skills, games, colorings, tictactoes, hangmans, puzzles, readings, usageDays } =
     data;
   const recordsByGame: Record<string, readonly GameRecordBase[]> = {
-    dictation: dictations,
     coloring: colorings,
     tictactoe: tictactoes,
     hangman: hangmans,
@@ -408,9 +401,6 @@ export function ChildStats(props: { profileId: string }) {
                 <dd>{formatDateTime(gameSummary.lastPlayedAt)}</dd>
               </div>
             </dl>
-            {game.id === 'dictation' && (
-              <DictationStats profile={profile} records={records as DictationRecord[]} />
-            )}
             {game.id === 'coloring' && <ColoringStats profile={profile} records={records as ColoringRecord[]} />}
             {game.id === 'tictactoe' && (
               <TicTacToeStats profile={profile} records={records as TicTacToeRecord[]} />

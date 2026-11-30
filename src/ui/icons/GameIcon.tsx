@@ -9,23 +9,6 @@ import type { GameId } from '../../games';
 const SHADOW = 'rgba(61, 44, 30, 0.14)';
 
 const DRAWINGS: Record<GameId, () => JSX.Element> = {
-  // Dictée : une page de cahier à lignes, un crayon, deux arcs de son (la voix dictée).
-  dictation: () => (
-    <>
-      <ellipse cx="24" cy="42.5" rx="16" ry="2.5" fill={SHADOW} />
-      <rect x="8" y="7" width="27" height="34" rx="3" fill="#fff7e8" stroke="#e6dcc4" stroke-width="1.5" />
-      <path d="M13 15H30M13 20.5H30M13 26H26" stroke="#bcd6e8" stroke-width="1.8" stroke-linecap="round" />
-      <path d="M13 15H30" stroke="#e63946" stroke-width="1.4" stroke-linecap="round" opacity="0.35" />
-      <g transform="rotate(38 33 30)">
-        <rect x="30.5" y="10" width="7" height="24" rx="2" fill="#ffc53d" />
-        <rect x="30.5" y="10" width="7" height="6" fill="#f2a516" />
-        <path d="M30.5 34H37.5L34 41Z" fill="#f5d6a8" />
-        <path d="M32.7 38.2L34 41L35.3 38.2Z" fill="#5a3a12" />
-      </g>
-      <path d="M38 16Q41.5 20 38 24" fill="none" stroke="#f59f00" stroke-width="2.6" stroke-linecap="round" />
-      <path d="M41.5 12.5Q47.5 20 41.5 27.5" fill="none" stroke="#f59f00" stroke-width="2.6" stroke-linecap="round" />
-    </>
-  ),
   // Coloriage : un dessin à zones à moitié colorié, un pinceau, trois gouttes primaires.
   coloring: () => (
     <>
