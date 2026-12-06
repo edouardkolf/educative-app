@@ -6,18 +6,16 @@ import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons/Icon';
 import { playError } from '../../ui/sound';
 import { LevelIcon, TRACK_COLORS } from './LevelIcon';
-import { isPlayable, LEVELS, levelState, type LevelProgress, type LevelState, type ReadingLevel } from './levels';
+import { LEVELS, levelState, type LevelProgress, type LevelState, type ReadingLevel } from './levels';
 
 interface ReadingHomeProps {
   progress: LevelProgress;
   /** `checkVoice()` = ready. */
   voiceReady: boolean;
   onStart: (level: ReadingLevel, review: boolean) => void;
-  /** Mode admin : tous les niveaux sont ouverts. */
-  unlockAll?: boolean;
 }
 
-export function ReadingHome({ progress, voiceReady, onStart, unlockAll = false }: ReadingHomeProps) {
+export function ReadingHome({ progress, voiceReady, onStart }: ReadingHomeProps) {
   const [shaking, setShaking] = useState<string | null>(null);
   const pathRef = useRef<HTMLOListElement>(null);
   const focusId = (progress.current ?? LEVELS[LEVELS.length - 1])?.id;
@@ -36,7 +34,7 @@ export function ReadingHome({ progress, voiceReady, onStart, unlockAll = false }
 
   function tap(level: ReadingLevel, state: LevelState) {
     if (!voiceReady) return;
-    if (!isPlayable(state)) {
+    if (state === 'locked') {
       playError();
       setShaking(level.id);
       return;
@@ -59,7 +57,7 @@ export function ReadingHome({ progress, voiceReady, onStart, unlockAll = false }
 
       <ol class="rd-path" ref={pathRef} data-testid="reading-path" data-muted={voiceReady ? undefined : 'true'}>
         {LEVELS.map((level, i) => {
-          const state = levelState(progress, level, { unlockAll });
+          const state = levelState(progress, level);
           const colors = TRACK_COLORS[level.track];
           return (
             <li key={level.id} class="rd-step" data-side={i % 2 === 0 ? 'left' : 'right'}>
