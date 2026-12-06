@@ -76,3 +76,23 @@ export function runProgram(grid: Grid, start: Pos, goal: Pos, program: readonly 
   }
   return { trace, outcome: samePos(pos, goal) ? 'goal' : 'stopped', blockedAt: null };
 }
+
+export interface PlannedPath {
+  /** Cellules atteignables : cells[0] = départ, cells[i + 1] = position après la flèche i. */
+  cells: Pos[];
+  /** Indice de la première flèche qui heurte un rocher ou le bord (les suivantes sont invalides) ; null si tout passe. */
+  blockedAt: number | null;
+}
+
+/** Trajet prévu par un programme, sans le jouer : s'arrête à la dernière cellule atteignable. */
+export function planPath(grid: Grid, start: Pos, program: readonly Dir[]): PlannedPath {
+  const cells: Pos[] = [start];
+  let pos = start;
+  for (let k = 0; k < program.length; k += 1) {
+    const next = move(grid, pos, program[k] as Dir);
+    if (!next) return { cells, blockedAt: k };
+    pos = next;
+    cells.push(pos);
+  }
+  return { cells, blockedAt: null };
+}

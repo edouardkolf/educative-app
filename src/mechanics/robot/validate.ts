@@ -20,8 +20,9 @@ export function validateRobot(p: RobotParams): string[] {
   if (p.mode === 'program') {
     if (p.maxArrows === undefined) errors.push('robot : "maxArrows" est requis en mode "program".');
     else if (p.maxArrows < p.pathLength.max) errors.push('robot : "maxArrows" doit être au moins égal à "pathLength.max".');
-  } else if (p.maxArrows !== undefined) {
-    errors.push('robot : "maxArrows" n\'a de sens qu\'en mode "program".');
+  } else {
+    if (p.maxArrows !== undefined) errors.push('robot : "maxArrows" n\'a de sens qu\'en mode "program".');
+    if (p.showPlannedPath) errors.push('robot : "showPlannedPath" n\'a de sens qu\'en mode "program".');
   }
 
   if (errors.length === 0) {

@@ -28,6 +28,7 @@ function makeData(params: RobotParams, start: Pos, goal: Pos, rocks: Pos[], minM
     mode: params.mode,
     minMoves,
     maxArrows: params.maxArrows ?? 0,
+    showPlannedPath: params.mode === 'program' && params.showPlannedPath === true,
   };
 }
 

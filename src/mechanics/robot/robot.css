@@ -157,3 +157,83 @@
 .robot-view[data-mode='program'] .robot-btn--run:not(.is-locked) {
   animation: pulse 1.6s ease-in-out infinite;
 }
+
+/* ---------- Trajet prévu (★★) ---------- */
+
+.robot-trace {
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.robot-trace.is-running {
+  opacity: 0.55;
+}
+.robot-trace-line {
+  fill: none;
+  stroke: #ff9a3c;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 20;
+  opacity: 0.85;
+}
+.robot-trace-dot {
+  fill: #ffb347;
+  stroke: #fff;
+  stroke-width: 3;
+  animation: pop 280ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 250ms ease;
+}
+.robot-trace-dot.is-walked {
+  opacity: 0;
+}
+.robot-trace-head {
+  fill: #ff9a3c;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.robot-trace-bump circle {
+  fill: #e8574a;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.robot-trace-bump path {
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  fill: none;
+}
+.robot-trace-bump {
+  animation: pop 320ms ease-out;
+  transform-box: fill-box;
+}
+.robot-treasure-glow {
+  fill: #ffe27a;
+  opacity: 0.6;
+  animation: robot-glow 1.8s ease-in-out infinite;
+}
+@keyframes robot-glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.75; }
+}
+.robot-slot.is-blocked {
+  border-color: #e8574a;
+}
+.robot-slot.is-invalid {
+  opacity: 0.35;
+  filter: grayscale(1);
+  border-style: dashed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-trace-dot,
+  .robot-trace-bump,
+  .robot-treasure-glow {
+    animation: none;
+  }
+  .robot-trace,
+  .robot-trace-dot {
+    transition: none;
+  }
+}

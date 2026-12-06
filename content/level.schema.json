@@ -337,7 +337,8 @@
         "obstacles": { "type": "integer", "minimum": 0, "maximum": 10 },
         "mode": { "enum": ["step", "program"] },
         "pathLength": { "$ref": "#/definitions/intRange" },
-        "maxArrows": { "type": "integer", "minimum": 2, "maximum": 16 }
+        "maxArrows": { "type": "integer", "minimum": 2, "maximum": 16 },
+        "showPlannedPath": { "type": "boolean" }
       }
     },
     "tictactoeParams": {

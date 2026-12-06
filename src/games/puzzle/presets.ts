@@ -41,8 +41,8 @@ export const PUZZLE_PRESET_PARAMS: { [G in PresetGameId]: Record<PuzzlePreset, P
   },
   robot: {
     easy: { size: 4, obstacles: 2, mode: 'step', pathLength: { min: 2, max: 4 } },
-    medium: { size: 5, obstacles: 5, mode: 'program', pathLength: { min: 4, max: 6 }, maxArrows: 8 },
-    hard: { size: 6, obstacles: 8, mode: 'program', pathLength: { min: 6, max: 9 }, maxArrows: 12 },
+    medium: { size: 5, obstacles: 5, mode: 'program', pathLength: { min: 4, max: 6 }, maxArrows: 8, showPlannedPath: true },
+    hard: { size: 6, obstacles: 8, mode: 'program', pathLength: { min: 6, max: 9 }, maxArrows: 12, showPlannedPath: false },
   },
   // Memory (docs/specs/JEUX-MATERNELLE.md §4) : objets bien distincts à l'œil, essais ratés généreux.
   memory: {

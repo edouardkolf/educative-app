@@ -23,4 +23,6 @@ export interface RobotRoundData {
   minMoves: number;
   /** mode "program" : nombre maximal de flèches. */
   maxArrows: number;
+  /** mode "program" : la grille dessine le trajet prévu par les flèches avant le ▶. */
+  showPlannedPath: boolean;
 }
