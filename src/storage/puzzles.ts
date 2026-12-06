@@ -6,7 +6,7 @@ import { finishGameRecord, isGameRecordBase, listGameRecords, startGameRecord, u
 import type { GameEndReason, GameRecordBase } from './types';
 import { isPlainObject } from './validate';
 
-export const PUZZLE_GAMES = ['guess-number', 'code-breaker', 'robot', 'memory', 'order', 'maze'] as const;
+export const PUZZLE_GAMES = ['guess-number', 'code-breaker', 'robot', 'memory', 'order', 'maze', 'words'] as const;
 export type PuzzleGameId = (typeof PUZZLE_GAMES)[number];
 
 /** Difficulté choisie par l'enfant (une, deux ou trois étoiles) ; « easy » présélectionné. */
@@ -21,13 +21,22 @@ export interface PuzzleRecord extends GameRecordBase {
   /** null tant que la manche n'est pas résolue ; sinon `misses === 0`. */
   firstTry: boolean | null;
   outcome: 'solved' | null;
+  /** Jeu « words » : le mot de la manche (tirage pondéré par les erreurs, src/games/words/weights.ts). */
+  wordId?: string;
 }
 
 export async function startPuzzle(
   profileId: string,
-  init: Pick<PuzzleRecord, 'game' | 'preset'>,
+  init: Pick<PuzzleRecord, 'game' | 'preset' | 'wordId'>,
 ): Promise<PuzzleRecord> {
-  return startGameRecord('puzzles', profileId, { ...init, misses: 0, firstTry: null, outcome: null });
+  const { wordId, ...rest } = init;
+  return startGameRecord('puzzles', profileId, {
+    ...rest,
+    ...(wordId === undefined ? {} : { wordId }),
+    misses: 0,
+    firstTry: null,
+    outcome: null,
+  });
 }
 
 /** Un `MISS` de plus ; partie `in_progress` seulement. */
@@ -70,5 +79,6 @@ export function isPuzzleRecord(value: unknown): value is PuzzleRecord {
   if (!Number.isInteger(v.misses) || (v.misses as number) < 0) return false;
   if (v.firstTry !== null && typeof v.firstTry !== 'boolean') return false;
   if (v.outcome !== null && v.outcome !== 'solved') return false;
+  if (v.wordId !== undefined && (typeof v.wordId !== 'string' || v.wordId === '')) return false;
   return true;
 }

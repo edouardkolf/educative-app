@@ -6,16 +6,15 @@ import { chanceOfFirstTry, computeLevelStates, computeLevelStats, getLevel, getT
 import type { LevelStats, LevelStatus, MechanicId, SkillId } from '../engine';
 import { GAMES, visibleGameIds } from '../games';
 import { ColoringStats } from '../games/coloring/ColoringStats';
-import { DictationStats } from '../games/dictation/DictationStats';
 import { HangmanStats } from '../games/hangman/HangmanStats';
 import { PuzzleStats } from '../games/puzzle/PuzzleStats';
+import { WordsStats } from '../games/words/WordsStats';
 import { ReadingStats } from '../games/reading/ReadingStats';
 import { TicTacToeStats } from '../games/tictactoe/TicTacToeStats';
 import {
   dayKey,
   getProfile,
   listColorings,
-  listDictations,
   listHangmans,
   listOverrides,
   listPuzzles,
@@ -27,7 +26,6 @@ import {
 } from '../storage';
 import type {
   ColoringRecord,
-  DictationRecord,
   GameRecordBase,
   HangmanRecord,
   LevelOverride,
@@ -139,7 +137,6 @@ interface StatsData {
   summary: RunsSummary;
   skills: GroupSummary<SkillId>[];
   games: GroupSummary<MechanicId>[];
-  dictations: DictationRecord[];
   colorings: ColoringRecord[];
   tictactoes: TicTacToeRecord[];
   hangmans: HangmanRecord[];
@@ -152,10 +149,9 @@ async function loadStats(profileId: string): Promise<StatsData> {
   const profile = await getProfile(profileId);
   if (!profile) throw new Error('Cet enfant est introuvable.');
 
-  const [runs, overrides, dictations, colorings, tictactoes, hangmans, puzzles, readings, usageDays] = await Promise.all([
+  const [runs, overrides, colorings, tictactoes, hangmans, puzzles, readings, usageDays] = await Promise.all([
     listRuns(profileId),
     listOverrides(profileId),
-    listDictations(profileId),
     listColorings(profileId),
     listTicTacToes(profileId),
     listHangmans(profileId),
@@ -198,7 +194,6 @@ async function loadStats(profileId: string): Promise<StatsData> {
     summary: summarizeRuns(runs),
     skills: summarizeByGroup(runs, groupLevels((l) => l.skill)),
     games: summarizeByGroup(runs, groupLevels((l) => l.mechanic)),
-    dictations,
     colorings,
     tictactoes,
     hangmans,
@@ -276,10 +271,9 @@ export function ChildStats(props: { profileId: string }) {
     );
   }
 
-  const { profile, trackTitle, levels, summary, skills, games, dictations, colorings, tictactoes, hangmans, puzzles, readings, usageDays } =
+  const { profile, trackTitle, levels, summary, skills, games, colorings, tictactoes, hangmans, puzzles, readings, usageDays } =
     data;
   const recordsByGame: Record<string, readonly GameRecordBase[]> = {
-    dictation: dictations,
     coloring: colorings,
     tictactoe: tictactoes,
     hangman: hangmans,
@@ -291,6 +285,7 @@ export function ChildStats(props: { profileId: string }) {
     memory: puzzles.filter((r) => r.game === 'memory'),
     order: puzzles.filter((r) => r.game === 'order'),
     maze: puzzles.filter((r) => r.game === 'maze'),
+    words: puzzles.filter((r) => r.game === 'words'),
   };
   const groups: Array<{ key: string; label: string; testId: string; summary: GroupSummary }> =
     groupBy === 'skill'
@@ -406,9 +401,6 @@ export function ChildStats(props: { profileId: string }) {
                 <dd>{formatDateTime(gameSummary.lastPlayedAt)}</dd>
               </div>
             </dl>
-            {game.id === 'dictation' && (
-              <DictationStats profile={profile} records={records as DictationRecord[]} />
-            )}
             {game.id === 'coloring' && <ColoringStats profile={profile} records={records as ColoringRecord[]} />}
             {game.id === 'tictactoe' && (
               <TicTacToeStats profile={profile} records={records as TicTacToeRecord[]} />
@@ -417,6 +409,12 @@ export function ChildStats(props: { profileId: string }) {
             {game.id === 'reading' && <ReadingStats profile={profile} records={records as ReadingRecord[]} />}
             {(game.id === 'guess-number' || game.id === 'code-breaker' || game.id === 'robot' || game.id === 'memory' || game.id === 'order' || game.id === 'maze') && (
               <PuzzleStats profile={profile} records={records as PuzzleRecord[]} />
+            )}
+            {game.id === 'words' && (
+              <>
+                <PuzzleStats profile={profile} records={records as PuzzleRecord[]} />
+                <WordsStats records={records as PuzzleRecord[]} />
+              </>
             )}
           </section>
         );

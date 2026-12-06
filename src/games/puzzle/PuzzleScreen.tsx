@@ -14,7 +14,6 @@ import {
   PUZZLE_PRESETS,
   recordPuzzleMiss,
   startPuzzle,
-  type PuzzleGameId,
   type PuzzlePreset,
 } from '../../storage/puzzles';
 import type { GameEndReason } from '../../storage/types';
@@ -24,11 +23,11 @@ import { IconButton } from '../../ui/IconButton';
 import { playError, playSuccess, playTap } from '../../ui/sound';
 import { useActiveClock } from '../useActiveClock';
 import { useSoftEnd } from '../useSoftEnd';
-import { PUZZLE_PRESET_PARAMS } from './presets';
+import { PUZZLE_PRESET_PARAMS, type PresetGameId } from './presets';
 import './puzzle.css';
 
 export interface PuzzleScreenProps {
-  game: PuzzleGameId;
+  game: PresetGameId;
 }
 
 const DEFAULT_SOLVED_DELAY_MS = 900;

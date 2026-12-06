@@ -1,7 +1,11 @@
 // Difficultés des trois jeux libres de logique (docs/specs/JEUX-LOGIQUE.md §4) : un jeu de paramètres de la
 // mécanique par palier (1, 2 ou 3 étoiles), contrôlé par le même validateur que les niveaux.
 import type { CodeBreakerParams, GuessNumberParams, MazeParams, MemoryParams, OrderParams, RobotParams } from '../../engine/types';
-import type { PuzzleGameId, PuzzlePreset } from '../../storage/puzzles';
+import { PUZZLE_GAMES, type PuzzleGameId, type PuzzlePreset } from '../../storage/puzzles';
+
+/** Jeux libres joués par `PuzzleScreen`, à 1, 2 ou 3 étoiles. « words » partage le store mais a son écran. */
+export type PresetGameId = Exclude<PuzzleGameId, 'words'>;
+export const PRESET_GAMES = PUZZLE_GAMES.filter((g): g is PresetGameId => g !== 'words');
 
 export interface PuzzleParamsMap {
   'guess-number': GuessNumberParams;
@@ -12,7 +16,7 @@ export interface PuzzleParamsMap {
   maze: MazeParams;
 }
 
-export const PUZZLE_PRESET_PARAMS: { [G in PuzzleGameId]: Record<PuzzlePreset, PuzzleParamsMap[G]> } = {
+export const PUZZLE_PRESET_PARAMS: { [G in PresetGameId]: Record<PuzzlePreset, PuzzleParamsMap[G]> } = {
   'guess-number': {
     easy: { range: { min: 1, max: 20 }, maxGuesses: 5, input: 'tiles' },
     medium: { range: { min: 1, max: 100 }, maxGuesses: 8, input: 'keypad' },

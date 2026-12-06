@@ -89,44 +89,44 @@ test('bascules de jeux dans la fiche enfant : 3 tuiles, puis 1, puis retour au c
   page,
 }) => {
   await createParentCode(page);
-  await addChild(page, 'Léa'); // parcours MS par défaut : coloriage visible, pas la dictée
+  await addChild(page, 'Léa'); // parcours MS par défaut : coloriage visible, pas les mots invariables
   await page.getByTestId('back-to-game').click();
 
   await chooseProfile(page, 'Léa');
   const hub = page.getByTestId('hub');
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
   await expect(hub.getByTestId('hub-tile-coloring')).toBeVisible();
-  await expect(hub.getByTestId('hub-tile-dictation')).toHaveCount(0);
+  await expect(hub.getByTestId('hub-tile-words')).toHaveCount(0);
 
-  // ---- Ajoute la dictée : 3 tuiles (carte, coloriage, dictée) ----
+  // ---- Ajoute les mots invariables : 3 tuiles (carte, coloriage, mots invariables) ----
   await page.getByTestId('hub-to-profiles').click();
   await openParentDashboard(page);
   await editChild(page);
-  await page.getByTestId('game-toggle-dictation').click();
-  await expect(page.getByTestId('game-toggle-dictation')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('game-toggle-words').click();
+  await expect(page.getByTestId('game-toggle-words')).toHaveAttribute('aria-pressed', 'true');
   await saveChild(page);
   await page.getByTestId('back-to-game').click();
 
   await chooseProfile(page, 'Léa');
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
   await expect(hub.getByTestId('hub-tile-coloring')).toBeVisible();
-  await expect(hub.getByTestId('hub-tile-dictation')).toBeVisible();
+  await expect(hub.getByTestId('hub-tile-words')).toBeVisible();
 
   // ---- Retire les deux jeux : une seule tuile (la carte) ----
   await page.getByTestId('hub-to-profiles').click();
   await openParentDashboard(page);
   await editChild(page);
   await page.getByTestId('game-toggle-coloring').click();
-  await page.getByTestId('game-toggle-dictation').click();
+  await page.getByTestId('game-toggle-words').click();
   await expect(page.getByTestId('game-toggle-coloring')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByTestId('game-toggle-dictation')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('game-toggle-words')).toHaveAttribute('aria-pressed', 'false');
   await saveChild(page);
   await page.getByTestId('back-to-game').click();
 
   await chooseProfile(page, 'Léa');
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
   await expect(hub.getByTestId('hub-tile-coloring')).toHaveCount(0);
-  await expect(hub.getByTestId('hub-tile-dictation')).toHaveCount(0);
+  await expect(hub.getByTestId('hub-tile-words')).toHaveCount(0);
 
   // ---- Revient au choix par défaut du parcours (MS → coloriage) ----
   await page.getByTestId('hub-to-profiles').click();
@@ -139,7 +139,7 @@ test('bascules de jeux dans la fiche enfant : 3 tuiles, puis 1, puis retour au c
   await chooseProfile(page, 'Léa');
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
   await expect(hub.getByTestId('hub-tile-coloring')).toBeVisible();
-  await expect(hub.getByTestId('hub-tile-dictation')).toHaveCount(0);
+  await expect(hub.getByTestId('hub-tile-words')).toHaveCount(0);
 });
 
 // ==================== 2. Temps par activité : 60 s simulées sur la carte ====================
@@ -178,20 +178,20 @@ test('export puis import dans un contexte vierge conserve les bascules de jeux',
   const pageA = await contextA.newPage();
   try {
     await createParentCode(pageA);
-    await addChild(pageA, 'Mia'); // MS par défaut : coloriage visible, pas la dictée
+    await addChild(pageA, 'Mia'); // MS par défaut : coloriage visible, pas les mots invariables
 
-    // Bascule explicite, différente du défaut du parcours : dictée seule (ni coloriage, ni défaut).
+    // Bascule explicite, différente du défaut du parcours : mots invariables seuls (ni coloriage, ni défaut).
     await editChild(pageA);
-    await pageA.getByTestId('game-toggle-dictation').click();
+    await pageA.getByTestId('game-toggle-words').click();
     await pageA.getByTestId('game-toggle-coloring').click();
-    await expect(pageA.getByTestId('game-toggle-dictation')).toHaveAttribute('aria-pressed', 'true');
+    await expect(pageA.getByTestId('game-toggle-words')).toHaveAttribute('aria-pressed', 'true');
     await expect(pageA.getByTestId('game-toggle-coloring')).toHaveAttribute('aria-pressed', 'false');
     await saveChild(pageA);
     await pageA.getByTestId('back-to-game').click();
 
     await chooseProfile(pageA, 'Mia');
     const hubA = pageA.getByTestId('hub');
-    await expect(hubA.getByTestId('hub-tile-dictation')).toBeVisible();
+    await expect(hubA.getByTestId('hub-tile-words')).toBeVisible();
     await expect(hubA.getByTestId('hub-tile-coloring')).toHaveCount(0);
 
     await pageA.getByTestId('hub-to-profiles').click();
@@ -226,7 +226,7 @@ test('export puis import dans un contexte vierge conserve les bascules de jeux',
       await pageB.getByTestId('back-to-game').click();
       await chooseProfile(pageB, 'Mia');
       const hubB = pageB.getByTestId('hub');
-      await expect(hubB.getByTestId('hub-tile-dictation')).toBeVisible();
+      await expect(hubB.getByTestId('hub-tile-words')).toBeVisible();
       await expect(hubB.getByTestId('hub-tile-coloring')).toHaveCount(0);
     } finally {
       await contextB.close();

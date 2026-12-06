@@ -48,7 +48,7 @@
   height: clamp(140px, 24dvh, 190px);
 }
 
-/* 4 tuiles (CE1 par défaut : carte, dictée, morpion, pendu) : 2 × 2, toutes de même taille. */
+/* 4 tuiles : 2 × 2, toutes de même taille. */
 .hub-tiles[data-count='4'] .hub-tile {
   height: clamp(140px, 30dvh, 200px);
 }
@@ -152,8 +152,8 @@
 }
 
 /* Fonds pastel propres à chaque jeu (HUB.md §2.1). */
-.hub-tile--dictation {
-  background: #eaf3fb;
+.hub-tile--words {
+  background: #fff6e0;
 }
 
 .hub-tile--coloring {

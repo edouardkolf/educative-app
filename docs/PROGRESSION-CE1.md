@@ -39,7 +39,7 @@ Les mots viennent de la liste de la classe (période 1), **une série par monde*
 | Montagne | 3 | autrefois, autrement, avant, avec, beaucoup |
 | Nuages | 4 | bien, bientôt, car, ceci, cela |
 
-Les séries 5 à 8 (période 2 : cependant… envers) attendront un cinquième monde.
+Les séries 5 à 8 (période 2 : cependant… envers) sont dans la dictée quotidienne ; sur la carte, elles attendront un cinquième monde.
 
 Chaque série suit les mêmes quatre marches, réparties dans son monde :
 
@@ -185,7 +185,10 @@ réponse avant même que les images n'apparaissent.
 Les sujets et les familles de mots qui se ressemblent sont dans `src/mechanics/read/catalog.ts`.
 
 
-## Jeu libre : la dictée quotidienne (hors carte)
+## Jeu libre : la dictée quotidienne (hors carte) — retirée le 30/11/2026
+
+Retirée de l'app (clavier trop long : l'enfant cherchait les lettres plutôt que de penser à l'orthographe). Section
+gardée pour l'historique.
 
 Accessible depuis le hub, en illimité (dans la limite du minuteur et du quota) : il ne donne ni étoile, ni niveau.
 La carte entraîne à **reconnaître** l'orthographe ; la dictée entraîne à l'**écrire**, comme en classe.
@@ -199,9 +202,41 @@ La carte entraîne à **reconnaître** l'orthographe ; la dictée entraîne à l
 - Elle écrit avec un **clavier intégré** en ordre alphabétique, accents compris (à, â, ç, é, è, ê, î, ô, ù).
 - **Correction immédiate** : juste, le mot suivant arrive ; faux, elle voit sa saisie barrée et le mot juste, puis
   le **réécrit lettre à lettre**, guidée. Sa saisie fausse s'efface dès la première lettre réécrite.
-- Séries disponibles : s1 à s4, les mêmes mots que les mondes de la carte. **Les séries 5 à 8 attendent la liste
-  exacte de la classe** (période 2, de « cependant » à « envers »).
+- Séries disponibles : s1 à s8. s1 à s4 ont les mêmes mots que les mondes de la carte ; s5 à s8 (période 2, de
+  « cependant » à « envers », d'après la liste de la classe du 29/11/2026) n'existent que dans la dictée.
 - **À observer dans les statistiques** : les mots fragiles (dernière tentative fausse, ou 2 fausses sur les 3
   dernières), avec les graphies qu'elle a écrites.
 
 Détails : `docs/specs/DICTEE.md`. Contenu : `docs/CONTENU.md`.
+
+## Jeu libre « Mots invariables » (hub, 29/11/2026)
+
+Demande du PM : « un jeu avec le choix multiple (le même qui existe), accessible depuis le hub, où les mots sont proposés
+au hasard, et si elle a faux, tu augmentes la proba de réapparition ».
+
+- Jeu libre du hub CE1 (route `#/words`), joué par `PuzzleScreen` avec la mécanique `spelling` en mode `pick` ; store
+  `puzzles` (`game: 'words'`, `wordId` du mot de la manche). Une manche = un mot.
+- Les 40 mots des séries 1 à 8. Difficulté : ★ 3 choix, phrase, variantes grossières ; ★★ 4 choix, phrase, variantes
+  moyennes ; ★★★ 4 choix, sans phrase, variantes subtiles (les marches 1, 3 et 4 de la carte).
+- Tirage pondéré (`src/games/words/weights.ts`) : poids 1 au départ ; une manche avec au moins une erreur ajoute 5
+  (plafond 16) ; une réussite du premier coup divise le poids par deux (jamais sous 1). Jamais deux fois le même mot
+  de suite. Les poids se recalculent depuis l'historique du profil : ils survivent d'une partie à l'autre.
+- Fiche enfant : « Mots qui reviennent plus souvent » (mot, nombre d'erreurs, poids).
+
+## « Mots invariables » : mission du jour, tableau, calendrier (30/11/2026)
+
+Demande du PM (sa fille s'ennuie vite et vit l'exercice comme une corvée) ; maquettes validées. Écran
+`src/games/words/WordsScreen.tsx` (plus `PuzzleScreen`), plus d'étoiles de difficulté.
+
+- **Accueil du jeu** : mission du jour (médailles bronze 10, argent 20, or 30 questions réussies dans la journée),
+  frise de la semaine, aperçu du tableau.
+- **Mission** : 10 questions par palier, puis « Encore 10 » jusqu'à l'or ; après l'or, on peut rejouer sans médaille.
+  Une question sur deux : orthographe (4 propositions, 3 fausses ; variantes plus subtiles quand le mot est su),
+  puis usage (phrase à trou ou définition). Tirage pondéré par les erreurs, inchangé.
+- **Fin de mission** : médaille, réponses justes du premier coup, mots devenus verts, mots à retravailler.
+- **Tableau** : 40 mots par série. Gris = pas encore vu ; orange = j'apprends ; vert = je sais (juste du premier
+  coup sur `MASTERY_DAYS` = 3 jours différents, sans erreur entre) ; violet = à revoir (su, puis raté).
+- **Calendrier** : la semaine jour par jour (médaille, questions, mots devenus verts à déplier), puis les semaines
+  d'avant en frises.
+- Règles pures et testées : `src/games/words/progress.ts`.
+

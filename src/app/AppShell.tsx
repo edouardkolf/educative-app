@@ -13,12 +13,12 @@ import { LevelPlayer } from '../screens/LevelPlayer';
 import { LockScreen } from '../screens/LockScreen';
 import { ParentSpace } from '../parent/ParentSpace';
 import { Hub } from '../screens/Hub';
-import { DictationScreen } from '../games/dictation/DictationScreen';
 import { ColoringScreen } from '../games/coloring/ColoringScreen';
 import { TicTacToeScreen } from '../games/tictactoe/TicTacToeScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
 import { ReadingScreen } from '../games/reading/ReadingScreen';
 import { PuzzleScreen } from '../games/puzzle/PuzzleScreen';
+import { WordsScreen } from '../games/words/WordsScreen';
 
 export function AppShell() {
   // Premier rendu : pose `history.state.depth = 0` si l'entrée courante n'en a pas encore (HUB.md §4.1).
@@ -126,8 +126,6 @@ function renderRoute(route: Route, profile: Profile | null) {
       return profile ? <SagaMap /> : null;
     case 'play':
       return profile ? <LevelPlayer levelId={route.levelId} /> : null;
-    case 'dictation':
-      return profile ? <DictationScreen /> : null;
     case 'coloring':
       return profile ? <ColoringScreen /> : null;
     case 'tictactoe':
@@ -143,6 +141,8 @@ function renderRoute(route: Route, profile: Profile | null) {
     case 'order':
     case 'maze':
       return profile ? <PuzzleScreen game={route.name} key={route.name} /> : null;
+    case 'words':
+      return profile ? <WordsScreen /> : null;
     case 'parent':
       return <ParentSpace path={route.path} />;
     default:

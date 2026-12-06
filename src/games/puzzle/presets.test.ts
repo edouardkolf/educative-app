@@ -7,8 +7,8 @@ import { validateMemory } from '../../mechanics/memory/validate';
 import { validateOrder } from '../../mechanics/order/validate';
 import { validateGuessNumber } from '../../mechanics/guess-number/validate';
 import { validateRobot } from '../../mechanics/robot/validate';
-import { PUZZLE_GAMES, PUZZLE_PRESETS } from '../../storage/puzzles';
-import { PUZZLE_PRESET_PARAMS } from './presets';
+import { PUZZLE_PRESETS } from '../../storage/puzzles';
+import { PRESET_GAMES, PUZZLE_PRESET_PARAMS } from './presets';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const validators: Record<string, (params: any) => string[]> = {
@@ -21,7 +21,7 @@ const validators: Record<string, (params: any) => string[]> = {
 };
 
 describe('PUZZLE_PRESET_PARAMS', () => {
-  for (const game of PUZZLE_GAMES) {
+  for (const game of PRESET_GAMES) {
     for (const preset of PUZZLE_PRESETS) {
       describe(`${game} / ${preset}`, () => {
         const params = PUZZLE_PRESET_PARAMS[game][preset];

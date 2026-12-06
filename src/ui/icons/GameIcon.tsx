@@ -9,23 +9,6 @@ import type { GameId } from '../../games';
 const SHADOW = 'rgba(61, 44, 30, 0.14)';
 
 const DRAWINGS: Record<GameId, () => JSX.Element> = {
-  // Dictée : une page de cahier à lignes, un crayon, deux arcs de son (la voix dictée).
-  dictation: () => (
-    <>
-      <ellipse cx="24" cy="42.5" rx="16" ry="2.5" fill={SHADOW} />
-      <rect x="8" y="7" width="27" height="34" rx="3" fill="#fff7e8" stroke="#e6dcc4" stroke-width="1.5" />
-      <path d="M13 15H30M13 20.5H30M13 26H26" stroke="#bcd6e8" stroke-width="1.8" stroke-linecap="round" />
-      <path d="M13 15H30" stroke="#e63946" stroke-width="1.4" stroke-linecap="round" opacity="0.35" />
-      <g transform="rotate(38 33 30)">
-        <rect x="30.5" y="10" width="7" height="24" rx="2" fill="#ffc53d" />
-        <rect x="30.5" y="10" width="7" height="6" fill="#f2a516" />
-        <path d="M30.5 34H37.5L34 41Z" fill="#f5d6a8" />
-        <path d="M32.7 38.2L34 41L35.3 38.2Z" fill="#5a3a12" />
-      </g>
-      <path d="M38 16Q41.5 20 38 24" fill="none" stroke="#f59f00" stroke-width="2.6" stroke-linecap="round" />
-      <path d="M41.5 12.5Q47.5 20 41.5 27.5" fill="none" stroke="#f59f00" stroke-width="2.6" stroke-linecap="round" />
-    </>
-  ),
   // Coloriage : un dessin à zones à moitié colorié, un pinceau, trois gouttes primaires.
   coloring: () => (
     <>
@@ -166,6 +149,20 @@ const DRAWINGS: Record<GameId, () => JSX.Element> = {
   // Ranger et labyrinthe : même picto que leurs niveaux sur la carte, pour que la petite les reconnaisse.
   order: () => orderMechanicIcon,
   maze: mazeMechanicIcon,
+  // Mots invariables : trois étiquettes de mot au choix, la bonne cochée en vert (aucun texte : HUB.md §2.1).
+  words: () => (
+    <>
+      <ellipse cx="24" cy="43" rx="16" ry="2.5" fill={SHADOW} />
+      <rect x="6" y="6" width="30" height="9" rx="4.5" fill="#ffffff" stroke="#e6dcc4" stroke-width="1.5" />
+      <path d="M11 10.5H28" stroke="#c9bfae" stroke-width="2.6" stroke-linecap="round" />
+      <rect x="6" y="18.5" width="30" height="9" rx="4.5" fill="#d9f2d4" stroke="#5cb85c" stroke-width="1.8" />
+      <path d="M11 23H26" stroke="#3f8f3f" stroke-width="2.6" stroke-linecap="round" />
+      <rect x="6" y="31" width="30" height="9" rx="4.5" fill="#ffffff" stroke="#e6dcc4" stroke-width="1.5" />
+      <path d="M11 35.5H24" stroke="#c9bfae" stroke-width="2.6" stroke-linecap="round" />
+      <circle cx="39" cy="23" r="7" fill="#5cb85c" />
+      <path d="M35.6 23.2L38.1 25.7L42.6 20.4" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </>
+  ),
 };
 
 export function GameIcon({ id, size = 112 }: { id: GameId; size?: number }) {

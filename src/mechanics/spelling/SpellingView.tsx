@@ -1,7 +1,7 @@
 // Vue de la mécanique « orthographe » (CE1, enfant lecteur débutant). Gros texte, fort contraste.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ChoiceId, MechanicViewProps } from '../../engine/types';
-import type { GapRoundData, PickRoundData, SpellingRoundData, TilesRoundData } from './types';
+import type { GapRoundData, PickRoundData, SpellingRoundData, TilesRoundData, UsageRoundData } from './types';
 import { Icon } from '../../ui/icons/Icon';
 import './spelling.css';
 
@@ -75,17 +75,29 @@ function useJustWrongShake(wrongChoices: ReadonlySet<ChoiceId>): ChoiceId | null
   return shaking;
 }
 
-// ---------- Mode "pick" ----------
+// ---------- Modes "pick" et "usage" ----------
+
+/** Mode usage : on lit la phrase avec un silence à la place du mot (ou la définition), jamais le mot. */
+function usageSpeechText(data: UsageRoundData): string {
+  if (data.definition) return data.definition;
+  return (data.sentence ?? '').replace('___', '…');
+}
 
 function PickView({ round, wrongChoices, solved, onChoose }: MechanicViewProps<SpellingRoundData>) {
   const { data } = round;
-  if (data.mode !== 'pick') return null;
+  if (data.mode !== 'pick' && data.mode !== 'usage') return null;
   const shaking = useJustWrongShake(wrongChoices);
+  const speech = data.mode === 'usage' ? usageSpeechText(data) : speechTextFor(data.word, data.sentence);
 
   return (
-    <div class="spl-view" data-answer={round.answer}>
+    <div class="spl-view" data-answer={round.answer} data-mode={data.mode}>
+      {data.mode === 'usage' && data.definition && (
+        <p class="spl-definition" data-testid="spl-definition">
+          {data.definition}
+        </p>
+      )}
       {data.sentence && <SentenceWithHole sentence={data.sentence} filled={solved ? data.word : undefined} />}
-      <SpeakButton text={speechTextFor(data.word, data.sentence)} />
+      <SpeakButton text={speech} />
       <div class="spl-choices">
         {data.choices.map(({ id, text }) => {
           const isWrong = wrongChoices.has(id);
@@ -273,9 +285,9 @@ function TilesView({ round, solved, onChoose }: MechanicViewProps<SpellingRoundD
 
 export function SpellingView(props: MechanicViewProps<SpellingRoundData>) {
   const { round } = props;
-  if (round.data.mode === 'pick') return <PickView {...props} />;
+  if (round.data.mode === 'pick' || round.data.mode === 'usage') return <PickView {...props} />;
   if (round.data.mode === 'gap') return <GapView {...props} />;
   return <TilesView {...props} />;
 }
 
-export type { PickRoundData, GapRoundData, TilesRoundData };
+export type { PickRoundData, GapRoundData, TilesRoundData, UsageRoundData };
