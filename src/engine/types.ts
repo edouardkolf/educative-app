@@ -389,6 +389,8 @@ export interface RobotParams {
   pathLength: IntRange;
   /** mode "program" : flèches au plus dans le programme (≥ pathLength.max). */
   maxArrows?: number;
+  /** mode "program" : dessine sur la grille le trajet prévu par les flèches, en direct (aide d'anticipation, ★★). */
+  showPlannedPath?: boolean;
 }
 
 /** Morpion : gagner une grille contre le téléphone (une manche = une grille gagnée). */

@@ -342,6 +342,79 @@ test.describe('jeux libres CE1', () => {
     await expectNewRound(page, handle);
     await backToHub(page);
   });
+  test('robot ★★ : le trajet prévu se dessine en direct, le robot reste au départ, un choc est signalé', async ({ page }) => {
+    await onboardWithChild(page, 'Noa', 'ce1');
+    await chooseProfile(page, 'Noa');
+    await openFreeGame(page, 'robot');
+    await page.getByTestId('puzzle-preset-medium').click();
+    await startFreeGame(page);
+
+    const board = await readRobot(page);
+    const path = bfsPath(board);
+    await expect(page.getByTestId('robot-trace')).toHaveCount(0); // programme vide : rien à tracer
+
+    // Une flèche du bon trajet : une cellule tracée, robot immobile.
+    await page.locator(`[data-choice="arrow-${path[0]}"]`).click();
+    await expect(page.getByTestId('robot-trace')).toHaveAttribute('data-cells', '1');
+    await expect(page.getByTestId('robot-trace-cell')).toHaveCount(1);
+    await page.locator(`[data-choice="arrow-${path[1]}"]`).click();
+    await expect(page.getByTestId('robot-trace')).toHaveAttribute('data-cells', '2');
+    expect(await robotPos(page)).toEqual(board.start);
+    await expect(page.getByTestId('robot-blocked')).toHaveCount(0);
+
+    // Retirer la dernière flèche met le trajet à jour.
+    await page.locator('[data-choice="slot-1"]').click();
+    await expect(page.getByTestId('robot-trace')).toHaveAttribute('data-cells', '1');
+    await page.locator('[data-choice="slot-0"]').click();
+    await expect(page.getByTestId('robot-trace')).toHaveCount(0);
+
+    // Une flèche vers un rocher ou le bord : croix de choc, pas de cellule tracée, flèches suivantes grisées.
+    const blockedDir = (Object.keys(DELTA) as Dir[]).find((dir) => {
+      const n = { x: board.start.x + DELTA[dir].x, y: board.start.y + DELTA[dir].y };
+      return n.x < 0 || n.y < 0 || n.x >= board.size || n.y >= board.size || board.rocks.some((r) => r.x === n.x && r.y === n.y);
+    });
+    if (blockedDir) {
+      await page.locator(`[data-choice="arrow-${blockedDir}"]`).click();
+      await page.locator(`[data-choice="arrow-${path[0]}"]`).click();
+      await expect(page.getByTestId('robot-blocked')).toHaveCount(1);
+      await expect(page.getByTestId('robot-trace')).toHaveAttribute('data-cells', '0');
+      await expect(page.locator('.robot-slot.is-blocked')).toHaveCount(1);
+      await expect(page.locator('.robot-slot.is-invalid')).toHaveCount(1);
+      expect(await robotPos(page)).toEqual(board.start);
+    }
+  });
+
+  test('robot ★★ : le trajet qui finit sur le trésor le met en halo ; le bon trajet gagne', async ({ page }) => {
+    await onboardWithChild(page, 'Noa', 'ce1');
+    await chooseProfile(page, 'Noa');
+    await openFreeGame(page, 'robot');
+    await page.getByTestId('puzzle-preset-medium').click();
+    await startFreeGame(page);
+    const board = await readRobot(page);
+    const path = bfsPath(board);
+    await expect(page.getByTestId('robot-glow')).toHaveCount(0);
+    for (const dir of path) await page.locator(`[data-choice="arrow-${dir}"]`).click();
+    await expect(page.getByTestId('robot-trace')).toHaveAttribute('data-cells', String(path.length));
+    await expect(page.getByTestId('robot-glow')).toHaveCount(1);
+    expect(await robotPos(page)).toEqual(board.start);
+    await page.locator('[data-choice="run"]').click();
+    await expect(page.getByTestId('puzzle-solved')).toHaveAttribute('data-count', '1', { timeout: 10_000 });
+  });
+
+  test('robot ★★★ : aucun trajet dessiné', async ({ page }) => {
+    await onboardWithChild(page, 'Noa', 'ce1');
+    await chooseProfile(page, 'Noa');
+    await openFreeGame(page, 'robot');
+    await page.getByTestId('puzzle-preset-hard').click();
+    await startFreeGame(page);
+    const board = await readRobot(page);
+    expect(board.mode).toBe('program');
+    const path = bfsPath(board);
+    await page.locator(`[data-choice="arrow-${path[0]}"]`).click();
+    await expect(page.locator('.robot-slot.is-filled')).toHaveCount(1);
+    await expect(page.getByTestId('robot-trace')).toHaveCount(0);
+    await expect(page.getByTestId('robot-glow')).toHaveCount(0);
+  });
 });
 
 // ==================== 2. Un raté dans devine le nombre ====================

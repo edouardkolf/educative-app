@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../../engine/rng';
 import type { RobotParams } from '../../engine/types';
 import { generateRounds } from './generate';
-import { move, runProgram, shortestPath } from './logic';
+import { move, planPath, runProgram, shortestPath } from './logic';
 import type { Grid } from './types';
 import { validateRobot } from './validate';
+import { PUZZLE_PRESET_PARAMS } from '../../games/puzzle/presets';
 
 const grid: Grid = { size: 4, rocks: [{ x: 1, y: 0 }, { x: 1, y: 1 }] };
 
@@ -56,6 +57,52 @@ describe('runProgram', () => {
   });
   it('un programme vide s\'arrête au départ', () => {
     expect(runProgram(open, start, goal, []).outcome).toBe('stopped');
+  });
+});
+
+describe('planPath', () => {
+  const open: Grid = { size: 4, rocks: [{ x: 2, y: 1 }] };
+  const start = { x: 0, y: 1 };
+  it('liste les cellules du trajet normal', () => {
+    const r = planPath(open, start, ['up', 'right', 'right']);
+    expect(r.cells).toEqual([start, { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }]);
+    expect(r.blockedAt).toBeNull();
+  });
+  it('s\'arrête devant un rocher', () => {
+    const r = planPath(open, start, ['right', 'right', 'down']);
+    expect(r.cells).toEqual([start, { x: 1, y: 1 }]);
+    expect(r.blockedAt).toBe(1);
+  });
+  it('s\'arrête au bord de la grille', () => {
+    const r = planPath(open, start, ['left']);
+    expect(r.cells).toEqual([start]);
+    expect(r.blockedAt).toBe(0);
+  });
+  it('un programme vide reste au départ', () => {
+    expect(planPath(open, start, [])).toEqual({ cells: [start], blockedAt: null });
+  });
+  it('atteint le trésor et coïncide avec runProgram', () => {
+    const goal = { x: 1, y: 1 };
+    const r = planPath(open, start, ['right']);
+    expect(r.cells[r.cells.length - 1]).toEqual(goal);
+    expect(r.cells).toEqual(runProgram(open, start, goal, ['right']).trace);
+  });
+});
+
+describe('showPlannedPath', () => {
+  it('vrai pour medium, faux pour hard et easy', () => {
+    expect(PUZZLE_PRESET_PARAMS.robot.medium.showPlannedPath).toBe(true);
+    expect(PUZZLE_PRESET_PARAMS.robot.hard.showPlannedPath).toBe(false);
+    expect(PUZZLE_PRESET_PARAMS.robot.easy.showPlannedPath).toBeUndefined();
+  });
+  it('est transmis aux manches (et jamais en pas à pas)', () => {
+    const med = PUZZLE_PRESET_PARAMS.robot.medium;
+    expect(generateRounds(med, 2, createRng(3)).every((r) => r.data.showPlannedPath)).toBe(true);
+    expect(generateRounds(PUZZLE_PRESET_PARAMS.robot.hard, 2, createRng(3)).some((r) => r.data.showPlannedPath)).toBe(false);
+    expect(generateRounds(PUZZLE_PRESET_PARAMS.robot.easy, 2, createRng(3)).some((r) => r.data.showPlannedPath)).toBe(false);
+  });
+  it('refusé en pas à pas', () => {
+    expect(validateRobot({ size: 4, obstacles: 2, mode: 'step', pathLength: { min: 2, max: 4 }, showPlannedPath: true })).not.toEqual([]);
   });
 });
 

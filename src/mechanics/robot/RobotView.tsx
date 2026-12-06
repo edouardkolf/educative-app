@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MechanicViewProps } from '../../engine/types';
 import { MISS } from '../../engine/types';
-import { DELTA, DIRS, move, runProgram, samePos } from './logic';
+import { DELTA, DIRS, move, planPath, runProgram, samePos } from './logic';
 import type { Dir, Pos, RobotRoundData } from './types';
 import './robot.css';
 
@@ -74,6 +74,65 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   const a = (i / 8) * Math.PI * 2;
   return { dx: Math.round(Math.cos(a) * 70), dy: Math.round(Math.sin(a) * 70) };
 });
+
+/** Trajet prévu : points dans chaque cellule visitée, pointillés, pointe de flèche, et « bosse » rouge si ça cogne. */
+function PlannedTrace({
+  cells,
+  program,
+  blockedAt,
+  activeIdx,
+  running,
+}: {
+  cells: Pos[];
+  program: readonly Dir[];
+  blockedAt: number | null;
+  activeIdx: number;
+  running: boolean;
+}) {
+  const c = (p: Pos) => ({ x: p.x * CELL + CELL / 2, y: p.y * CELL + CELL / 2 });
+  const last = c(cells[cells.length - 1] as Pos);
+  const headDir = program[cells.length - 2];
+  const line = cells.map((p) => `${c(p).x},${c(p).y}`).join(' ');
+  const bumpDir = blockedAt === null ? null : (program[blockedAt] as Dir);
+  return (
+    <g
+      class={`robot-trace${running ? ' is-running' : ''}`}
+      data-testid="robot-trace"
+      data-cells={cells.length - 1}
+      data-blocked={blockedAt ?? ''}
+    >
+      {cells.length > 1 && <polyline class="robot-trace-line" points={line} />}
+      {cells.slice(1, -1).map((p, i) => (
+        <circle
+          key={i}
+          class={`robot-trace-dot${running && activeIdx >= i ? ' is-walked' : ''}`}
+          data-testid="robot-trace-cell"
+          cx={c(p).x}
+          cy={c(p).y}
+          r="13"
+        />
+      ))}
+      {headDir && (
+        <polygon
+          class="robot-trace-head"
+          data-testid="robot-trace-cell"
+          points="0,-24 22,13 -22,13"
+          transform={`translate(${last.x} ${last.y}) rotate(${ARROW_ROTATION[headDir]})`}
+        />
+      )}
+      {bumpDir && (
+        <g
+          class="robot-trace-bump"
+          data-testid="robot-blocked"
+          transform={`translate(${last.x + DELTA[bumpDir].x * 46} ${last.y + DELTA[bumpDir].y * 46})`}
+        >
+          <circle r="13" />
+          <path d="M-6 -6 L6 6 M6 -6 L-6 6" />
+        </g>
+      )}
+    </g>
+  );
+}
 
 interface BoardProps extends MechanicViewProps<RobotRoundData> {}
 
@@ -179,6 +238,11 @@ function RobotBoard({ round, solved, onChoose }: BoardProps) {
     later(() => setRunning(false), endAt + RETURN_MS + STEP_MS);
   };
 
+  const planned = isProgram && data.showPlannedPath ? planPath(grid, data.start, program) : null;
+  const showTrace = planned !== null && program.length > 0 && !celebrating;
+  // Le trajet atteint le trésor : un halo discret (sans mot ni coche), seulement une fois la ligne bâtie.
+  const reachesGoal = showTrace && planned.blockedAt === null && samePos(planned.cells[planned.cells.length - 1] as Pos, data.goal);
+
   const side = data.size * CELL;
   const slots = isProgram ? Array.from({ length: data.maxArrows }, (_, i) => program[i]) : [];
 
@@ -206,7 +270,11 @@ function RobotBoard({ round, solved, onChoose }: BoardProps) {
               <Rock />
             </g>
           ))}
+          {showTrace && planned && (
+            <PlannedTrace cells={planned.cells} program={program} blockedAt={planned.blockedAt} activeIdx={activeIdx} running={running} />
+          )}
           <g transform={`translate(${data.goal.x * CELL} ${data.goal.y * CELL})`}>
+            {reachesGoal && <circle class="robot-treasure-glow" data-testid="robot-glow" cx="50" cy="52" r="46" />}
             <Treasure open={celebrating} />
             {celebrating &&
               SPARKS.map((s, i) => (
@@ -233,7 +301,9 @@ function RobotBoard({ round, solved, onChoose }: BoardProps) {
             <button
               key={i}
               type="button"
-              class={`robot-slot${dir ? ' is-filled' : ''}${i === activeIdx ? ' is-active' : ''}`}
+              class={`robot-slot${dir ? ' is-filled' : ''}${i === activeIdx ? ' is-active' : ''}${
+                planned && planned.blockedAt !== null && i === planned.blockedAt ? ' is-blocked' : ''
+              }${planned && planned.blockedAt !== null && i > planned.blockedAt && dir ? ' is-invalid' : ''}`}
               data-choice={`slot-${i}`}
               aria-label={dir ? `Retirer la flèche ${i + 1}` : `Case vide ${i + 1}`}
               onClick={() => removeSlot(i)}
