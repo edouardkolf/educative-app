@@ -3,6 +3,7 @@ import { SHAPES } from '../../engine/types';
 import type { Color } from '../../engine/types';
 import { createRng } from '../../engine/rng';
 import type { CodeSymbol, Detail, Drawing, ZoneLayer } from './model';
+import { neighbours, ownZones } from './layers';
 import type { ColoringTier } from '../../storage/colorings';
 
 const SECONDARY_COLORS = new Set<Color>(['orange', 'green', 'purple']);
@@ -27,31 +28,21 @@ export function fnv1a(input: string): number {
   return hash >>> 0;
 }
 
-/** Toutes les cases (kind "zone") du dessin, dans l'ordre de peinture, tous niveaux confondus. */
-function allZones(drawing: Drawing): ZoneLayer[] {
-  const layers = [...drawing.background, ...drawing.subjects.flatMap((s) => s.layers), ...(drawing.foreground ?? [])];
-  return layers.filter((l): l is ZoneLayer => l.kind === 'zone');
-}
-
-/** Les cases présentes à ce niveau de détail. */
-function zonesForDetail(drawing: Drawing, detail: Detail): ZoneLayer[] {
-  return allZones(drawing).filter((z) => z.detail <= detail);
-}
-
 function tryAssign(zones: readonly ZoneLayer[], rng: ReturnType<typeof createRng>): Map<string, Color> {
   const assignment = new Map<string, Color>();
   const pairColor = new Map<string, Color>();
+  // Les couleurs déjà prises par les voisines sont écartées d'emblée : un dessin très contraint
+  // (coquille arc-en-ciel) aurait sinon trop peu de tirages valides.
+  const pickFor = (zone: ZoneLayer): Color => {
+    const taken = new Set(neighbours(zones, zone).map((id) => assignment.get(id)));
+    const free = zone.palette.filter((c) => !taken.has(c));
+    return rng.pick(free.length > 0 ? free : zone.palette);
+  };
   for (const zone of zones) {
-    if (zone.pair) {
-      let color = pairColor.get(zone.pair);
-      if (color === undefined) {
-        color = rng.pick(zone.palette);
-        pairColor.set(zone.pair, color);
-      }
-      assignment.set(zone.id, color);
-    } else {
-      assignment.set(zone.id, rng.pick(zone.palette));
-    }
+    let color = zone.pair ? pairColor.get(zone.pair) : undefined;
+    if (color === undefined) color = pickFor(zone);
+    if (zone.pair) pairColor.set(zone.pair, color);
+    assignment.set(zone.id, color);
   }
   return assignment;
 }
@@ -88,7 +79,7 @@ export function assignColors(
   tier: ColoringTier,
   seed: number,
 ): { id: string; target: Color }[] {
-  const zones = zonesForDetail(drawing, detail);
+  const zones = ownZones(drawing, detail);
   const rng = createRng(seed);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const assignment = tryAssign(zones, rng);

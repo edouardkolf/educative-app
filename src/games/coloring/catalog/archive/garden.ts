@@ -1,6 +1,6 @@
 // Scène de jardin : la maison et le sapin (docs/specs/COLORIAGE.md §4.3, deux sujets).
-import type { Drawing } from '../model';
-import { blank, circle, dot, ink, path, poly, rays, rect, ring, star, zone } from './build';
+import type { Drawing } from '../../model';
+import { blank, circle, dot, ink, path, poly, rays, rect, ring, star, zone } from '../build';
 
 /** Sapin à trois étages (cf. tree.ts), sommet en (76, 22), base à y = 72.2, de x = 54 à 98. */
 const FOLIAGE =
@@ -26,7 +26,6 @@ export const garden: Drawing = {
   ],
   subjects: [
     {
-      figure: 'house',
       endAnimation: 'pop',
       layers: [
         blank([circle(42.5, 11.5, 1.8), circle(45.5, 7.8, 2.4)], 3, { endOnly: true, thin: true, life: 'drift' }),
@@ -34,18 +33,16 @@ export const garden: Drawing = {
           differentFrom: ['roof'],
         }),
         zone('wall', [rect(6, 48, 40, 32, 1)], { x: 16, y: 72.5 }, 1, ['yellow', 'orange', 'red', 'blue'], {
-          piece: true,
         }),
         // Quelques briques.
         ink('M28 52.5 h4.5 M30.5 55.1 h4.5', 1, { thin: true }),
         zone('roof', [poly([26, 27], [50, 48], [2, 48])], { x: 26, y: 39.5 }, 1, ['red', 'purple'], {
-          piece: true,
         }),
         // Une rangée de tuiles au bas du toit.
         ink('M8 45 q2.75 2.4 5.5 0 q2.75 2.4 5.5 0 q2.75 2.4 5.5 0 q2.75 2.4 5.5 0 q2.75 2.4 5.5 0 q2.75 2.4 5.5 0 q2.75 2.4 5.5 0', 1, {
           thin: true,
         }),
-        zone('door', [rect(29, 60, 14, 20, 2.2)], { x: 36, y: 70.5 }, 1, ['blue', 'green', 'purple'], { piece: true }),
+        zone('door', [rect(29, 60, 14, 20, 2.2)], { x: 36, y: 70.5 }, 1, ['blue', 'green', 'purple'], {}),
         ink(dot(40, 71, 0.9), 1, { filled: true }),
         zone('window', [rect(10.5, 52, 13.4, 13.4, 1.4)], { x: 17.2, y: 58.7 }, 2, ['blue', 'yellow']),
         // Croisillons, puis appui.
@@ -54,11 +51,10 @@ export const garden: Drawing = {
       ],
     },
     {
-      figure: 'tree',
       endAnimation: 'pop',
       layers: [
-        zone('trunk', [rect(69, 70, 14, 16, 1)], { x: 76, y: 79.5 }, 1, ['orange', 'red'], { piece: true }),
-        zone('foliage', [path(FOLIAGE)], { x: 76, y: 64 }, 1, ['green'], { piece: true, pieceAs: 'triangle' }),
+        zone('trunk', [rect(69, 70, 14, 16, 1)], { x: 76, y: 79.5 }, 1, ['orange', 'red'], {}),
+        zone('foliage', [path(FOLIAGE)], { x: 76, y: 64 }, 1, ['green']),
         ink('M71.5 34.5 q2.25 2 4.5 0 q2.25 2 4.5 0 M68 50.5 q2.67 2.2 5.33 0 q2.67 2.2 5.33 0 q2.67 2.2 5.33 0', 1, { thin: true }),
         // Attaches des boules, au bout des branches.
         ink('M64.5 38.7 h2.4 v1.8 h-2.4 Z M85.1 38.7 h2.4 v1.8 h-2.4 Z', 2, { filled: true }),

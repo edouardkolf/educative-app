@@ -2,7 +2,11 @@
 // au-dessus) et sa légende. Le tap est résolu ici (geometry.ts) : le tap direct sur un code, ou
 // n'importe où ailleurs sur le SVG, aboutissent au même `resolveTap`.
 import type { Color } from '../../engine/types';
+import type { ComponentChildren } from 'preact';
+import { useId, useMemo } from 'preact/hooks';
 import { resolveTap, type Point } from './geometry';
+import { allLayers, colorsAt, isShown, ownZones, ownersAt, paintedAt } from './layers';
+import { shadeOf, toneOf } from './tones';
 import type { CodeSymbol, Detail, Drawing, Layer, Primitive, Subject, ZoneLayer } from './model';
 import { COLOR_HEX } from '../../ui/palette';
 import type { ColoringTier } from '../../storage/colorings';
@@ -11,16 +15,8 @@ import { Legend } from './Legend';
 import '../../mechanics/builder/builder.css';
 import './coloring.css';
 
-/** Tout le dessin, aplati dans l'ordre de peinture (fond d'abord), filtré au niveau de détail. */
-export function visibleLayers(drawing: Drawing, detail: Detail): Layer[] {
-  const all = [...drawing.background, ...drawing.subjects.flatMap((s) => s.layers), ...(drawing.foreground ?? [])];
-  return all.filter((l) => l.detail <= detail);
-}
-
-/** Les cases (calques "zone") visibles à ce niveau de détail. */
-export function visibleZones(drawing: Drawing, detail: Detail): ZoneLayer[] {
-  return visibleLayers(drawing, detail).filter((l): l is ZoneLayer => l.kind === 'zone');
-}
+/** Côté à partir duquel les motifs et l'ombre se voient ; en dessous (frigo), l'aplat reste plus lisible. */
+const RICH_PX = 100;
 
 /** Résolution d'un tap (docs/specs/COLORIAGE.md §3.2), utilisée pour les taps hors codes et le glisser. */
 export function hitTestDrawing(
@@ -30,7 +26,8 @@ export function hitTestDrawing(
   point: Point,
   pxPerUnit: number,
 ): string | null {
-  return resolveTap(point, visibleLayers(drawing, detail), painted, pxPerUnit);
+  const shown = allLayers(drawing).filter((l) => isShown(l, detail));
+  return resolveTap(point, shown, painted, pxPerUnit, ownersAt(drawing, detail));
 }
 
 function renderPrimitive(shape: Primitive, key: number) {
@@ -117,8 +114,13 @@ export function DrawingView(props: DrawingViewProps) {
   const strokePx = Math.max(1.2, Math.min(3, sizePx * 0.0088));
   const thinPx = strokePx * 0.66;
 
+  const uid = useId().replace(/[^\w-]/g, '');
+  const rich = sizePx >= RICH_PX;
   const targetById = new Map(targets.map((z) => [z.id, z.target]));
-  const zones = visibleZones(drawing, detail);
+  const zones = ownZones(drawing, detail);
+  const owners = useMemo(() => ownersAt(drawing, detail), [drawing, detail]);
+  const colors = useMemo(() => colorsAt(drawing, detail, targets), [drawing, detail, targets]);
+  const shownPainted = useMemo(() => paintedAt(drawing, detail, targets, painted), [drawing, detail, targets, painted]);
 
   const handleSvgClick = (event: MouseEvent) => {
     if (!interactive) return;
@@ -130,14 +132,6 @@ export function DrawingView(props: DrawingViewProps) {
     const zoneId = hitTestDrawing(drawing, detail, painted, point, rect.width / 100);
     if (zoneId) onZoneTap(zoneId);
   };
-
-  function fillFor(layer: Layer): string {
-    if (layer.kind === 'zone') {
-      const target = targetById.get(layer.id);
-      return painted.has(layer.id) && target ? COLOR_HEX[target] : '#ffffff';
-    }
-    return '#ffffff';
-  }
 
   function lifeClass(layer: Layer): string {
     if (!celebrating || reducedMotion || !layer.life) return '';
@@ -151,7 +145,7 @@ export function DrawingView(props: DrawingViewProps) {
         <path
           key={key}
           d={layer.d}
-          fill={layer.filled ? 'var(--ink)' : 'none'}
+          fill={layer.filled ? (layer.white ? '#ffffff' : 'var(--ink)') : 'none'}
           stroke={layer.filled ? 'none' : 'var(--ink)'}
           stroke-width={layer.thin ? thinPx : strokePx}
           stroke-linecap="round"
@@ -161,49 +155,78 @@ export function DrawingView(props: DrawingViewProps) {
         />
       );
     }
-    const isZone = layer.kind === 'zone';
-    const isTransient = isZone && transient?.id === layer.id;
-    const classes = [
-      isZone ? 'clr-zone' : 'clr-blank',
-      lifeClass(layer),
-      isTransient && transient ? (transient.outcome === 'painted' ? 'clr-zone--spread' : 'clr-zone--miss') : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const ownerId = layer.kind === 'zone' ? (owners.get(layer.id) ?? layer.id) : null;
+    const outcome = ownerId !== null && transient?.id === ownerId ? transient.outcome : null;
+    const classes = `${layer.kind === 'zone' ? 'clr-zone' : 'clr-blank'}${lifeClass(layer)}${outcome === 'missed' ? ' clr-zone--miss' : ''}`;
     const width = layer.kind === 'blank' && layer.thin ? thinPx : strokePx;
-    const shapes = layer.shape.map((shape, i) => renderPrimitive(shape, i));
+    const shapes = () => layer.shape.map((shape, i) => renderPrimitive(shape, i));
+    const paint = layer.kind === 'zone' && shownPainted.has(layer.id) ? renderPaint(layer, key, shapes, outcome === 'painted') : null;
+    const clip = layer.kind === 'zone' ? layer.clip : undefined;
+    const clipId = `${uid}-${key}-in`;
+    const outline = { stroke: 'var(--ink)', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
     // Une union (nuage, fleur) ne montre que son contour extérieur : le trait est tracé deux fois
     // plus épais, puis le remplissage sans trait vient recouvrir sa moitié intérieure.
-    if (layer.shape.length > 1) {
-      return (
-        <g key={key} class={classes} fill={fillFor(layer)}>
-          <g
-            class="clr-outline"
-            fill="var(--ink)"
-            stroke="var(--ink)"
-            stroke-width={width * 2}
-            stroke-linejoin="round"
-            vector-effect="non-scaling-stroke"
-          >
-            {layer.shape.map((shape, i) => renderPrimitive(shape, i))}
-          </g>
-          {shapes}
-        </g>
-      );
-    }
+    const union = layer.shape.length > 1;
     return (
-      <g
-        key={key}
-        class={classes}
-        fill={fillFor(layer)}
-        stroke="var(--ink)"
-        stroke-width={width}
-        stroke-linejoin="round"
-        stroke-linecap="round"
-        vector-effect="non-scaling-stroke"
-      >
-        {shapes}
+      <g key={key} class={classes} clip-path={clip ? `url(#${clipId})` : undefined}>
+        {clip && <clipPath id={clipId}>{clip.map((shape, i) => renderPrimitive(shape, i))}</clipPath>}
+        {union && (
+          <g class="clr-outline" fill="var(--ink)" stroke-width={width * 2} {...outline}>
+            {shapes()}
+          </g>
+        )}
+        {(!paint || outcome === 'painted') && <g fill="#ffffff">{shapes()}</g>}
+        {paint}
+        {!union && (
+          <g class="clr-outline" fill="none" stroke-width={width} {...outline}>
+            {shapes()}
+          </g>
+        )}
       </g>
+    );
+  }
+
+  /** La peinture d'une case : couleur, ombre portée vers le bas à droite, motif ; elle se répand depuis l'ancre. */
+  function renderPaint(layer: ZoneLayer, key: string, shapes: () => ComponentChildren, spreading: boolean) {
+    const base = COLOR_HEX[colors.get(layer.id) ?? (layer.palette[0] as Color)];
+    const shapeId = `${uid}-${key}-shape`;
+    const growId = `${uid}-${key}-grow`;
+    const lit = layer.clip ? layer.clip.map((shape, i) => renderPrimitive(shape, i)) : shapes();
+    const paint = !rich ? (
+      <g fill={base}>{shapes()}</g>
+    ) : (
+      <>
+        <clipPath id={shapeId}>{shapes()}</clipPath>
+        <g clip-path={`url(#${shapeId})`} class="clr-paint">
+          <g fill={layer.flat ? base : shadeOf(base)}>{shapes()}</g>
+          {!layer.flat && (
+            <g fill={base} transform="translate(-1.3 -1.7)">
+              {lit}
+            </g>
+          )}
+          {(layer.motif ?? []).map((m, i) => (
+            <path
+              key={i}
+              d={m.d}
+              fill={m.width === undefined ? toneOf(base, m.tone) : 'none'}
+              stroke={m.width === undefined ? 'none' : toneOf(base, m.tone)}
+              stroke-width={m.width}
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity={m.opacity}
+            />
+          ))}
+        </g>
+      </>
+    );
+    if (!spreading || reducedMotion) return paint;
+    return (
+      <>
+        <clipPath id={growId}>
+          <circle class="clr-grow" cx={layer.anchor.x} cy={layer.anchor.y} r={145} />
+        </clipPath>
+        <g clip-path={`url(#${growId})`}>{paint}</g>
+      </>
     );
   }
 
@@ -230,13 +253,13 @@ export function DrawingView(props: DrawingViewProps) {
         </div>
       )}
       <svg viewBox="0 0 100 100" class="clr-svg" onClick={handleSvgClick}>
-        {drawing.background.filter((l) => l.detail <= detail).map((l, i) => renderLayer(l, `bg-${i}`))}
+        {drawing.background.filter((l) => isShown(l, detail)).map((l, i) => renderLayer(l, `bg-${i}`))}
         {drawing.subjects.map((subject, si) => (
           <g key={si} class={subjectClass(subject, si)}>
-            {subject.layers.filter((l) => l.detail <= detail).map((l, i) => renderLayer(l, `s${si}-${i}`))}
+            {subject.layers.filter((l) => isShown(l, detail)).map((l, i) => renderLayer(l, `s${si}-${i}`))}
           </g>
         ))}
-        {(drawing.foreground ?? []).filter((l) => l.detail <= detail).map((l, i) => renderLayer(l, `fg-${i}`))}
+        {(drawing.foreground ?? []).filter((l) => isShown(l, detail)).map((l, i) => renderLayer(l, `fg-${i}`))}
         {celebrating && !reducedMotion && (
           <g class="bld-magic" aria-hidden="true">
             {[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map((angle, i) => (
@@ -269,7 +292,7 @@ export function DrawingView(props: DrawingViewProps) {
                 symbol={symbol}
                 xPct={z.anchor.x}
                 yPct={z.anchor.y}
-                visualPx={Math.max(30, sizePx * 0.1)}
+                visualPx={tier >= 3 ? Math.max(28, sizePx * 0.085) : Math.max(30, sizePx * 0.09)}
                 hinted={hints[z.id] === 1}
                 onTap={() => interactive && onZoneTap(z.id)}
               />

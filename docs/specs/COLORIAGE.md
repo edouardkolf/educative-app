@@ -6,7 +6,7 @@ Code réutilisé : le constructeur (`src/mechanics/builder/`), le labo des coule
 ## 1. Résumé
 
 Le coloriage magique est un jeu illimité de moyenne section, hors parcours, ouvert depuis le hub (`#/coloring`).
-Chaque dessin est une page de cahier de coloriage (contours sombres, cases blanches) : une figure du constructeur dans
+Chaque dessin est une page de cahier de coloriage (contours sombres, cases blanches) : un personnage ou un objet dans
 un décor. Chaque case porte un code : une goutte, puis un objet, puis un symbole à lire dans une légende. L'enfant
 prépare la couleur dans le récipient du labo avec trois fioles primaires (deux gouttes au plus, soit 6 couleurs), puis
 tape la case. Le dessin terminé prend vie et rejoint le frigo. Il n'y a ni vies, ni étoiles, ni cadenas.
@@ -21,9 +21,10 @@ et « elle adore aussi les formes qui assemblées font la fusée, le château, e
 1. Le petit récipient est l'Erlenmeyer du labo, avec les trois mêmes fioles : le geste appris au labo sert tel quel.
    La peinture reste dans le récipient. Une 3e fiole le rince et recommence ; taper le récipient le rince aussi.
 2. Le code magique a 4 paliers, franchis automatiquement : goutte, objet gris, formes avec légende, dé avec légende.
-   Le dessin s'enrichit en même temps : environ 6, puis 10, puis 14 cases.
-3. 12 dessins en V1 : les 9 figures, plus 3 scènes à deux figures. Les couleurs des cases sont tirées par variante, et
-   la légende change à chaque dessin.
+   Le nombre de cases à lire augmente en même temps : environ 6, puis 10, puis 14. Le dessin, lui, est complet à tous
+   les niveaux (§3.7).
+3. 18 dessins depuis la refonte du 22/12/2026 (12 en V1), et 3 anciennes scènes archivées. Les couleurs des cases sont
+   tirées par variante, et la légende change à chaque dessin.
 4. Un dessin peut s'étaler sur plusieurs séances : interrompu par la lune, il est repris tel quel, dans une nouvelle
    partie liée à la précédente (cadre A2).
 5. La récompense est déterministe : le dessin prend vie (animations de fin du constructeur), puis s'aimante au frigo.
@@ -59,11 +60,13 @@ En portrait, sans défilement, du 360×640 au Pixel 7 :
   peinte : deux voisines de même couleur restent distinctes. Sur une vignette (écran de choix, frigo), le trait
   s'affine avec la taille (0,88 % du côté, entre 1,2 et 3 px). Les détails et les blancs `thin` sont tracés aux deux
   tiers. Cases à peindre et blancs en `#ffffff`, cases peintes en `COLOR_HEX` (`src/ui/palette.ts`). Les codes au trait
-  (forme, dé) ont un fond blanc, pour rester lisibles par-dessus les détails à l'encre.
+  (forme, dé) ont un fond blanc, pour rester lisibles par-dessus les détails à l'encre. Peinte, une case montre sa
+  couleur, une ombre et un motif ton sur ton (§4.4) ; sous 100 px de côté (frigo), l'aplat seul.
 - Fioles : le `Flask` du labo (≥ 72 px, `data-choice="red|yellow|blue"`), placées comme au labo : rouge et jaune à
   gauche, bleu à droite. Récipient : l'`Erlenmeyer` du labo en réduit (≥ 88 × 100 px), `data-choice="cup"`. Il porte
   `data-drops="red,yellow"` et `data-paint="orange|none"`, invisibles, pour les tests.
-- Code de chaque case non peinte : il est centré sur l'ancre de la case, avec un diamètre de 10 % du dessin (≥ 30 px),
+- Code de chaque case non peinte : il est centré sur l'ancre de la case, avec un diamètre de 9 % du dessin (≥ 30 px), ou
+  8,5 % (≥ 28 px) pour les formes et le dé,
   sur un calque HTML au-dessus du SVG. Il porte `data-choice="zone-<id>"`, `data-target="<couleur>"` et
   `data-recipe="red,yellow"`, comme `data-mix-recipe` au labo.
 - Légende (paliers 3 et 4) : une entrée par couleur du dessin, dans l'ordre de `COLORS`, avec le symbole au trait
@@ -75,7 +78,7 @@ En portrait, sans défilement, du 360×640 au Pixel 7 :
 | 2e goutte | mélange | `playBubble` | tourbillon et bulles pendant 600 ms (`MIX_MS`), puis la couleur obtenue |
 | Fiole, récipient plein | rinçage, puis +1 goutte | `playDrain`, puis `playPour` | vidange de 400 ms (`DRAIN_MS`), puis la goutte |
 | Tap sur le récipient | rinçage | `playDrain` | vidange de 400 ms |
-| Case, bonne couleur | case peinte, définitivement | `playDing` | la couleur se répand depuis le point touché (350 ms) ; le code s'efface |
+| Case, bonne couleur | case peinte, définitivement | `playDing` | la couleur et son motif se répandent depuis l'ancre (400 ms) ; le code s'efface |
 | Case, mauvaise couleur | la peinture ne prend pas | `playBoing` | la couleur paraît à 60 %, coule et s'efface (450 ms) ; la case tremble |
 | Case, récipient vide | rien | `playTap` | les trois fioles pulsent deux fois (`cmx-pulse`) |
 | Glisser depuis le récipient | alternative au tap | comme au tap | une goutte suit le doigt, 36 px au-dessus. Relâchée sur une case, elle vaut un tap à sa position ; ailleurs, elle revient (300 ms) |
@@ -220,52 +223,33 @@ recette reste très pratiquée : 4 à 6 mélanges par dessin, 25 à 40 par séan
 - Une **chaîne** est la suite des parties d'un même dessin, reliées par `resumedFrom`. Les indicateurs « par dessin »
   se calculent sur les chaînes (§5.4).
 
+### 3.7 Cases rattachées (refonte du 22/12/2026, `layers.ts`)
+Décision du PM : le dessin est le même à tous les niveaux ; seul change le nombre de codes à lire.
+- Une case a un niveau `detail` à partir duquel elle porte son propre code, et une case mère `with`. Sous ce niveau, elle
+  reste dessinée, sans code, et se peint avec sa mère : au niveau 1, peindre le cœur de la coquille révèle tout l'arc-en-ciel.
+- `detail: 4` : jamais de code (bec, pattes, tige). On les écrit avec `deco`.
+- Sa couleur est **déduite** (`colorsAt`) : celle de sa jumelle (`pair`), sinon la première de sa `palette` qu'aucune
+  voisine (`differentFrom`, dans les deux sens) ne porte. Rien n'est enregistré : les mêmes cibles donnent les mêmes couleurs.
+- Un tap sur une case rattachée vaut un tap sur sa mère (`ownersAt`, passé à `resolveTap`).
+- Limite connue : au niveau 1, l'enfant voit apparaître des couleurs qu'elle n'a pas mélangées.
+- **Anciens enregistrements** : une case du catalogue absente des `zones` d'un dessin terminé paraît peinte (`paintedAt`).
+  Un dessin du frigo fini avant une refonte n'a donc jamais de trou blanc.
+
 ## 4. Données et contenu
 
 ### 4.1 Modèle (`src/games/coloring/model.ts`, CONTRAT local)
+Le fichier fait foi. L'essentiel :
 ```ts
-import type { Color, FigureId, Shape } from '../../engine/types';
-import type { EndAnimation } from '../../mechanics/builder/figures';
-import type { ColoringTier } from '../../storage/colorings';
-
-/** Repère 100 × 100, origine en haut à gauche, comme les figures du constructeur. */
-export type Primitive =
-  | { kind: 'rect'; x: number; y: number; w: number; h: number; r?: number } // (x, y) = coin haut-gauche
-  | { kind: 'circle'; cx: number; cy: number; r: number }
-  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
-  | { kind: 'polygon'; points: [number, number][] } // triangles, toits, étoiles
-  | { kind: 'path'; d: string }; // forme libre fermée (colline, buisson, algue) : M L H V C S Q T Z, pas d'arc
-export type PieceCategory = 'rect' | 'circle' | 'triangle';
-export type Detail = 1 | 2 | 3;
-export type LifeAnimation = 'pulse' | 'drift' | 'bob' | 'sway' | 'twinkle';
-interface LayerBase {
-  shape: Primitive[]; // union : nuage = ellipse + cercles ; contour extérieur seul (trait, puis remplissage par-dessus)
-  detail: Detail; // présent à partir de ce niveau de détail
-  life?: LifeAnimation; // mouvement quand le dessin prend vie
-  piece?: true; // pièce de la figure : une par emplacement de FIGURES[figure].slots
-  pieceAs?: PieceCategory; // pièce en forme libre (sapin à étages) : la forme du constructeur qu'elle remplace
+export interface ZoneLayer {
+  kind: 'zone'; id: string; // stable : clé des enregistrements
+  shape: Primitive[]; clip?: Primitive[]; // découpe : rayure d'un poisson, étage d'une voile
+  detail: 1 | 2 | 3 | 4; with?: string; // cases rattachées (§3.7)
+  anchor: { x: number; y: number }; palette: Color[]; pair?: string; differentFrom?: string[];
+  motif?: Motif[]; flat?: true; life?: LifeAnimation; // flat : grand fond, sans ombre
 }
-export interface ZoneLayer extends LayerBase {
-  kind: 'zone';
-  id: string; // stable : clé des enregistrements
-  anchor: { x: number; y: number }; // centre du code magique
-  palette: Color[]; // couleurs possibles ; palette[0] = couleur naturelle
-  pair?: string; // cases jumelles, toujours de la même couleur (roues, fenêtres)
-  differentFrom?: string[]; // voisines jamais de la même couleur (toit et ciel)
-}
-export interface BlankLayer extends LayerBase { kind: 'blank'; endOnly?: true; thin?: true } // reste blanc (nuage, neige)
-export interface InkLayer { kind: 'ink'; d: string; detail: Detail; filled?: true; thin?: true; life?: LifeAnimation; endOnly?: true }
-export type Layer = ZoneLayer | BlankLayer | InkLayer; // ordre du tableau = ordre de peinture (fond d'abord)
-export interface Subject { figure: FigureId; endAnimation: EndAnimation; layers: Layer[] }
+export interface Motif { d: string; tone: 'dark' | 'light' | 'white' | 'blush' | 'gold'; width?: number; opacity?: number }
+export interface Subject { endAnimation: EndAnimation; layers: Layer[] }
 export interface Drawing { id: string; background: Layer[]; subjects: [Subject] | [Subject, Subject]; foreground?: Layer[] }
-export type CodeSymbol = Shape | `dice-${1 | 2 | 3 | 4 | 5 | 6}`;
-
-export const DETAIL_FOR_TIER: Record<ColoringTier, Detail> = { 1: 1, 2: 2, 3: 2, 4: 3 };
-export const ZONES_PER_DETAIL: Record<Detail, [number, number]> = { 1: [6, 9], 2: [9, 13], 3: [12, 17] };
-export const ANCHOR_R = 5.5; // disque du code, en unités (≥ 33 px au pire)
-export const MIN_ANCHOR_GAP = 12; // entre deux ancres : 36 px au pire, le rayon tapable
-export const HIT_RADIUS_PX = 36;
-export const WORST_DRAWING_PX = 300;
 ```
 Les blancs occultent : un tap sur un nuage devant le ciel ne peint pas le ciel. L'encre (yeux, rayons, tirets de route)
 n'est jamais tapable et laisse passer le tap à la case du dessous. `endOnly` n'existe que sur les blancs et l'encre.
@@ -273,7 +257,7 @@ Pourquoi des primitives plutôt que des chemins SVG libres : le test « point da
 (Vitest, sans DOM), et la même résolution sert au tap, au glisser et aux tests du catalogue.
 
 ### 4.2 Règles d'un dessin (vérifiées par `catalog.test.ts`, pour chaque dessin et chaque niveau de détail)
-1. Ids de cases uniques dans le dessin ; toutes les coordonnées dans [0, 100] ; au moins un sujet.
+1. Ids de cases uniques dans le dessin ; coordonnées sur la feuille, avec 12 unités de débord au plus ; au moins un sujet.
 2. Le disque d'ancre (rayon `ANCHOR_R`) est entièrement dans sa case (le centre et 16 points du cercle), et aucun
    calque plus haut ne le recouvre : le code est visible, et un tap sur le code touche la case.
 3. Deux ancres sont toujours à au moins `MIN_ANCHOR_GAP` unités l'une de l'autre. Ainsi, le disque tapable d'une case
@@ -283,73 +267,42 @@ Pourquoi des primitives plutôt que des chemins SVG libres : le test « point da
    `differentFrom` ne cite que des ids du dessin, et les couleurs naturelles le respectent.
 6. Pour chacun des 4 paliers et 40 graines, `assignColors` respecte le §3.5. Il produit au moins 6 affectations
    distinctes au niveau 1, et au moins 12 aux niveaux 2 et 3.
-7. Pour chaque sujet, les calques `piece` (cases ou blancs) correspondent un à un aux emplacements de
-   `FIGURES[figure].slots` : `rect` pour un carré ou un rectangle, `circle` pour un cercle, un polygone à 3 points pour
-   un triangle. Une pièce en forme libre (sapin à étages, coque arrondie, tour crénelée) déclare avec `pieceAs` la
-   forme qu'elle remplace, et doit rester reconnaissable comme telle. L'enfant reconnaît sa fusée du constructeur, et la variante « construire puis colorier » (§10) sera
-   possible sans migration. Les proportions peuvent être adaptées au décor et à la règle 2 : les ailerons de la fusée
-   (14 × 18) doivent par exemple grandir pour contenir le disque d'ancre.
+7. Toute case rattachée remonte à une case qui porte un code dès le niveau 1 ; un dessin proposé n'a aucun calque absent
+   au niveau 1.
+8. En couleurs naturelles, couleurs déduites comprises, deux voisines de `differentFrom` ne se confondent jamais.
 
-### 4.3 Catalogue V1 : 12 dessins (`src/games/coloring/catalog/<id>.ts`, liste dans `catalog/index.ts`)
+La règle « chaque pièce du sujet est un rectangle, un rond ou un triangle du constructeur » est **abandonnée** (décision du
+PM, 22/12/2026) : elle plafonnait la qualité des dessins. La variante « construire puis colorier » (§10) demanderait donc
+ses propres dessins.
 
-| id | Sujets (fin) | Niveau 1 | Ajouts niveau 2 | Ajouts niveau 3 |
-|---|---|---|---|---|
-| `house` | maison (`pop`) | ciel, soleil, herbe, mur, toit, porte | nuage blanc, cheminée, fenêtres ×2, allée | buissons ×2, fleurs ×2 ; fumée `endOnly` |
-| `tree` | sapin (`pop`) | ciel de nuit, lune, feuillage, tronc, étoile, colline ; neige blanche | boules ×2, cadeaux ×2 | boules ×2, flocons (encre) |
-| `boat` | bateau (`slide-right`) | ciel, soleil, mer, coque, voile, fanion | vague de devant, 2e voile blanche, hublots ×2 | poisson, bouée ; mouette (encre) |
-| `car` | voiture (`slide-right`) | ciel, soleil, herbe, carrosserie, vitre, roues ×2 ; route blanche | phare, arbre (feuillage, tronc), nuage blanc | fleurs ×2, portière ; fumée `endOnly` |
-| `rocket` | fusée (`slide-up`) | ciel de nuit, lune, corps, coiffe, ailerons ×2 | hublot, planète, étoiles ×2 | anneau, étoiles ×2 ; flammes `endOnly` |
-| `fish` | poisson (`slide-left`) | eau, sable, corps, queue, nageoire, algue | algues ×2, coquillage, rayure | étoile de mer, caillou ×2 ; bulles `endOnly` |
-| `robot` | robot (`hop`) | mur, sol, corps, tête, bras ×2 | jambes ×2, écran, antenne | tableau au mur, tapis, pieds ×2 |
-| `snowman` | bonhomme de neige (`hop`), boules blanches | ciel, soleil, chapeau, écharpe, nez, sapin | ruban du chapeau, tronc, gants ×2 | oiseau, 2e sapin, colline |
-| `castle` | château (`pop`) | ciel, colline, mur, tours ×2, porte | toits ×2, soleil, fenêtres ×2 | drapeaux ×2, chemin ; nuage blanc |
-| `garden` | maison + sapin | 7 cases | +4 | +4 |
-| `sea` | bateau en surface, poisson dessous | 7 cases | +4 | +4 |
-| `space` | fusée + robot sur la lune | 7 cases | +4 | +4 |
+### 4.3 Catalogue : 18 dessins (`src/games/coloring/catalog/<id>.ts`, liste dans `catalog/index.ts`)
 
-### 4.4 Exemple de référence (`house`, géométrie validée par un script : 6, 10 puis 14 cases, règles 2 et 3)
-```ts
-export const house: Drawing = { // aides de catalog/build.ts : zone(id, formes, ancre, détail, palette, options)
-  id: 'house',
-  background: [
-    zone('sky', [rect(0, 0, 100, 82)], { x: 88, y: 44 }, 1, ['blue']),
-    zone('sun', [circle(15, 15, 10)], { x: 15, y: 15 }, 1, ['yellow', 'orange'], { life: 'pulse' }),
-    blank([ellipse(76, 15, 11, 6), circle(70, 11, 6), circle(80, 10, 7)], 2, { life: 'drift' }),
-    zone('grass', [rect(0, 82, 100, 18)], { x: 10, y: 92 }, 1, ['green']),
-  ],
-  subjects: [{ figure: 'house', endAnimation: 'pop', layers: [
-    zone('chimney', [rect(58, 12, 12, 22)], { x: 64, y: 20 }, 2, ['red', 'orange', 'purple'], { differentFrom: ['roof'] }),
-    zone('roof', [poly([22, 48], [50, 22], [78, 48])], { x: 50, y: 37 }, 1, ['red', 'purple', 'orange'], { piece: true }),
-    zone('wall', [rect(28, 48, 44, 34)], { x: 50, y: 54 }, 1, ['yellow', 'orange', 'red', 'blue', 'purple', 'green'],
-      { piece: true, differentFrom: ['sky', 'roof', 'door', 'window-l'] }),
-    zone('window-l', [rect(30.5, 53, 11, 11)], { x: 36, y: 58.5 }, 2, ['blue', 'yellow'], { pair: 'windows' }),
-    zone('window-r', [rect(58.5, 53, 11, 11)], { x: 64, y: 58.5 }, 2, ['blue', 'yellow'], { pair: 'windows' }),
-    zone('door', [rect(43, 62, 14, 20)], { x: 50, y: 72 }, 1, ['blue', 'green', 'purple', 'red', 'orange'], { piece: true }),
-  ] }],
-  foreground: [
-    zone('path', [poly([43, 82], [57, 82], [62, 100], [38, 100])], { x: 50, y: 91 }, 2, ['yellow', 'orange'], { differentFrom: ['door'] }),
-    zone('bush-l', [circle(19, 80, 7), circle(26, 83, 5)], { x: 19, y: 80 }, 3, ['green'], { pair: 'bushes', life: 'sway' }),
-    zone('bush-r', [circle(81, 80, 7), circle(74, 83, 5)], { x: 81, y: 80 }, 3, ['green'], { pair: 'bushes', life: 'sway' }),
-    zone('flower-l', [circle(29, 93, 6.5)], { x: 29, y: 93 }, 3, ['red', 'purple', 'orange', 'yellow'], { pair: 'flowers' }),
-    zone('flower-r', [circle(71, 93, 6.5)], { x: 71, y: 93 }, 3, ['red', 'purple', 'orange', 'yellow'], { pair: 'flowers' }),
-  ],
-};
-```
+| Famille | Dessins |
+|---|---|
+| Animaux | `owl` hibou, `snail` escargot, `fish` poisson, `unicorn` licorne, `butterfly` papillon, `cat` chat, `turtle` tortue, `whale` baleine |
+| Lieux et scènes | `house` chaumière (tutoriel), `castle` château, `flowers` fleurs et coccinelle, `tree` sapin de Noël |
+| Engins | `rocket` fusée, `car` voiture, `boat` voilier, `ufo` soucoupe |
+| Personnages | `robot`, `snowman` bonhomme de neige |
 
-### 4.4 bis Style des dessins (refonte du 10/11/2026)
-Le sujet garde ses pièces du constructeur, adoucies (coins arrondis, débords). Le décor est organique : sols et
-collines en courbes, nuages, buissons, algues, vraies étoiles (`star`), fleurs à pétales (`ring`). Chaque dessin porte
-quelques détails à l'encre (croisillons, poignée, yeux, tuiles), non tapables, au niveau de détail de la case qu'ils
-décorent. Une case fait au moins 14 unités de large et de haut autour de son ancre : le dé (10 × 10) ne la masque
-jamais entièrement. Les fonds (ciel, eau) couvrent toute la feuille et le sol est dessiné par-dessus. L'exemple du
-§4.4 date d'avant la refonte : `catalog/house.ts` fait foi.
-`npm run preview:coloring -- <dossier> [id…]` écrit la planche de contrôle d'un dessin (3 niveaux, à colorier puis
-colorié), rendue par le vrai `DrawingView`. Le tap et les règles du §4.2 aplatissent les formes libres en polygones
-(`flattenPath`, `geometry.ts`).
+`ARCHIVED` garde `garden`, `sea` et `space` (V1) : plus jamais proposés, mais toujours affichés sur le frigo et reprenables.
+
+### 4.4 Style des dessins (refonte du 22/12/2026)
+- **Silhouettes** : courbes libres, un regard ou un sourire pour chaque personnage, sujet qui occupe la feuille.
+- **Motif révélé** : chaque case peinte montre un motif ton sur ton (écailles, plumes, pois, nervures), écrit avec les aides
+  de `catalog/motifs.ts`. La couleur de base garde l'essentiel de la surface : c'est elle que l'enfant doit reconnaître.
+- **Relief** : une ombre en bas à droite, calculée par le rendu. `flat` l'enlève pour les grands fonds.
+- **À colorier**, la feuille ne montre que des contours et quelques traits d'encre : les motifs ne gênent pas la lecture.
+- Une case fait au moins 14 unités autour de son ancre. Les fonds couvrent toute la feuille et débordent, pour qu'aucun
+  cadre n'apparaisse.
+- Toutes les couleurs sont tirées au hasard : citer dans `differentFrom` les voisines et le fond, pas seulement le naturel.
+
+`npm run preview:coloring -- <dossier> [id…] [--size=76] [--seed=3]` écrit la planche de contrôle d'un dessin (3 niveaux, à
+colorier puis colorié), rendue par le vrai `DrawingView`. `--seed` montre un tirage comme en jeu : à regarder aussi. Le tap
+et les règles du §4.2 aplatissent les formes libres en polygones (`flattenPath`, `geometry.ts`).
 
 ### 4.5 Ajouter un dessin
 Pour ajouter un dessin, on crée `catalog/<id>.ts` avec les aides de `catalog/build.ts` (`rect`, `circle`, `ellipse`,
-`poly`, `path`, `star`, `ring`, `dot`, `rays`, `zone`, `blank`, `ink`), puis on l'ajoute à `DRAWINGS` dans `catalog/index.ts`. On lance ensuite `npm test` :
+`poly`, `path`, `star`, `ring`, `dot`, `rays`, `zone`, `blank`, `ink`, `deco`, `eye`, `any`, `mirror`), puis on l'ajoute à `DRAWINGS` dans `catalog/index.ts`. On lance ensuite `npm test` :
 les règles du §4.2 disent quelle ancre corriger. Ce sont des données seulement : aucun écran, aucun stockage, aucune
 migration. Il ne faut jamais renommer l'id d'une case publiée : un coloriage en cours ne serait plus reprenable (§7).
 
@@ -365,7 +318,7 @@ Modèle d'estimation, pour une enfant de 4 ans : 5 s par case, 3 s par mélange,
 | 4 | 12 à 17 | 5-6 | 2,5 à 3 min | 5 ou 6 |
 
 Une enfant qui connaît ses recettes atteint le palier 4 vers la 2e séance : c'est là qu'elle joue longtemps. Le
-catalogue compte 12 dessins × 3 niveaux, soit 36 pages au trait distinctes. Chaque page a au moins 12 variantes de
+catalogue compte 18 dessins × 3 niveaux, soit 54 pages à colorier. Chaque page a au moins 12 variantes de
 couleurs, sans répétition sur ses 5 derniers passages, et sa légende change à chaque fois. Au palier 4, avec 25
 dessins par semaine, un même dessin revient tous les 2 ou 3 jours, avec d'autres couleurs et une autre légende. Il
 faut environ 5 semaines pour épuiser 5 variantes par dessin. Le risque de lassitude vient des silhouettes, qui se
@@ -557,7 +510,7 @@ case sur 6.
   - `proposeDrawings` : 3 distincts, sans le dernier, favori, jamais terminés d'abord ;
   - reprenable ou non (`time-up`, `closed`, `quit`, catalogue changé) ;
   - frigo : 12 derniers terminés.
-- `catalog.test.ts` : règles 1 à 5 et 7 du §4.2, pour les 12 dessins × 3 niveaux.
+- `catalog.test.ts` : règles 1 à 5, 7 et 8 du §4.2, pour tous les dessins × 3 niveaux.
 - `stats.test.ts` : chaque ligne du §5.4 sur des cas construits (reprise, `fresh`, confusion, moins de 5 essais).
 - `storage/colorings.test.ts` (`fake-indexeddb`) : cycle de vie, gardes `in_progress`, reprise (une nouvelle partie
   liée, la précédente inchangée), `isColoringFinished` (avec `paintedAtStart`), `isColoringRecord` (cas acceptés et
@@ -596,7 +549,7 @@ C1 et C2 peuvent démarrer en parallèle, les types du §4.1 et du §5.1 faisant
 ils codent contre les signatures du §3 et du §5.2, et leurs tests utilisent de petits dessins de test.
 
 ## 10. Questions ouvertes pour le PM
-1. **« Construire puis colorier »**. Dans cette variante, les pièces du sujet (calques `piece`, blanches) sont d'abord
+1. **« Construire puis colorier »**. Dans cette variante, les pièces d'un dessin prévu pour (§4.2) sont d'abord
    posées comme au constructeur (`snap.ts`), puis le dessin est peint. *Avis* : c'est excellent pour l'envie de jouer,
    car cela relie ses deux jeux préférés, mais cela double les gestes à l'écran. *Recommandation* : la faire en V1.1,
    sur une carte sur trois de l'écran de choix, après une semaine d'observation de la V1. Le modèle est prêt (règle 7).

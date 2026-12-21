@@ -4,19 +4,25 @@
 import { render } from 'preact';
 import '../../src/styles/global.css';
 import { DRAWINGS } from '../../src/games/coloring/catalog';
-import { DrawingView, visibleZones } from '../../src/games/coloring/DrawingView';
-import { legendFor } from '../../src/games/coloring/variants';
+import { DrawingView } from '../../src/games/coloring/DrawingView';
+import { ownZones } from '../../src/games/coloring/layers';
+import { assignColors, legendFor } from '../../src/games/coloring/variants';
 import { COLORS } from '../../src/engine/types';
 import type { Color } from '../../src/engine/types';
 import type { Detail, Drawing } from '../../src/games/coloring/model';
 
 const SIZE = Number(new URLSearchParams(location.search).get('size') ?? 320);
 const ids = new URLSearchParams(location.search).get('ids')?.split(',').filter(Boolean);
+// ?seed=3 : un tirage de variante du palier 4, au lieu des couleurs naturelles.
+const seed = new URLSearchParams(location.search).get('seed');
 const drawings = ids ? DRAWINGS.filter((d) => ids.includes(d.id)) : DRAWINGS;
 
 function Sheet({ drawing, detail, painted }: { drawing: Drawing; detail: Detail; painted: boolean }) {
-  const zones = visibleZones(drawing, detail);
-  const targets = zones.map((z) => ({ id: z.id, target: z.palette[0] as Color }));
+  const zones = ownZones(drawing, detail);
+  const targets =
+    seed === null
+      ? zones.map((z) => ({ id: z.id, target: z.palette[0] as Color }))
+      : assignColors(drawing, detail, detail === 3 ? 4 : detail, Number(seed));
   const used = COLORS.filter((c) => targets.some((t) => t.target === c));
   return (
     <DrawingView

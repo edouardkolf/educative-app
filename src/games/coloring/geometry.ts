@@ -70,6 +70,12 @@ export function pointInUnion(point: Point, shapes: readonly Primitive[]): boolea
   return shapes.some((shape) => pointInPrimitive(point, shape));
 }
 
+/** Le point est-il dans le calque : dans sa forme et, pour une case découpée, dans sa découpe ? */
+export function pointInLayer(point: Point, layer: Exclude<Layer, { kind: 'ink' }>): boolean {
+  if (!pointInUnion(point, layer.shape)) return false;
+  return layer.kind !== 'zone' || !layer.clip || pointInUnion(point, layer.clip);
+}
+
 /** Distance euclidienne entre deux points, dans le repère 100×100. */
 export function distance(a: Point, b: Point): number {
   const dx = a.x - b.x;
@@ -87,18 +93,21 @@ export interface ZoneAnchor {
  *  1. parmi les cases non peintes, celle dont l'ancre est la plus proche du point, si elle est à
  *     moins de HIT_RADIUS_PX / pxPerUnit unités (disque tapable de 72 px, même sur une petite case) ;
  *  2. sinon, le calque le plus haut (dernier du tableau, l'encre exclue) qui contient le point :
- *     une case non peinte est renvoyée, un blanc/une case peinte/rien donne `null`.
+ *     une case non peinte est renvoyée, un blanc/une case peinte/rien donne `null`. Une case rattachée
+ *     (`owners`, voir layers.ts) vaut sa case mère, et n'a pas de disque tapable à elle.
  */
 export function resolveTap(
   point: Point,
   layers: readonly Layer[],
   painted: ReadonlySet<string>,
   pxPerUnit: number,
+  owners: ReadonlyMap<string, string> = new Map(),
 ): string | null {
+  const ownerOf = (id: string) => owners.get(id) ?? id;
   const hitRadiusUnits = HIT_RADIUS_PX / pxPerUnit;
   let nearest: { id: string; distance: number } | null = null;
   for (const layer of layers) {
-    if (layer.kind !== 'zone' || painted.has(layer.id)) continue;
+    if (layer.kind !== 'zone' || painted.has(layer.id) || ownerOf(layer.id) !== layer.id) continue;
     const d = distance(point, layer.anchor);
     if (d > hitRadiusUnits) continue;
     if (!nearest || d < nearest.distance) nearest = { id: layer.id, distance: d };
@@ -108,8 +117,8 @@ export function resolveTap(
   for (let i = layers.length - 1; i >= 0; i -= 1) {
     const layer = layers[i] as Layer;
     if (layer.kind === 'ink') continue; // transparent au tap, on regarde le calque du dessous
-    if (!pointInUnion(point, layer.shape)) continue;
-    if (layer.kind === 'zone' && !painted.has(layer.id)) return layer.id;
+    if (!pointInLayer(point, layer)) continue;
+    if (layer.kind === 'zone' && !painted.has(ownerOf(layer.id))) return ownerOf(layer.id);
     return null; // blanc, case déjà peinte : rien
   }
   return null;

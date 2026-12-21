@@ -1,6 +1,6 @@
 // CONTRAT (local au coloriage) — modèle d'un dessin (docs/specs/COLORIAGE.md §4.1).
 // Repère 100 × 100, origine en haut à gauche, comme les figures du constructeur.
-import type { Color, FigureId, Shape } from '../../engine/types';
+import type { Color, Shape } from '../../engine/types';
 import type { EndAnimation } from '../../mechanics/builder/figures';
 import type { ColoringTier } from '../../storage/colorings';
 
@@ -13,29 +13,39 @@ export type Primitive =
   // (absolues ou relatives, pas d'arc). Le tap et les règles du §4.2 l'aplatissent en polygone.
   | { kind: 'path'; d: string };
 
-/** Catégorie d'une pièce du constructeur (règle 7 du §4.2). */
-export type PieceCategory = 'rect' | 'circle' | 'triangle';
-
 export type Detail = 1 | 2 | 3;
 export type LifeAnimation = 'pulse' | 'drift' | 'bob' | 'sway' | 'twinkle';
+
+/** Ton d'un motif : dérivé de la couleur posée (`dark`, `light`), ou fixe (blanc, rose des joues, doré). */
+export type Tone = 'dark' | 'light' | 'white' | 'blush' | 'gold';
+
+/** Détail révélé quand la case est peinte (écailles, veines, pois) : jamais tapable, découpé par la case. */
+export interface Motif {
+  d: string;
+  tone: Tone;
+  /** Épaisseur du trait, en unités du dessin. Absente : le tracé est rempli. */
+  width?: number;
+  opacity?: number;
+}
 
 interface LayerBase {
   /** Union : nuage = ellipse + cercles ; contour extérieur seul (trait, puis remplissage par-dessus). */
   shape: Primitive[];
-  /** Présent à partir de ce niveau de détail. */
-  detail: Detail;
   /** Mouvement quand le dessin prend vie. */
   life?: LifeAnimation;
-  /** Pièce de la figure : une par emplacement de FIGURES[figure].slots. */
-  piece?: true;
-  /** Pièce dessinée en forme libre (sapin à étages) : la forme du constructeur qu'elle remplace. */
-  pieceAs?: PieceCategory;
 }
 
 export interface ZoneLayer extends LayerBase {
   kind: 'zone';
   /** Stable : clé des enregistrements. Ne jamais renommer une case publiée. */
   id: string;
+  /** À partir de ce niveau de détail, la case porte son propre code. 4 : jamais (bec, pattes, tige). */
+  detail: Detail | 4;
+  /**
+   * Case mère : sous le niveau `detail`, la case reste dessinée et se peint avec elle. Le dessin est ainsi
+   * complet à tous les niveaux, seul le nombre de codes change. Sans `with`, elle est absente sous `detail`.
+   */
+  with?: string;
   /** Centre du code magique. */
   anchor: { x: number; y: number };
   /** Couleurs possibles ; palette[0] = couleur naturelle. */
@@ -44,11 +54,17 @@ export interface ZoneLayer extends LayerBase {
   pair?: string;
   /** Voisines jamais de la même couleur (toit et ciel). */
   differentFrom?: string[];
+  /** Découpe : la case s'arrête à cette silhouette (rayure d'un poisson, étage d'une voile). */
+  clip?: Primitive[];
+  motif?: Motif[];
+  /** Grand fond (ciel, sol) : aplat sans ombre. */
+  flat?: true;
 }
 
-/** Reste blanc (nuage, neige, voile). Occulte les calques du dessous. */
+/** Reste blanc (nuage, neige, œil). Occulte les calques du dessous. */
 export interface BlankLayer extends LayerBase {
   kind: 'blank';
+  detail: Detail;
   endOnly?: true;
   /** Contour fin (flocons, bulles, cœur de fleur). */
   thin?: true;
@@ -60,6 +76,8 @@ export interface InkLayer {
   d: string;
   detail: Detail;
   filled?: true;
+  /** Rempli de blanc au lieu d'encre : le reflet d'un œil. */
+  white?: true;
   /** Trait fin, pour les détails (croisillons, tuiles, rubans). */
   thin?: true;
   life?: LifeAnimation;
@@ -70,7 +88,6 @@ export interface InkLayer {
 export type Layer = ZoneLayer | BlankLayer | InkLayer;
 
 export interface Subject {
-  figure: FigureId;
   endAnimation: EndAnimation;
   layers: Layer[];
 }

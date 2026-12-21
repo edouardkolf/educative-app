@@ -1,113 +1,45 @@
-// Bonhomme de neige, au pied du sapin (docs/specs/COLORIAGE.md §4.3).
+// Dessin « snowman » : le bonhomme de neige et son oiseau (docs/specs/COLORIAGE.md §4.3).
 import type { Drawing } from '../model';
-import { blank, circle, dot, ellipse, ink, path, poly, rays, rect, ring, zone } from './build';
+import { any, blank, circle, deco, dot, ink, mirror, path, rays, rect, zone } from './build';
+import { clouds, fill, line, scales } from './motifs';
 
-const GROUND = 'M0 76 C18 70 36 72 50 74 S82 76 100 70 V100 H0 Z';
-
-/** Sapin à deux étages, de sommet (cx, top), large de 30 à la base (top + 28). */
-function fir(cx: number, top: number): string {
-  const p = (dx: number, dy: number) => `${cx + dx} ${top + dy}`;
-  return `M${p(0, 0)} L${p(8.5, 12)} L${p(5, 12)} L${p(15, 28)} L${p(-15, 28)} L${p(-5, 12)} L${p(-8.5, 12)} Z`;
-}
-
-/** Festons de neige sous les étages d'un sapin (cf. tree.ts). */
-function firGarland(cx: number, top: number): string {
-  const y1 = top + 10.2;
-  const y2 = top + 24;
-  return `M${cx - 4.5} ${y1} q2.25 2 4.5 0 q2.25 2 4.5 0 M${cx - 10} ${y2} q2.5 2.2 5 0 q2.5 2.2 5 0 q2.5 2.2 5 0 q2.5 2.2 5 0`;
-}
-
-/** Flocons : petits ronds blancs dans le ciel. */
-function flakes(points: [number, number][]) {
-  return points.map(([x, y]) => circle(x, y, 1.1));
-}
+const PINE = 'M13 57 C15 65 19 69 24 72 C22 74.5 20 75 18 74.5 C21 81 25 84 30 87 C24 92 2 92 -4 87 C1 84 5 81 8 74.5 C6 75 4 74.5 2 72 C7 69 11 65 13 57 Z';
+const MITTEN = [circle(9, 52, 7.6), circle(16, 47.5, 3.6)];
 
 export const snowman: Drawing = {
   id: 'snowman',
   background: [
-    zone('sky', [rect(0, 0, 100, 100)], { x: 7, y: 28 }, 1, ['blue']),
-    ...flakes([[33, 5], [67, 4], [94, 34], [4, 48], [96, 60], [30, 30]]).map((flake) => blank([flake], 1, { thin: true })),
-    ...flakes([[66, 30], [28, 62], [74, 58], [4, 63], [94, 47], [36, 8]]).map((flake) =>
-      blank([flake], 3, { thin: true, life: 'twinkle' }),
-    ),
-    zone('sun', [circle(85, 15, 9.5)], { x: 85, y: 15 }, 1, ['yellow', 'orange'], { life: 'pulse' }),
-    ink(rays(85, 15, 11.8, 14.4, 10), 1, { life: 'pulse' }),
-    // Neige au sol (blanche), que la colline colore au niveau 3.
-    blank([path(GROUND)], 1),
-    zone('hill', [path(GROUND)], { x: 10, y: 92 }, 3, ['blue', 'purple'], { differentFrom: ['sky'] }),
-    // Sapin de droite : tronc, puis feuillage.
-    zone('tree-trunk', [rect(77, 76, 14, 16, 1)], { x: 84, y: 86 }, 2, ['orange', 'red']),
-    zone('tree', [path(fir(84, 52))], { x: 84, y: 73 }, 1, ['green']),
-    ink(firGarland(84, 52), 1, { thin: true }),
-    // Sapin de gauche, avec un petit tronc à l'encre.
-    ink('M12.5 80 V86.5 H19.5 V80', 3, { thin: true }),
-    zone('tree2', [path(fir(16, 52))], { x: 16, y: 73 }, 3, ['green']),
-    ink(firGarland(16, 52), 3, { thin: true }),
+    zone('sky', [rect(-3, -3, 106, 106)], { x: 79, y: 31 }, 1, ['blue', 'purple'], { flat: true, motif: [clouds([[60, 2, 0.8], [2, 32, 0.6]])] }),
+    zone('sun', [circle(89, 12, 10)], { x: 89, y: 12 }, 1, ['yellow', 'orange'], { life: 'pulse', motif: [fill(dot(89, 12, 7), 'light')] }),
+    ink(rays(89, 12, 12.5, 15.5, 12), 1),
+    ...([[30, 6, 1.1], [27, 38, 1], [5, 38, 1.1], [73, 42, 1], [96, 34, 1.1]] as [number, number, number][]).map(([x, y, r]) => blank([circle(x, y, r)], 1, { thin: true, life: 'drift' })),
+    zone('hill', [path('M-3 70 C14 58 32 66 50 68 C66 54 84 50 103 57 V103 H-3 Z')], { x: 79.3, y: 61.5 }, 1, any('purple', 'blue'), { flat: true, differentFrom: ['sky'], motif: [line('M34 74q4-3 8 0M70 80q4-3 8 0M94 62q3-2.5 6 0', 1, 'light')] }),
+    zone('tree2', [path(PINE)], { x: 12.5, y: 82.3 }, 2, ['green'], { with: 'tree', motif: [scales(-3, 62, 32, 92, 5)] }),
+    zone('tree', [path(mirror(PINE, 50.5))], { x: 88.5, y: 82.3 }, 1, ['green'], { motif: [scales(72, 62, 106, 92, 5)] }),
+    blank([path('M-3 91 C20 85 40 92 60 90 C80 86 92 90 103 88 V103 H-3 Z')], 1),
   ],
   subjects: [
     {
-      figure: 'snowman',
       endAnimation: 'hop',
       layers: [
-        // Boule du bas un peu tassée par son poids : une pièce rond.
-        { ...blank([ellipse(50, 85, 19, 15)], 1, { piece: true }), pieceAs: 'circle' },
-        blank([circle(50, 62, 13.5)], 1, { piece: true }),
-        blank([circle(50, 37, 13)], 1, { piece: true }),
-        // Bras en branches (les doigts disparaissent sous les gants).
-        ink('M38 57 L19 47.5 M27 51.5 L25 46.5 M19 47.5 L15.5 46 M19 47.5 L17.5 44', 1),
-        ink('M62 57 L81 47.5 M73 51.5 L75 46.5 M81 47.5 L84.5 46 M81 47.5 L82.5 44', 1),
-        // Boutons en charbon, yeux et sourire.
-        ink(`${dot(49.5, 60, 1.4)} ${dot(49.5, 66.5, 1.4)} ${dot(49.5, 73, 1.4)}`, 1, { filled: true }),
-        ink(`${dot(42.5, 30.5, 1.5)} ${dot(56.5, 29.5, 1.5)}`, 1, { filled: true }),
-        ink(`${dot(39.4, 40.2, 0.8)} ${dot(40.4, 42.8, 0.8)} ${dot(42.4, 44.8, 0.8)}`, 1, { filled: true }),
-        zone('hat', [rect(39, 4, 22, 20, 2.5), rect(32, 22, 36, 4.5, 2.2)], { x: 53.5, y: 11.5 }, 1, ['blue', 'purple', 'red']),
-        // Ruban du chapeau, noué en cocarde sur le côté.
-        zone(
-          'band',
-          [rect(39, 18, 22, 4.5), ...ring(41.5, 20, 4.3, 3.5), circle(41.5, 20, 3)],
-          { x: 41.5, y: 20 },
-          2,
-          ['red', 'orange'],
-          { differentFrom: ['hat'] },
-        ),
-        ink(dot(41.5, 20, 2.3), 2, { thin: true }),
-        // Nez en carotte, avec ses stries.
-        zone('nose', [path('M48 32 C42 32.5 42 44.5 48 45 C56 45 66 43 77 40 C66 36.5 56 32 48 32 Z')], { x: 49.5, y: 38.5 }, 1, [
-          'orange',
-        ]),
-        ink('M60 35.6 l-1 2.2 M66 37.6 l-1 2 M71 38.8 l-0.8 1.6', 1, { thin: true }),
-        // Écharpe : le tour du cou et un pan qui pend.
-        zone(
-          'scarf',
-          [rect(36.5, 46, 27, 8.5, 4), path('M54 51 L68 51 L70 71 L56.5 71.5 Z')],
-          { x: 62.2, y: 61 },
-          1,
-          ['red', 'green', 'purple'],
-        ),
-        ink('M56.2 68 H69.7 M57.5 71.5 v3 M60.5 71.4 v3 M63.5 71.3 v3 M66.5 71.2 v3 M44 46 v8.5', 1, { thin: true }),
-        zone('mitten-l', [rect(11.5, 34, 13, 15, 6), ellipse(25.2, 41.5, 2.8, 4)], { x: 18, y: 40.5 }, 2, ['red', 'orange'], {
-          pair: 'mittens',
-        }),
-        zone('mitten-r', [rect(75.5, 34, 13, 15, 6), ellipse(74.8, 41.5, 2.8, 4)], { x: 82, y: 40.5 }, 2, ['red', 'orange'], {
-          pair: 'mittens',
-        }),
-        // Revers des gants.
-        ink('M11.7 46 H24.3 M75.7 46 H88.3', 2, { thin: true }),
+        ink('M33 58 L14 54 M69 56 L88 50', 1),
+        zone('mitten-l', MITTEN, { x: 9, y: 52 }, 2, any('red', 'blue'), { with: 'scarf', pair: 'mittens', differentFrom: ['sky'], motif: [line('M4 58l11-2', 2, 'light')] }),
+        zone('mitten-r', [circle(92, 48, 7.6), circle(85, 43.5, 3.6)], { x: 92, y: 48 }, 2, any('red', 'blue'), { with: 'scarf', pair: 'mittens', differentFrom: ['sky'], motif: [line('M87 52.500l11 2', 2, 'light')] }),
+        blank([circle(50, 77, 23)], 1),
+        blank([circle(50, 40, 18.5)], 1),
+        ink('M34 90q6 6 14 6.5M36 45q2 4 5 6', 1, { thin: true }),
+        zone('heart', [path('M43 92.5 C34 87 31 80.5 33.5 76 C36 72 41 72.5 43 75.5 C45 72.5 50 72 52.5 76 C55 80.5 52 87 43 92.5 Z')], { x: 43, y: 81.8 }, 3, any('yellow', 'red'), { with: 'scarf', differentFrom: ['scarf'], motif: [line('M37 80q0-3 3-3.5', 1.1, 'light')] }),
+        zone('scarf-tail', [path('M56 62 C66 64 73 76 72 90 C67 92.5 60 92 56.5 90 C58 80 56 73 50 68 Z')], { x: 64.3, y: 80 }, 2, any('orange', 'blue'), { with: 'scarf', motif: [line('M58 72l10-3M60 79l11-2M59.5 86l12-.5', 1.8, 'light')] }),
+        zone('scarf', [path('M31 52 C40 59 60 59 69 51.5 C73 56 73 62 69 65.5 C58 72 42 72.5 31 66 C27 62 27 56 31 52 Z')], { x: 48, y: 63.7 }, 1, any('red', 'blue'), { differentFrom: ['sky', 'scarf-tail'], motif: [line('M36 54l-2 14M44 57l-1 14M53 57l0 14M61 55l2 13', 1.8, 'light')] }),
+        zone('hat', [path('M35 20 L34 5 C43 1.5 57 1.5 66 5 L65 20 C72 20 75 22 75 24 C75 28 25 28 25 24 C25 22 28 20 35 20 Z')], { x: 50, y: 9.5 }, 1, any('purple', 'blue'), { differentFrom: ['sky'], motif: [line('M34.5 17.500C44 20 56 20 65.5 17.5', 4, 'gold'), line('M39 6v8', 1.2, 'light')] }),
+        ink(dot(43, 34, 2.2) + dot(57, 34, 2.2) + dot(41, 47.5, 0.9) + dot(45, 50, 0.9) + dot(50, 51, 0.9) + dot(55, 50, 0.9), 1, { filled: true }),
+        ink(dot(42.4, 33.3, 0.7) + dot(56.4, 33.3, 0.7), 1, { filled: true, white: true }),
+        deco('nose', [path('M49 39 C56 37 66 41 72 45.5 C64 46.5 54 47 49 45 C46.5 43.5 46.5 40.5 49 39 Z')], 'scarf', 'orange', { x: 56, y: 42 }, { motif: [line('M55 39.500l1 2.500M61 41.500l.8 2M53 46l.5-2', 0.8)] }),
       ],
     },
   ],
   foreground: [
-    // Rouge-gorge qui volette : corps, tête et queue.
-    zone(
-      'bird',
-      [circle(21, 16, 7.5), circle(28.5, 10.5, 4.5), poly([14.5, 14], [6, 9], [7.5, 18.5])],
-      { x: 21, y: 16.5 },
-      3,
-      ['red', 'blue'],
-      { life: 'bob' },
-    ),
-    ink('M32.6 9.2 L36.4 10.8 L32.6 12.2 Z', 3, { filled: true, life: 'bob' }),
-    ink(dot(29.5, 9.6, 1), 3, { filled: true, life: 'bob' }),
-    ink('M16 15 q4 5.5 9.5 1.5', 3, { thin: true, life: 'bob' }),
+    zone('bird', [path('M6 19 C6 10 13 5 20 7 C24 8 26 11 26 14 L30 15.5 L26 17.5 C25 25 18 29 12 27 C8 26 4 28 -1 31 C0 26 2 22 6 19 Z')], { x: 15.5, y: 18.5 }, 3, any('red', 'blue', 'purple'), { with: 'hat', life: 'bob', differentFrom: ['sky'], motif: [fill('M12 27C14 21 20 20 25 20C23 26 17 29 12 27Z', 'gold'), line('M7 20c3 3 7 3 10 0', 1)] }),
+    ink(dot(21, 11.5, 1.1), 1, { filled: true }),
   ],
 };

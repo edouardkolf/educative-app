@@ -1,5 +1,5 @@
 // Code magique d'une case non peinte (docs/specs/COLORIAGE.md §2.3, §3.4). Un bouton HTML au-dessus
-// du SVG, centré sur l'ancre : diamètre visuel = 10 % du dessin (≥ 30 px), zone tapable ≥ 72 px,
+// du SVG, centré sur l'ancre : diamètre visuel = 8,5 à 9 % du dessin (≥ 28 px), zone tapable ≥ 72 px,
 // comme les emplacements agrandis du constructeur (`bld-slot-hit`).
 import type { Color } from '../../engine/types';
 import { OBJECT_FOR_COLOR, TargetDrop } from '../../mechanics/color-mix/parts';
@@ -54,9 +54,9 @@ function DiceOutline({ symbol }: { symbol: `dice-${1 | 2 | 3 | 4 | 5 | 6}` }) {
   const dots = dotPositions(n);
   return (
     <g>
-      <rect x={6} y={6} width={88} height={88} rx={14} fill="#ffffff" stroke="var(--ink)" stroke-width={5} />
+      <rect x={6} y={6} width={88} height={88} rx={22} fill="#ffffff" stroke="#b9a99a" stroke-width={5} />
       {dots.map((d, i) => (
-        <circle key={i} cx={10 + d.x * 80} cy={10 + d.y * 80} r={7} fill="var(--ink)" />
+        <circle key={i} cx={10 + d.x * 80} cy={10 + d.y * 80} r={8.5} fill="var(--ink)" />
       ))}
     </g>
   );

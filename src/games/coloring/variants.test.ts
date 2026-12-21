@@ -48,7 +48,7 @@ const TEST_DRAWING: Drawing = {
       pair: 'p',
     },
   ],
-  subjects: [{ figure: 'house', endAnimation: 'pop', layers: [] }],
+  subjects: [{ endAnimation: 'pop', layers: [] }],
 };
 
 describe('fnv1a', () => {
@@ -103,7 +103,7 @@ describe('assignColors', () => {
           palette: ['red'],
         },
       ],
-      subjects: [{ figure: 'house', endAnimation: 'pop', layers: [] }],
+      subjects: [{ endAnimation: 'pop', layers: [] }],
     };
     const result = assignColors(impossible, 1, 1, 0);
     expect(result).toEqual([{ id: 'only', target: 'red' }]);

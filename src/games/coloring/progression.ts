@@ -3,6 +3,7 @@ import type { Detail, Drawing } from './model';
 import type { ColoringRecord, ColoringTier } from '../../storage/colorings';
 import { createRng } from '../../engine/rng';
 import { stateFromRecord } from './rules';
+import { ownZones } from './layers';
 
 const UP_WINDOW = 3;
 const UP_THRESHOLD = 0.8;
@@ -165,8 +166,7 @@ export function resumableRecord(
 }
 
 function zoneIdsAtDetail(drawing: Drawing, detail: Detail): string[] {
-  const layers = [...drawing.background, ...drawing.subjects.flatMap((s) => s.layers), ...(drawing.foreground ?? [])];
-  return layers.filter((l) => l.kind === 'zone' && l.detail <= detail).map((l) => (l as { id: string }).id);
+  return ownZones(drawing, detail).map((z) => z.id);
 }
 
 /** Les 12 derniers dessins terminés (docs/specs/COLORIAGE.md §2.5), les plus récents d'abord. */

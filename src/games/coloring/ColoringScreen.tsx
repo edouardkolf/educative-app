@@ -29,12 +29,13 @@ import type { GameEndReason } from '../../storage/types';
 import { DRAWINGS, findDrawing } from './catalog';
 import { DETAIL_FOR_TIER, type CodeSymbol, type Detail, type Drawing } from './model';
 import { applyPaint, helpFor, isComplete, stateFromRecord } from './rules';
+import { ownZones } from './layers';
 import { EMPTY_CUP, applyCupPaint, paintOf, pourFlask, rinseCup, type CupState } from './cup';
 import { assignColors, legendFor, nextVariantSeed } from './variants';
 import { currentTier, fridgeItems, proposeDrawings, resumableRecord } from './progression';
 import { Atelier } from './Atelier';
 import { ChoiceBoard, type ChoiceCard } from './ChoiceBoard';
-import { DrawingView, hitTestDrawing, visibleZones, type TransientZone } from './DrawingView';
+import { DrawingView, hitTestDrawing, type TransientZone } from './DrawingView';
 import { Fridge } from './Fridge';
 import { FridgeIcon } from './FridgeIcon';
 import './coloring-screen.css';
@@ -43,7 +44,7 @@ type Phase = 'loading' | 'choosing' | 'painting' | 'celebrating' | 'fridge';
 
 const MIX_MS = 600;
 const DRAIN_MS = 400;
-const SPREAD_MS = 350;
+const SPREAD_MS = 400;
 const MISS_MS = 450;
 const HINT_MS = 2500;
 const CELEBRATE_FIGURE_MS = 2600;
@@ -80,7 +81,7 @@ interface Session {
 }
 
 function naturalZones(drawing: Drawing, detail: Detail): { id: string; target: Color }[] {
-  return visibleZones(drawing, detail).map((z) => ({ id: z.id, target: z.palette[0] as Color }));
+  return ownZones(drawing, detail).map((z) => ({ id: z.id, target: z.palette[0] as Color }));
 }
 
 function uniqueColors(zones: readonly { target: Color }[]): Color[] {

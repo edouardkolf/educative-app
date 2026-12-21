@@ -1,6 +1,6 @@
 // Scène marine : le bateau en surface et le poisson dessous (docs/specs/COLORIAGE.md §4.3).
-import type { Drawing, Primitive } from '../model';
-import { blank, circle, dot, ink, path, poly, rays, rect, zone } from './build';
+import type { Drawing, Primitive } from '../../model';
+import { blank, circle, dot, ink, path, poly, rays, rect, zone } from '../build';
 
 const BODY = { cx: 38, cy: 76, r: 15 };
 
@@ -50,7 +50,6 @@ export const sea: Drawing = {
       ],
   subjects: [
     {
-      figure: 'boat',
       endAnimation: 'slide-right',
       layers: [
         // Mât.
@@ -61,9 +60,8 @@ export const sea: Drawing = {
           { x: 79, y: 44.5 },
           1,
           ['red', 'orange'],
-          { piece: true, pieceAs: 'rect' },
         ),
-        zone('sail', [poly([72, 8], [72, 36], [50, 36])], { x: 64.8, y: 28.8 }, 1, ['yellow', 'red'], { piece: true }),
+        zone('sail', [poly([72, 8], [72, 36], [50, 36])], { x: 64.8, y: 28.8 }, 1, ['yellow', 'red'], {}),
         zone(
           'flag',
           [path('M75 3 C82 5.5 88 8 97 11 C88 14 82 16.5 75 19 Z')],
@@ -77,17 +75,14 @@ export const sea: Drawing = {
       ],
     },
     {
-      figure: 'fish',
       endAnimation: 'slide-left',
       layers: [
         blank([circle(20.5, 73, 1.4)], 1, { endOnly: true, thin: true, life: 'bob' }),
         blank([circle(17.8, 69.2, 1)], 1, { endOnly: true, thin: true, life: 'bob' }),
         zone('tail', [path('M50 76 L71 61.5 Q64.5 76 71 90.5 Z')], { x: 60.5, y: 76 }, 1, ['orange', 'yellow'], {
-          piece: true,
-          pieceAs: 'triangle',
         }),
         zone('fin', [path('M26 68 C26.5 52 33 43 47 45 C44.5 50 45 57 47.5 65 Z')], { x: 37.5, y: 55 }, 2, ['blue', 'purple']),
-        zone('body', [circle(BODY.cx, BODY.cy, BODY.r)], { x: 33, y: 80 }, 1, ['orange', 'yellow'], { piece: true }),
+        zone('body', [circle(BODY.cx, BODY.cy, BODY.r)], { x: 33, y: 80 }, 1, ['orange', 'yellow'], {}),
         zone('stripe', [stripeShape()], { x: 46.5, y: 76 }, 2, ['blue', 'purple'], { differentFrom: ['body'] }),
         // Œil, puis sourire.
         ink(dot(30.5, 69.4, 1.5), 1, { filled: true }),

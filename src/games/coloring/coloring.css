@@ -15,11 +15,6 @@
   border-radius: 12px;
 }
 
-.clr-zone,
-.clr-blank {
-  transition: fill 200ms ease;
-}
-
 /* Le contour garde son épaisseur en px quelle que soit la taille du dessin. `vector-effect` ne
    s'hérite pas : il doit porter sur chaque forme, pas sur le groupe. */
 .clr-zone *,
@@ -27,20 +22,26 @@
   vector-effect: non-scaling-stroke;
 }
 
-.clr-zone--spread {
-  animation: clr-spread 350ms ease-out;
+/* L'ombre et les motifs suivent, eux, l'échelle du dessin. */
+.clr-paint * {
+  vector-effect: none;
+}
+
+/* La peinture se répand depuis l'ancre de la case. */
+.clr-grow {
+  animation: clr-grow 400ms ease-in;
 }
 
 .clr-zone--miss {
   animation: clr-miss 450ms ease-in-out;
 }
 
-@keyframes clr-spread {
+@keyframes clr-grow {
   from {
-    opacity: 0.5;
+    r: 0;
   }
   to {
-    opacity: 1;
+    r: 145px;
   }
 }
 
@@ -151,6 +152,15 @@
 
 /* ---------- Vie du dessin (fin, §2.4) ---------- */
 
+/* Chaque élément bouge autour de lui-même, pas autour du coin de la feuille. */
+.clr-life-pulse,
+.clr-life-drift,
+.clr-life-bob,
+.clr-life-sway,
+.clr-life-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .clr-life-pulse {
   animation: clr-pulse 1200ms ease-in-out infinite;
 }
@@ -315,7 +325,7 @@
   .clr-life-twinkle,
   .clr-code--hint .clr-code__visual,
   .clr-legend__entry--hint,
-  .clr-zone--spread,
+  .clr-grow,
   .clr-zone--miss,
   .clr-atelier--pulse .clr-flasks .cmx-flask {
     animation: none;

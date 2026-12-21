@@ -1,29 +1,23 @@
-// Règles 1 à 5 et 7 du §4.2 de docs/specs/COLORIAGE.md, pour chaque dessin et chaque niveau de détail.
+// Règles 1 à 5, 7 et 8 du §4.2 de docs/specs/COLORIAGE.md, pour chaque dessin et chaque niveau de détail.
 // La règle 6 (assignColors sur le catalogue réel) est testée dans ../variants.test.ts.
 import { describe, expect, it } from 'vitest';
-import { COLORS } from '../../../engine/types';
-import { FIGURES } from '../../../mechanics/builder/figures';
-import type { BuilderShape } from '../../../mechanics/builder/figures';
+import { COLORS, type Color } from '../../../engine/types';
 import { ANCHOR_R, MIN_ANCHOR_GAP, ZONES_PER_DETAIL } from '../model';
 import type { Detail, Drawing, Layer, Primitive, ZoneLayer } from '../model';
-import { flattenPath, pointInUnion } from '../geometry';
-import { DRAWINGS } from './index';
+import { flattenPath, pointInLayer } from '../geometry';
+import { allLayers as allLayersInOrder, colorsAt, isShown, ownZones, ownersAt } from '../layers';
+import { ARCHIVED, DRAWINGS } from './index';
 
 const DETAILS: Detail[] = [1, 2, 3];
 
-/** Tous les calques du dessin, dans l'ordre de peinture (fond, sujets, avant-plan). */
-function allLayersInOrder(drawing: Drawing): Layer[] {
-  const layers: Layer[] = [...drawing.background];
-  for (const subject of drawing.subjects) layers.push(...subject.layers);
-  if (drawing.foreground) layers.push(...drawing.foreground);
-  return layers;
-}
+/** Une forme peut déborder un peu de la feuille : le contour y disparaît, sans cadre autour du dessin. */
+const BLEED = 12;
 
 function zonesOf(layers: readonly Layer[]): ZoneLayer[] {
   return layers.filter((l): l is ZoneLayer => l.kind === 'zone');
 }
 
-/** Bornes d'une primitive (pour vérifier que ses coordonnées restent dans [0, 100]). */
+/** Bornes d'une primitive (pour vérifier que ses coordonnées restent sur la feuille, au débord près). */
 function primitiveBounds(shape: Primitive): { minX: number; maxX: number; minY: number; maxY: number } {
   switch (shape.kind) {
     case 'rect':
@@ -68,11 +62,11 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }): num
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-describe.each(DRAWINGS.map((d) => [d.id, d] as const))('dessin %s', (_id, drawing) => {
+describe.each([...DRAWINGS, ...ARCHIVED].map((d) => [d.id, d] as const))('dessin %s', (_id, drawing) => {
   const allLayers = allLayersInOrder(drawing);
   const allZoneIds = zonesOf(allLayers).map((z) => z.id);
 
-  it('règle 1 : ids uniques, coordonnées dans [0, 100], au moins un sujet', () => {
+  it('règle 1 : ids uniques, coordonnées sur la feuille, au moins un sujet', () => {
     expect(drawing.subjects.length).toBeGreaterThanOrEqual(1);
     const seen = new Set<string>();
     for (const id of allZoneIds) {
@@ -83,24 +77,24 @@ describe.each(DRAWINGS.map((d) => [d.id, d] as const))('dessin %s', (_id, drawin
       if (layer.kind === 'ink') continue; // chemin SVG libre, pas de primitive à borner
       for (const shape of layer.shape) {
         const { minX, maxX, minY, maxY } = primitiveBounds(shape);
-        expect(minX).toBeGreaterThanOrEqual(0);
-        expect(maxX).toBeLessThanOrEqual(100);
-        expect(minY).toBeGreaterThanOrEqual(0);
-        expect(maxY).toBeLessThanOrEqual(100);
+        expect(minX).toBeGreaterThanOrEqual(-BLEED);
+        expect(maxX).toBeLessThanOrEqual(100 + BLEED);
+        expect(minY).toBeGreaterThanOrEqual(-BLEED);
+        expect(maxY).toBeLessThanOrEqual(100 + BLEED);
       }
     }
   });
 
   describe.each(DETAILS)('niveau de détail %i', (detail) => {
-    const layers = allLayers.filter((l) => l.detail <= detail);
-    const zones = zonesOf(layers);
+    const layers = allLayers.filter((l) => isShown(l, detail));
+    const zones = ownZones(drawing, detail);
 
     it('règle 2 : le disque d’ancre est dans sa case, aucun calque plus haut ne le recouvre', () => {
       zones.forEach((zone) => {
         const disk = anchorDisk(zone.anchor);
         const at = (point: { x: number; y: number }) => `(${point.x.toFixed(1)}, ${point.y.toFixed(1)})`;
         for (const point of disk) {
-          expect(pointInUnion(point, zone.shape), `l'ancre de « ${zone.id} » sort de sa case en ${at(point)}`).toBe(true);
+          expect(pointInLayer(point, zone), `l'ancre de « ${zone.id} » sort de sa case en ${at(point)}`).toBe(true);
         }
         // Calques strictement au-dessus (indices suivants dans l'ordre de peinture), encre exclue.
         const zoneIndex = layers.indexOf(zone);
@@ -110,7 +104,7 @@ describe.each(DRAWINGS.map((d) => [d.id, d] as const))('dessin %s', (_id, drawin
           if (above.kind === 'zone' && above.id === zone.id) continue;
           const aboveName = above.kind === 'zone' ? `« ${above.id} »` : 'un blanc';
           for (const point of disk) {
-            expect(pointInUnion(point, above.shape), `l'ancre de « ${zone.id} » est recouverte par ${aboveName} en ${at(point)}`).toBe(
+            expect(pointInLayer(point, above), `l'ancre de « ${zone.id} » est recouverte par ${aboveName} en ${at(point)}`).toBe(
               false,
             );
           }
@@ -157,36 +151,32 @@ describe.each(DRAWINGS.map((d) => [d.id, d] as const))('dessin %s', (_id, drawin
     });
   });
 
-  it('règle 7 : les pièces de chaque sujet correspondent aux emplacements de FIGURES', () => {
-    for (const subject of drawing.subjects) {
-      const pieces = subject.layers.filter(
-        (l): l is Extract<Layer, { kind: 'zone' | 'blank' }> => (l.kind === 'zone' || l.kind === 'blank') && l.piece === true,
-      );
-      const slots = FIGURES[subject.figure].slots;
-      expect(pieces.length).toBe(slots.length);
-
-      const categoryOf = (shape: BuilderShape): 'rect' | 'circle' | 'triangle' =>
-        shape === 'circle' ? 'circle' : shape === 'triangle' ? 'triangle' : 'rect';
-      const countBy = (items: string[]): Record<string, number> =>
-        items.reduce<Record<string, number>>((acc, k) => ({ ...acc, [k]: (acc[k] ?? 0) + 1 }), {});
-
-      const slotCategories = countBy(slots.map((s) => categoryOf(s.shape)));
-      const pieceCategories = countBy(
-        pieces.map((piece) => {
-          // Pièce en forme libre (sapin à étages, coque arrondie) : elle déclare la forme remplacée.
-          if (piece.pieceAs) return piece.pieceAs;
-          expect(piece.shape.length).toBe(1);
-          const primitive = piece.shape[0] as Primitive;
-          if (primitive.kind === 'rect') return 'rect';
-          if (primitive.kind === 'circle') return 'circle';
-          if (primitive.kind === 'polygon') {
-            expect(primitive.points.length).toBe(3);
-            return 'triangle';
-          }
-          throw new Error(`pièce de forme inattendue sans pieceAs : ${primitive.kind}`);
-        }),
-      );
-      expect(pieceCategories).toEqual(slotCategories);
+  it('règle 7 : une case rattachée a une case mère qui porte un code dès le niveau 1', () => {
+    const zones = zonesOf(allLayers);
+    for (const zone of zones) if (zone.with !== undefined) expect(allZoneIds, `« ${zone.id} »`).toContain(zone.with);
+    for (const detail of DETAILS) {
+      const own = new Set(ownZones(drawing, detail).map((z) => z.id));
+      for (const [id, owner] of ownersAt(drawing, detail)) expect(own.has(owner), `« ${id} » au niveau ${detail}`).toBe(true);
     }
   });
+
+  it('règle 8 : en couleurs naturelles, deux voisines à distinguer ne se confondent jamais', () => {
+    if (ARCHIVED.includes(drawing)) return; // plus jamais tirés
+    for (const detail of DETAILS) {
+      const targets = ownZones(drawing, detail).map((z) => ({ id: z.id, target: z.palette[0] as Color }));
+      const colors = colorsAt(drawing, detail, targets);
+      for (const zone of zonesOf(allLayers)) {
+        for (const other of zone.differentFrom ?? []) {
+          if (!colors.has(zone.id) || !colors.has(other)) continue;
+          expect(colors.get(zone.id), `« ${zone.id} » et « ${other} » au niveau ${detail}`).not.toBe(colors.get(other));
+        }
+      }
+    }
+  });
+});
+
+it('règle 7 : un dessin proposé est complet à tous les niveaux', () => {
+  for (const drawing of DRAWINGS) {
+    for (const layer of allLayersInOrder(drawing)) expect(isShown(layer, 1), drawing.id).toBe(true);
+  }
 });

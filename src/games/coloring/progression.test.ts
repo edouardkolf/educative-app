@@ -176,7 +176,7 @@ const HOUSE: Drawing = {
       palette: ['blue'],
     },
   ],
-  subjects: [{ figure: 'house', endAnimation: 'pop', layers: [] }],
+  subjects: [{ endAnimation: 'pop', layers: [] }],
 };
 
 function findDrawing(id: string): Drawing | undefined {

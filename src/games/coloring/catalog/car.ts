@@ -1,80 +1,48 @@
-// Voiture qui roule sur la route (docs/specs/COLORIAGE.md §4.3).
+// Dessin « car » : la petite voiture part en vacances (docs/specs/COLORIAGE.md §4.3).
 import type { Drawing } from '../model';
-import { blank, circle, dot, ink, path, rays, rect, ring, zone } from './build';
+import { any, blank, circle, deco, dot, ink, path, rays, rect, ring, zone } from './build';
+import { clouds, fill, hills, line, specks, tufts } from './motifs';
 
-/** Enjoliveur d'une roue : un cercle fin et le moyeu. */
-function hubcap(cx: number, cy: number): string {
-  return `${dot(cx, cy, 5.6)} ${dot(cx, cy, 1.4)}`;
-}
+const wheel = (x: number) => [fill(dot(x, 80, 7), 'light'), line(`M${x} 73v14M${x - 7} 80h14M${x - 5} 75l10 10M${x + 5} 75l-10 10`, 1), fill(dot(x, 80, 2.4), 'dark')];
 
 export const car: Drawing = {
   id: 'car',
   background: [
-    zone('sky', [rect(0, 0, 100, 100)], { x: 16, y: 14 }, 1, ['blue']),
-    zone('sun', [circle(86, 14, 9.5)], { x: 86, y: 14 }, 1, ['yellow', 'orange'], { life: 'pulse' }),
-    ink(rays(86, 14, 11.8, 14.4), 1, { life: 'pulse' }),
-    blank(
-      [path('M34 20 C30.5 20 29.5 15.5 33 14.5 C33 10 39 8.5 41.5 11.5 C44 7.5 51 9 50.5 14 C54.5 14.5 54.5 20 50.5 20 Z')],
-      2,
-      { life: 'drift' },
-    ),
-    zone('grass', [path('M0 54 C20 50 40 52 55 54 S85 55 100 51 V100 H0 Z')], { x: 92, y: 64 }, 1, ['green']),
-    // Touffes d'herbe.
-    ink('M22 55.5 l1.2 -2.6 l1.2 2.6 M66 56 l1.2 -2.6 l1.2 2.6 M50 84 l1.2 -2.6 l1.2 2.6', 1, { thin: true }),
-    blank([path('M0 87 C30 85.5 70 85.5 100 87 V100 H0 Z')], 1),
-    // Tirets de la route.
-    ink('M5 94 h9 M23 94 h9 M41 94 h9 M59 94 h9 M77 94 h9 M95 94 h5', 1),
-    zone('tree-trunk', [rect(4, 46, 14, 27, 1.5)], { x: 11, y: 63 }, 2, ['orange', 'red']),
-    // Écorce.
-    ink('M7 56 q1.5 2 0 4 M15 66 q-1.5 2 0 4', 2, { thin: true }),
-    zone(
-      'tree-top',
-      [circle(11.5, 34, 10), circle(6, 42.5, 6), circle(18, 42, 6.5), circle(11.5, 46, 6)],
-      { x: 11.5, y: 36 },
-      2,
-      ['green'],
-    ),
-    ink('M4.5 29 q1.5 -1.6 3 0 M16.5 28 q1.5 -1.6 3 0 M17 46 q1.5 -1.6 3 0', 2, { thin: true }),
+    zone('sky', [rect(-3, -3, 106, 106)], { x: 31, y: 11 }, 1, ['blue'], { flat: true, motif: [hills(50), clouds([[40, 5, 0.7], [62, 22, 0.6]])] }),
+    zone('sun', [circle(87, 13, 10.5)], { x: 87, y: 13 }, 1, ['yellow', 'orange'], { life: 'pulse', motif: [fill(dot(87, 13, 7.5), 'light')] }),
+    ink(rays(87, 13, 13, 16, 12), 1),
+    zone('grass', [path('M-3 60 C12 48 26 52 42 57 C58 44 82 37 103 43 V103 H-3 Z')], { x: 91.5, y: 49.8 }, 1, ['green'], { flat: true, motif: [tufts([[5, 76], [80, 49], [97, 82], [50, 87]])] }),
+    deco('tree-trunk', [path('M8 46 H15 C14.5 54 15 60 17 65 H6 C8 60 8.5 54 8 46 Z')], 'tree-top', 'orange', { x: 11.5, y: 58 }),
+    zone('tree-top', [circle(11, 33, 11), circle(3, 41, 7), circle(19, 41, 7), circle(11, 44, 7)], { x: 11, y: 36 }, 2, any('green', 'blue'), {
+      with: 'grass', life: 'sway', motif: [specks([[7, 27, 1.5], [16, 31, 1.5], [3, 40, 1.5], [20, 42, 1.5], [12, 46, 1.5], [10, 37, 1.5]], 'light')],
+    }),
+    zone('road', [path('M-3 87 C30 84 70 86 103 85 V103 H-3 Z')], { x: 50, y: 95 }, 1, any('purple', 'green'), { flat: true, differentFrom: ['grass'], motif: [fill('M2 93h11v2.600H2ZM24 93h11v2.600H24ZM66 93h11v2.600H66ZM87 93h11v2.600H87ZM45 93h11v2.600H45Z', 'white')] }),
   ],
   subjects: [
     {
-      figure: 'car',
       endAnimation: 'slide-right',
       layers: [
-        zone('windshield', [rect(36, 37, 30, 24, 7)], { x: 51, y: 47 }, 1, ['blue', 'yellow'], { piece: true }),
-        // Reflet sur la vitre.
-        ink('M39.5 46 l5 -5 M39.5 51.5 l6 -6', 1, { thin: true }),
-        zone('body', [rect(20, 57, 64, 21, 7)], { x: 28, y: 64 }, 1, ['red', 'blue', 'yellow', 'green', 'purple', 'orange'], {
-          piece: true,
+        blank([circle(4, 76, 2.4), circle(0, 71, 3.2)], 1, { endOnly: true, thin: true }),
+        zone('suitcase', [rect(38, 15, 27, 15, 2.5)], { x: 51.5, y: 22.5 }, 3, any('orange', 'blue'), {
+          with: 'body', differentFrom: ['sky', 'body'], motif: [line('M43 15V30M60 15V30', 2, 'light')],
         }),
-        zone('wheel-l', [circle(34, 80, 9)], { x: 34, y: 80 }, 1, ['purple', 'red', 'blue'], {
-          piece: true,
-          pair: 'wheels',
+        ink('M47 15 C47 10.5 56 10.5 56 15', 1),
+        ink('M34 31.5H69M40 31.5V35M63 31.5V35', 1),
+        zone('body', [path('M7 73 C6 60 13 54 25 53 C29 40 40 34 53 34 C68 34 76 42 80 53 C91 55 96 61 95 73 C95 78 92 80 88 80 H14 C9 80 7 78 7 73 Z')], { x: 65.5, y: 63 }, 1, any('red', 'blue', 'green'), {
+          differentFrom: ['sky', 'grass', 'wheel-l'], motif: [fill('M7 71C36 74 66 74 95 71V82H7Z', 'light', 0.7), line('M14 59q4-3 9-3', 1.2, 'light')],
         }),
-        zone('wheel-r', [circle(70, 80, 9)], { x: 70, y: 80 }, 1, ['purple', 'red', 'blue'], {
-          piece: true,
-          pair: 'wheels',
-        }),
-        ink(`${hubcap(34, 80)} ${hubcap(70, 80)}`, 1, { thin: true }),
-        zone('headlight', [circle(77.5, 64, 6)], { x: 77.5, y: 64 }, 2, ['yellow', 'orange']),
-        // Faisceau du phare.
-        ink('M85 61.2 l3 -1.4 M85.5 64 h3 M85 66.8 l3 1.4', 2, { thin: true }),
-        zone('door', [rect(45, 58, 16, 17, 2.5)], { x: 53, y: 66.5 }, 3, ['red', 'blue', 'green', 'purple'], {
-          differentFrom: ['body'],
-        }),
-        // Poignée.
-        ink('M55.5 60.6 h3.5', 3),
+        zone('windshield', [path('M56 38.5 C66 39 72 44.5 74.5 53 H56 Z')], { x: 63, y: 46.8 }, 2, ['blue', 'yellow', 'green', 'purple'], { with: 'body', pair: 'windows', differentFrom: ['body'], motif: [line('M58 48l6-6M59 51l9-9', 1.1, 'light')] }),
+        zone('window', [path('M51.5 38.5 C41 39.5 35 44.5 32.5 53 H51.5 Z')], { x: 44.8, y: 46.8 }, 2, ['blue', 'yellow', 'green', 'purple'], { with: 'body', pair: 'windows', differentFrom: ['body'], motif: [line('M36 51l6-6M41 52l9-9', 1.1, 'light')] }),
+        zone('door', [path('M34 56 H54 V78 H42 C40 70 38 66 34 63 Z')], { x: 47, y: 66 }, 3, any('orange', 'blue'), { with: 'body', differentFrom: ['body'], motif: [line('M40 60h11', 1, 'light')] }),
+        ink('M49 60.2h3', 1),
+        zone('headlight', [circle(87, 64, 6.8)], { x: 87, y: 64 }, 2, ['yellow', 'orange', 'blue'], { with: 'body', differentFrom: ['body'], motif: [line('M83.5 62q1-2.5 3.5-3', 1.1, 'light')] }),
+        ink('M91 76H97M5 76H10', 1),
+        zone('wheel-l', [circle(26, 80, 12)], { x: 26, y: 80 }, 1, any('yellow', 'green'), { pair: 'wheels', differentFrom: ['road'], motif: wheel(26) }),
+        zone('wheel-r', [circle(74, 80, 12)], { x: 74, y: 80 }, 1, any('yellow', 'green'), { pair: 'wheels', differentFrom: ['road'], motif: wheel(74) }),
       ],
     },
   ],
   foreground: [
-    zone('flower-l', [...ring(11, 78.5, 4.3, 3.5), circle(11, 78.5, 3)], { x: 11, y: 78.5 }, 3, ['red', 'purple', 'orange', 'yellow'], {
-      pair: 'flowers',
-    }),
-    zone('flower-r', [...ring(92, 78.5, 4.3, 3.5), circle(92, 78.5, 3)], { x: 92, y: 78.5 }, 3, ['red', 'purple', 'orange', 'yellow'], {
-      pair: 'flowers',
-    }),
-    // Cœur des fleurs.
-    ink(`${dot(11, 78.5, 2.3)} ${dot(92, 78.5, 2.3)}`, 3, { thin: true }),
+    zone('flower', ring(9, 88, 5.6, 4, 6).concat(circle(9, 88, 4)), { x: 9, y: 88 }, 3, any('red', 'green'), { with: 'grass', life: 'sway', differentFrom: ['road'], motif: [fill(dot(9, 88, 3.4), 'gold')] }),
   ],
 };
