@@ -158,6 +158,16 @@ test('premier coloriage : tutoriel, tout le dessin peint, la figure prend vie, f
   await page.getByTestId('coloring-fridge').click();
   await expect(screen).toHaveAttribute('data-phase', 'fridge');
   await expect(page.getByTestId('fridge-item')).toHaveCount(1);
+
+  // Agrandi puis refermé, il garde sa taille ; maison et frigo restent aux deux bords de l'écran.
+  const tile = page.getByTestId('fridge-item');
+  const before = await tile.evaluate((el) => (el as HTMLElement).offsetWidth);
+  expect(before).toBeGreaterThanOrEqual(80);
+  await tile.click();
+  await page.locator('.clr-fridge-open').click();
+  await expect.poll(() => tile.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(before);
+  const [home, fridge] = [await page.getByTestId('to-hub').boundingBox(), await page.getByTestId('coloring-fridge').boundingBox()];
+  expect(fridge!.x - home!.x).toBeGreaterThan(200);
   await expect(screen).toHaveText('');
 });
 

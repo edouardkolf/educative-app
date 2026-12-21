@@ -43,8 +43,9 @@ Le picto coloriage du hub ouvre `#/coloring`. L'écran lit les coloriages de l'e
 
 ### 2.2 Écran de choix
 Barre du haut : un bouton maison (56 px, `data-testid="to-hub"`) vers le hub, un bouton frigo (56 px,
-`data-testid="coloring-fridge"`). Au centre, trois cartes d'au moins 128 px montrent la vignette du dessin au trait,
-sans codes, au niveau de détail du palier (`data-choice="pick-<id>"`). La carte de reprise montre ses cases peintes
+`data-testid="coloring-fridge"`). Trois feuilles encadrées de couleur remplissent l'écran (`sheet-sizes.ts`,
+128 px au moins) : la première en grand (reprise, sinon dessin préféré), les deux autres dessous ; en paysage, trois
+feuilles égales. Elles montrent le dessin au trait, sans codes, au niveau de détail du palier (`data-choice="pick-<id>"`). La carte de reprise montre ses cases peintes
 (`pick-resume`). Au tap, la carte grandit jusqu'à la place du dessin (300 ms, `playTap`), puis l'écran de peinture
 s'affiche. Aucun enregistrement n'est créé avant la première peinture posée.
 
@@ -100,7 +101,7 @@ chaque dessin :
 
 ### 2.5 Le frigo
 Le frigo s'ouvre par son bouton (picto dessiné `FridgeIcon`), depuis l'écran de choix ou de peinture. Il remplace
-l'écran : une porte de frigo, en grille 3 × 4 sans défilement, montre les 12 derniers dessins terminés, en couleurs,
+l'écran : une porte de frigo, en grille 3 × 4 de feuilles carrées sans défilement, montre les 12 derniers dessins terminés, en couleurs,
 chacun tenu par un aimant (`data-testid="fridge-item"`). Un tap sur un dessin l'agrandit et rejoue sa prise de vie
 (étape 2) ; un nouveau tap, ou le bouton frigo, ramène à l'écran précédent. Il n'y a ni texte ni nombre.
 Les dessins plus anciens restent dans les statistiques.
