@@ -16,7 +16,7 @@ for i in range(len(seg)):
     for u in(-1,0,1):
         p=seg[i]+N[i]*u*(17+r.normal()*1.5)+r.normal(size=2)*1.5; R=(.36 if u else .40)*(1+.16*r.normal()*.6); h=np.clip(v0[:,2:3]*.6+.5,0,1); vv=v0*R; tz=.20+.035*r.random(); vv[:,2]=np.where(vv[:,2]>0,tz*np.tanh(vv[:,2]/tz),vv[:,2]); b.add(vv+w(p[0],p[1],0),f0,c2*(1-h)+c1*h)
 put(b.mesh('chemin',M.GR)); al=B(); us=np.linspace(-1,1,9); wob=nz(seg,.03,60)*1.6; V=[];C=[]
-for u in us: X=seg+N*(u*(14.5+wob))[:,None]; t=np.clip(altitude(X[:,1]),0,1); V.append(wv(X,.24+.05*(1-abs(u)**4))); C.append(rampe(t,CLAIR)*.62+lin('#ffffff')*.42)
+for u in us: X=seg+N*(u*(14.5+wob))[:,None]; t=np.clip(altitude(X[:,1]),0,1); V.append(wv(X,.30-.20*abs(u)**5)); C.append(rampe(t,CLAIR)*.62+lin('#ffffff')*.42)
 m=len(us); al.add(np.stack(V,1).reshape(-1,3),[(i*m+j,i*m+j+1,(i+1)*m+j+1,(i+1)*m+j) for i in range(len(seg)-1) if seg_ok[i] for j in range(m-1)],np.clip(np.stack(C,1).reshape(-1,3),0,1)); put(al.mesh('allee',M.GR))
 pris.append((M.WD['sign']['x'],M.WD['sign']['y']-20,38))
 def objet(f,x,y,s=1,tilt=0,loin=0,flip=False,incl=1.0,mats=None):
