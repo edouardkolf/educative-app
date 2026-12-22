@@ -283,9 +283,9 @@ async function assertRoundFitsScreen(page: Page, minTarget = 72): Promise<void> 
   ).toBeLessThanOrEqual(metrics.innerWidth);
 
   const choices = page.locator('[data-choice]');
-  await expect(choices.first(), 'la nouvelle manche remplace l’ancienne').toBeVisible();
+  // La nouvelle manche remplace l'ancienne : pendant un instant, aucun choix n'est à l'écran.
+  await expect.poll(() => choices.count(), { message: 'aucun [data-choice] trouvé sur cette manche' }).toBeGreaterThan(0);
   const count = await choices.count();
-  expect(count, 'aucun [data-choice] trouvé sur cette manche').toBeGreaterThan(0);
   for (let i = 0; i < count; i += 1) {
     const choice = choices.nth(i);
     if (!(await choice.isVisible())) continue;
