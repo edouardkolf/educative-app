@@ -240,7 +240,13 @@ test('fin douce : la case en cours se termine, écran de fin, puis le même dess
   await page.clock.runFor('15:05'); // dépasse les 15 min de session par défaut, pendant la peinture
   await expect(page.getByTestId('coloring')).toHaveAttribute('data-phase', 'painting'); // l'unité continue
   await paintZone(page, codes(page).first(), wait); // la case en cours se termine…
-  await expect(page.getByTestId('lock-parent')).toBeVisible(); // … puis l'écran de fin
+  // … puis l'écran de fin. L'horloge simulée doit continuer d'avancer : la fin s'enchaîne sur des minuteurs.
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(200);
+      return page.getByTestId('lock-parent').isVisible();
+    })
+    .toBe(true);
 
   await longPressClock(page, page.getByTestId('lock-parent'), 2100);
   await expect(page.getByText('Code parent', { exact: true })).toBeVisible();
