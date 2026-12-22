@@ -22,7 +22,7 @@ try {
   await page.waitForSelector('[data-map] img');
   const height = await page.evaluate(() => document.querySelector('[data-map]').getBoundingClientRect().height);
   for (let i = 0, y = height - 1500; y > -1500; i += 1, y -= 1500) {
-    await page.evaluate((top) => scrollTo(0, Math.max(0, top)), y);
+    await page.evaluate((top) => { document.querySelector('[data-map]').style.marginTop = `${-Math.max(0, top)}px`; }, y);
     await page.waitForFunction(() => [...document.querySelectorAll('[data-map] .map-scenery img')].every((el) => {
       const r = el.getBoundingClientRect();
       return r.bottom < 0 || r.top > innerHeight || (el.complete && el.naturalWidth > 0);
