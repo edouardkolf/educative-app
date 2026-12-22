@@ -70,10 +70,12 @@ O={'mush':[mushroom(1),mushroom(2)],'mushb':[mushroom(3,'#4f8df0')],'log':[log()
 LIB.update({k:[b.mesh(k,M.MAT) for b in v] for k,v in O.items()})
 for k,x,y,s in it:
     L=LIB[k]; an=k in('rabbit','rabbit2','fox','hedgehog','fawn','squirrel'); rz=(.25 if x<W/2 else -.25) if an else r.random()*6.28 if k not in('log','oak','bushr','fern') else r.normal()*.25
-    put(L[r.integers(len(L))],w(x,y,gz([[x,y]])[0]),s,rz,flip=an and x<W/2)
-hh,hw=house(); hp=w(HX,HY,0); put(hh.mesh('maison',M.MAT),hp,HS); put(hw.mesh('fen',M.GLOW),hp,HS); put(owl().mesh('chouette',M.MAT),np.array(hp)+np.array([-.60,-.66,1.52])*HS,1.15,-.15)
+    m_=L[r.integers(len(L))]
+    if an: vivant({'rabbit':'lapin','rabbit2':'lapin2','fox':'renard','hedgehog':'herisson','fawn':'faon','squirrel':'ecureuil'}[k],x,y,s/{'rabbit2':1.4,'hedgehog':1.7}.get(k,1.5),x<W/2)
+    else: put(m_,w(x,y,gz([[x,y]])[0]),s,rz)
+hh,hw=house(False,False); hp=w(HX,HY,0); put(hh.mesh('maison',M.MAT),hp,HS); put(hw.mesh('fen',M.GLOW),hp,HS); vivant('chouette',*pix(np.array(hp)+np.array([-.60,-.66,1.52])*HS)); vivant('porte',HX,HY); vivant('balancoire',HX,HY)
 k=np.argmin(np.hypot(*(S-CX).T)); tg=S[k+6]-S[k-6]; put(bridge(1.62,1.02).mesh('pont',M.MAT),w(CX[0],CX[1],-.02),1,math.atan2(-tg[0],-tg[1]/SE))
-put(duck().mesh('canard',M.MAT),w(PO['x']+3,PO['y']+4,-.17),1.35,.1); DK=duck(adulte=False).mesh('caneton',M.MAT); [put(DK,w(PO['x']+dx,PO['y']+dy,-.15),.72,.2) for dx,dy in((37,11),(55,-3),(50,19))]; put(frog().mesh('grenouille',M.MAT),w(PO['x']-45,PO['y']-4,-.11),.92,.25)
+vivant('cane',PO['x']+3,PO['y']+4); vivant('grenouille',PO['x']-45,PO['y']-4)
 LI,LJ=lily().mesh('n',M.MAT),lily(False).mesh('n2',M.MAT)
 for dx,dy,s,f in((-45,-4,1.55,0),(-14,-29,.9,1),(-36,20,.8,0),(18,-27,.9,1),(30,-22,.7,0),(10,30,.8,0)): put(LI if f else LJ,w(PO['x']+dx,PO['y']+dy,-.125),s,dx)
 RE=[reeds(k).mesh('ro',M.MAT) for k in(1,2)]; [put(RE[i%2],w(PO['x']+dx,PO['y']+dy,-.1),1.05,i) for i,(dx,dy) in enumerate(((68,-16),(58,-32),(74,4),(-58,-28),(40,-42)))]

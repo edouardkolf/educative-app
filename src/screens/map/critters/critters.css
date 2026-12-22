@@ -1,0 +1,86 @@
+/* Animaux et objets touchables de la carte. Chaque pièce est posée par rapport au point où l'animal touche le sol. */
+.critters {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.critter,
+.critter__flip,
+.critter__clip,
+.critter__move,
+.critter__form,
+.critter__shadow,
+.critter__unflip,
+.critter__kid,
+.critter__kid-move,
+.critter__prop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.critter__img {
+  position: absolute;
+  max-width: none;
+}
+
+.critter__img--ink {
+  filter: brightness(0.24) sepia(0.4) hue-rotate(210deg);
+}
+
+.critter__img--pink {
+  filter: brightness(0.86) sepia(1) hue-rotate(290deg) saturate(3.2) brightness(1.12);
+}
+
+.critter__hit {
+  position: absolute;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.critter__shape {
+  position: absolute;
+}
+
+.critter__shape--glow {
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 250, 200, 0.98), rgba(255, 224, 110, 0.65) 45%, rgba(255, 214, 90, 0));
+}
+
+.critter__shape--beam {
+  left: 0;
+  top: -34px;
+  width: 170px;
+  height: 68px;
+  background: linear-gradient(90deg, rgba(255, 222, 70, 0.95), rgba(255, 236, 120, 0.8) 55%, rgba(255, 244, 170, 0));
+  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
+}
+
+.critter__shape--confetti {
+  left: -3px;
+  top: -4px;
+  width: 6px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.critter__shape--shadow {
+  left: -34px;
+  top: -14px;
+  width: 78px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(10, 25, 30, 0.6), rgba(10, 25, 30, 0));
+}

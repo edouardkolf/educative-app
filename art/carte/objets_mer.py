@@ -33,16 +33,17 @@ def shell(c='#ffc2d4'):
     b=B(); 
     for i in range(7): a=(i-3)*.28; b.tube([(0,-.09,.02),(math.sin(a)*.09,-.09+math.cos(a)*.1,.06),(math.sin(a)*.17,-.09+math.cos(a)*.2,.02)],[.02,.034,.022],c if i%2 else '#fff1f4',8)
     b.ball((0,-.1,.02),(.05,.03,.03),c,2); return b
-def chest():
+def chest(ferme=False):
     b=B(); g=B(); R=rotm(0,0,.12); w_='#8a4f28'; q=lambda p:R@np.array(p)
     b.box(q((0,0,.19)),(.72,.44,.38),w_,R,r=.03,jit=.15)
     for x in(-.3,.3,0): b.box(q((x,-.005,.19)),(.07,.46,.40),'#f0b429',R,r=.015)
     b.box(q((0,0,.37)),(.74,.46,.05),'#f0b429',R,r=.015); b.box(q((0,-.235,.27)),(.13,.04,.14),'#ffd84a',R,r=.02); b.ball(q((0,-.262,.27)),(.022,.01,.03),'#4a2a14',2)
     for k in range(-5,6): # couvercle bombé ouvert
-        a=k/5*1.35; R2=R@rotm(-1.05,0,0); p=np.array([0,.0,0])+np.array([0,math.sin(a)*.22,math.cos(a)*.17]); c0=q((0,.24,.42)); b.box(c0+R2@np.array([0,p[1]+.22,p[2]-.02]),(.72,.065,.035),w_ if k%2 else '#9d5e33',R2@rotm(-a,0,0),r=.01)
+        a=k/5*1.35; R2=R if ferme else R@rotm(-1.05,0,0); p=np.array([0,math.sin(a)*.22,math.cos(a)*.17]); c0=q((0,.24,.42 if not ferme else .38)); b.box(c0+R2@np.array([0,p[1]+(-.24 if ferme else .22),p[2]-.02]),(.72,.065,.035),w_ if k%2 else '#9d5e33',R2@rotm(-a,0,0),r=.01)
     r=np.random.default_rng(3)
-    for i in range(70): x,y=r.uniform(-.3,.3),r.uniform(-.17,.17); g.ball(q((x,y,.40+.13*math.exp(-(x*x*9+y*y*20))+.02*r.random())),(.05,.05,.014),'#ffcf33' if i%3 else '#ffe37a',2,rotm(r.normal()*.6,r.normal()*.6,0))
-    for x,y,c in((-.18,-.08,'#ff4a6b'),(.14,-.06,'#37c9ff'),(.02,.06,'#5fe08a')): g.ball(q((x,y,.55)),.055,c,1)
+    if ferme: [b.box(q((x,.0,.50)),(.07,.40,.13),'#f0b429',R,r=.02) for x in(-.3,.3)]
+    for i in range(0 if ferme else 70): x,y=r.uniform(-.3,.3),r.uniform(-.17,.17); g.ball(q((x,y,.40+.13*math.exp(-(x*x*9+y*y*20))+.02*r.random())),(.05,.05,.014),'#ffcf33' if i%3 else '#ffe37a',2,rotm(r.normal()*.6,r.normal()*.6,0))
+    for x,y,c in(() if ferme else ((-.18,-.08,'#ff4a6b'),(.14,-.06,'#37c9ff'),(.02,.06,'#5fe08a'))): g.ball(q((x,y,.55)),.055,c,1)
     for x,y in((.5,-.2),(.42,-.32),(-.48,-.24)): g.ball((x,y,.02),(.05,.05,.014),'#ffcf33',2)
     return b,g
 def lighthouse():
@@ -77,12 +78,12 @@ def coque(b,L,W_,H,relev,cols,bord='#ffffff',n=34,m=15):
         for j in range(m): a=j/(m-1)*math.pi; e=abs(math.cos(a))**.8*math.copysign(1,-math.cos(a)); V.append((u*L*(1-.10*math.sin(a)),e*wd,relev(u)-math.sin(a)*(H+relev(u)-relev(0))*(1-.25*u*u))); C.append(lin(bord) if j in(0,m-1) else lin(cols[(j//2)%len(cols)]))
     b.add(V,[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(n-1) for j in range(m-1)],np.array(C))
     for s in(-1,1): b.tube([(u*L,s*(W_*(1-abs(u)**(2.4 if u<0 else 4))+.012),relev(u)) for u in np.linspace(-1,1,26)],.024*W_/.26,bord,7)
-def boat(sail='#ffffff',stripe='#ff5a5f',hull='#e8433f'):
+def boat(sail='#ffffff',stripe='#ff5a5f',hull='#e8433f',vent=0):
     b=B(); rl=lambda u:.26+.09*u*u; coque(b,.74,.27,.28,rl,[hull])
     b.ball((.02,0,.235),(.66,.235,.03),'#d79a5c',3); [b.box((x,0,.275),(.10,.42,.035),'#b97b45',r=.012) for x in(-.28,.36)]
     b.tube([(.05,0,.2),(.05,0,1.68)],[.032,.020],'#8a5832',9); b.tube([(.05,-.01,.40),(.74,-.03,.38)],.018,'#8a5832',7)
     def tri(A,B_,C_,g): A,B_,C_=map(np.array,(A,B_,C_)); return lambda u,v:(A*(1-u)+B_*u)*(1-v)+C_*v+np.array([0,-g*4*u*(1-u)*(1-v)**.7*(.35+v),0])
-    voile(b,tri((.085,0,.42),(.72,-.02,.42),(.075,0,1.60),.20),(sail,stripe),lambda u,v:.30<v<.44 or .56<v<.66,24,44); voile(b,tri((.015,0,.46),(-.64,-.02,.40),(.03,0,1.44),.16),(sail,stripe),lambda u,v:.30<v<.46,24,44)
+    voile(b,tri((.085,0,.42),(.72,-.02,.42),(.075,0,1.60),.20+vent),(sail,stripe),lambda u,v:.30<v<.44 or .56<v<.66,24,44); voile(b,tri((.015,0,.46),(-.64,-.02,.40),(.03,0,1.44),.16+vent),(sail,stripe),lambda u,v:.30<v<.46,24,44)
     b.tube([(.05,0,1.68),(-.72,0,.36)],.007,'#f3e6cf',5); k=9; V=[(.06+.24*i/(k-1),-.03*math.sin(i*.9),1.66-.13*j*(1-.35*i/(k-1))) for i in range(k) for j in(0,1)]; b.add(V,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(k-1)],lin('#ffc933')); return b
 def pirate():
     b=B(); g=B(); w1,w2='#8f5631','#7a4526'; rl=lambda u:.50+.34*max(0,u)**2.2+.22*max(0,-u)**2.2; coque(b,1.12,.42,.56,rl,[w1,w2,'#9d6238'],'#f0b429')

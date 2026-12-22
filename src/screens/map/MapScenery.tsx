@@ -3,6 +3,7 @@
 import { useMemo } from 'preact/hooks';
 import { DECOR } from './decor';
 import { mapScale, trackHeightFor } from './layout';
+import { MapCritters } from './critters/MapCritters';
 import { MapLife } from './MapLife';
 
 interface Props {
@@ -38,6 +39,8 @@ function drawScenery(count: number, width: number) {
           <MapLife top={t.top} height={t.height} scale={k} />
         </div>
       ))}
+      {/* Au-dessus des tranches, pas dedans : un saut ou un envol ne s'arrête pas au bord d'une image. */}
+      <MapCritters count={count} scale={k} />
     </div>
   );
 }

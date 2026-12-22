@@ -1,5 +1,5 @@
 from kit import *; from betes import cow,sheep,ibex,marmot,snowman,eagle
-def plankhouse(w=1.3,d=.95,h=.62,roof='#c8553d',snow=False,stone=.28):
+def plankhouse(w=1.3,d=.95,h=.62,roof='#c8553d',snow=False,stone=.28,porte=True):
     b=B(); g=B(); b.box((0,0,stone/2),(w,d,stone),'#a9a49b',r=.03,jit=.3); n=6
     for i in range(n): z=stone+(i+.5)*h/n; b.box((0,0,z),(w*.97,d*.97,h/n*.96),mix('#a96c3a','#c98a4e',(i*.37)%1),r=.03,jit=.15)
     H=.62; top=stone+h
@@ -12,7 +12,7 @@ def plankhouse(w=1.3,d=.95,h=.62,roof='#c8553d',snow=False,stone=.28):
         if snow: b.box(c+R@np.array([-.02*s,0,.09]),(L*.93,d*1.36,.13),'#ffffff',R,r=.062)
     if snow: b.tube([(0,-d*.68,top+H+.07),(0,d*.68,top+H+.07)],.12,'#ffffff',12)
     yf=-d*.5
-    b.box((0,yf-.02,.36),(.30,.06,.56),'#6b3f22',r=.02); b.box((0,yf-.045,.35),(.23,.04,.5),'#3f8f5c' if not snow else '#d5463c',r=.02); b.ball((.07,yf-.075,.35),.02,'#ffd24a',1)
+    b.box((0,yf-.02,.36),(.30,.06,.56),'#6b3f22',r=.02); b.joint(porte_chalet(snow,yf)) if porte else b.box((0,yf-.045,.35),(.23,.02,.5),'#24130b',r=.008)
     for x in(-.42,.42):
         b.box((x,yf-.02,.60),(.27,.06,.27),'#fff6e6',r=.02); g.box((x,yf-.045,.60),(.2,.03,.2),'#ffd765',r=.01); b.box((x,yf-.065,.60),(.2,.015,.022),'#fff6e6',r=.005); b.box((x,yf-.065,.60),(.022,.015,.2),'#fff6e6',r=.005)
         for s in(-1,1): b.box((x+s*.18,yf-.045,.60),(.085,.03,.27),'#d5463c',r=.01)
@@ -21,6 +21,7 @@ def plankhouse(w=1.3,d=.95,h=.62,roof='#c8553d',snow=False,stone=.28):
     g.ball((0,yf-.01,top+.18),(.1,.03,.1),'#ffd765',2); b.box((.36,.15,top+H*.75),(.17,.17,.5),'#9a958c',r=.02,jit=.3)
     if snow: b.ball((.36,.15,top+H*.75+.26),(.12,.12,.06),'#ffffff',2)
     return b,g
+def porte_chalet(snow=False,yf=-.475): b=B(); b.box((0,yf-.045,.35),(.23,.04,.5),'#3f8f5c' if not snow else '#d5463c',r=.02); b.ball((.07,yf-.075,.35),.02,'#ffd24a',1); return b
 def cairn():
     b=B(); z=0
     for i,s in enumerate((.26,.2,.155,.11,.07)): v,f=ico(3); d=1+.15*fbm(v,1.2,2,i*3.); b.add(v*d[:,None]*np.array([s,s*.85,s*.48])+np.array([.02*(-1)**i,0,z+s*.4]),f,lin(('#b8b3ab','#a39e97','#c7c1b6','#aea89f','#d2ccc0')[i])*(.75+.3*np.clip(v[:,2:3],0,1))); z+=s*.8

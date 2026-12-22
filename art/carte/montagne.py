@@ -105,15 +105,19 @@ def mot(b):
 put(panneau(mot).mesh('pan',M.MAT),w(sg['x'],sg['y'],0),1.35,-.05)
 L={}; [L.setdefault(p['kind'],[]).append(p) for p in LX['places']]
 def lieu(k,f,s,rad,dy,rz=0,flip=None):
-    for i,p in enumerate(L.get(k,[])): objet(f(i),p['x'],p['y'],None,s,rz,flip=p['flip'] if flip is None else flip); pris.append((p['x'],p['y']+dy,rad)); pris.append((p['x'],p['y']-4,rad*.7))
-lieu('chalet',lambda i:plankhouse(),1.12,52,-34,.0,False); lieu('refuge',lambda i:plankhouse(roof='#6d7f9e',snow=True),.98,48,-30,0,False)
-lieu('cow',lambda i:cow(i),1.25,33,-16); lieu('ibex',lambda i:ibex(),1.32,36,-24); lieu('marmot',lambda i:marmot(),1.55,25,-14); lieu('cairn',lambda i:cairn(),1.1,18,-8); lieu('snowman',lambda i:snowman(),1.2,28,-24); [devant(p['x'],p['y'],26) for k in('cow','ibex','marmot','snowman') for p in L.get(k,[])]
+    for i,p in enumerate(L.get(k,[])):
+        if isinstance(f,str): vivant(f.replace('*',str(i%2)),p['x'],p['y'],s,p['flip'])
+        else: objet(f(i),p['x'],p['y'],None,s,rz,flip=p['flip'] if flip is None else flip); k in('chalet','refuge') and vivant(k,p['x'],p['y'])
+        pris.append((p['x'],p['y']+dy,rad)); pris.append((p['x'],p['y']-4,rad*.7))
+lieu('chalet',lambda i:plankhouse(porte=False),1.12,52,-34,.0,False); lieu('refuge',lambda i:plankhouse(roof='#6d7f9e',snow=True,porte=False),.98,48,-30,0,False)
+lieu('cow','vache*',1,33,-16); lieu('ibex','bouquetin',1,36,-24); lieu('marmot','marmotte',1,25,-14); lieu('cairn',lambda i:cairn(),1.1,18,-8); lieu('snowman','bonhomme',1,28,-24); [devant(p['x'],p['y'],26) for k in('cow','ibex','marmot','snowman') for p in L.get(k,[])]
 y0,y1,y2=[lis(i,206) for i in range(3)]
-for f,a,b,rad,s,rz in((sheep,y0+40,FA-60,28,1.5,None),(sheep,y0+40,FA-60,28,1.4,None),(lambda:cow(5),y0+40,FA-60,42,1.2,None),(fox,y1+60,y0-40,26,1.4,None),(marmot,y2+60,y1-60,23,1.45,None),(ibex,y2+60,y1-60,33,1.2,None),(sled,SY+430,y2-10,26,1.35,.62),(lambda:rabbit('#f4f8ff','#ffb8c6'),SY+350,y2-10,24,1.45,None)):
+for f,a,b,rad,s,rz in(('mouton',y0+40,FA-60,28,1.,None),('mouton',y0+40,FA-60,28,.93,None),('vache1',y0+40,FA-60,42,.96,None),('renard',y1+60,y0-40,26,.93,None),('marmotte',y2+60,y1-60,23,.94,None),('bouquetin',y2+60,y1-60,33,.91,None),('luge',SY+430,y2-10,26,1.,.62),('lapin',SY+350,y2-10,24,.97,None)):
     p=place(a,b,rad,ok=lambda x,y:flanc([[x,y]])[0]>rad+8 and eauv([[x,y]])[0]<-rad*.7,n=6000,dy=-13)
     if not p: print('pas de place',f); continue
-    fl=r.random()<.5; devant(*p,rad); objet(f(),*p,None,s,r.normal()*.15 if rz is None else rz,flip=fl)
-    if f is sheep: q=next((q for q in((p[0]+a_,p[1]+b_) for a_,b_ in((-46,16),(46,16),(-50,2),(50,2),(-44,-14),(44,-14))) if 20<q[0]<W-20 and dmin([q],S)[0]>38 and dmin([q],ND)[0]>58),None); q and (objet(sheep(),*q,None,.95,.1,flip=q[0]<p[0]),pris.append((q[0],q[1]-8,18)),devant(*q,16))
+    fl=r.random()<.5; devant(*p,rad); rz is None and r.normal(); q=None 
+    if f=='mouton': q=next((q for q in((p[0]+a_,p[1]+b_) for a_,b_ in((-46,16),(46,16),(-50,2),(50,2),(-44,-14),(44,-14))) if 20<q[0]<W-20 and dmin([q],S)[0]>38 and dmin([q],ND)[0]>58),None); q and (pris.append((q[0],q[1]-8,18)),devant(*q,16))
+    vivant(f,*p,s,fl,**(dict(agneau=[round(q[0]-p[0],1),round(q[1]-p[1],1),int(q[0]<p[0])]) if q else {}))
 pris.extend([(66+d,SY+205,34) for d in(-40,0,40)])  # l'aigle
 # arbres
 dedans=lambda x,y,m=14:flanc([[x,y]])[0]>m
@@ -158,6 +162,6 @@ for sd in(-1,1): b.tube([w(X+sd*13,H0,.1),w(X+sd*13,H1,.1)],.045,'#a8713f',8)
 for yy in np.arange(math.ceil(H1/13)*13,H0,13): b.tube([w(X-13,yy,.12),w(X+13,yy,.12)],.035,'#d79a5c',7)
 o=b.mesh('echelle',M.MAT); ob=put(o); ob.location=(0,-.35,.2)
 put(flagpole().mesh('fan',M.MAT),w(SX+22,SY+78,.1),1.0)
-objet(eagle(),66,SY+215,1.0,1.5,1.05)
+vivant('aigle',66,SY+215)
 import nuage_frontiere; nuage_frontiere.banc(M,w,put,r)
 rendu()

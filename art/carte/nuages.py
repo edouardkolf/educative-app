@@ -25,17 +25,15 @@ def objet(f,x,y,s=1,tilt=0,loin=0,flip=False,incl=1.0,mats=None):
 q=LX['rainbow']; objet(rainbow(q['r']/U),q['cx'],q['y'],1,0,3); pris.extend([(q['cx']+math.cos(a)*(q['r']-20),q['y']-math.sin(a)*(q['r']-20),30) for a in np.linspace(0,math.pi,12)])
 assombrit=lambda c:'#'+''.join('%02x'%int(int(c[i:i+2],16)*.95) for i in(1,3,5)); NU=lambda k,t,n=9:cloud(k,n,assombrit(ton(CLAIR,t)),assombrit(ton(OMBRE,t))).mesh('nu',NUA)
 for sd in(-1,1): put(NU(20+sd,altitude(q['y'])),w(q['cx']+sd*(q['r']-20),q['y']+8,0),.92); pris.append((q['cx']+sd*(q['r']-20),q['y'],46))
-sb=B(); so=B(); sb.ball((0,0,0),1.0,'#ffd257',4,c2='#ffae3d'); [(sb.ball((s*.27,-.93,.27),(.080,.045,.115),'#5a2c0c',3,vernis=1),sb.ball((s*.27-.03,-.975,.315),(.030,.012,.036),'#ffffff',2),sb.ball((s*.27+.028,-.975,.225),(.015,.008,.018),'#ffffff',1)) for s in(-1,1)]; [sb.ball((s*.47,-.84,.10),(.12,.05,.075),'#ff8f5a',3) for s in(-1,1)]; sb.tube([(x_,-1.005*math.sqrt(1-x_*x_-z_*z_),z_) for x_,z_ in((math.sin(a)*.25,.18-.17*math.cos(a)) for a in np.linspace(-1.1,1.1,15))],.030,'#7a3a0e',7)
-for i in range(14): a=i/14*2*math.pi+.1; d=np.array([math.cos(a),0,math.sin(a)]); L_=1.44 if i%2 else 1.33; so.tube([d*q_+[0,.3,0] for q_ in(1.10,1.13,(1.12+L_)/2,L_-.03,L_)],[.05,.085,.080,.070,.03],'#f7a01e',12)
-objet((sb,so),sun['x']+4,sun['y']-14,1.05,0,4); put(NU(31,altitude(sun['y']),12),w(sun['x']-2,sun['y']+44,.2),1.12); pris.append((sun['x'],sun['y'],70))
-objet(moon(),mo['x']+16,mo['y'],1.05,.12,4); pris.append((mo['x']+10,mo['y'],56))
-ba=LX['balloon']; objet(balloon(passager=rabbit),ba['x'],ba['y']+34,1.0,.05,0,incl=.55); pris+= [(ba['x'],ba['y']-28,46),(ba['x'],ba['y']+16,24)]
-ro=LX['rocket']; objet(rocket(),ro['x']-8,ro['y']+26,1.12,.5,0); pris.append((ro['x'],ro['y'],56))
+vivant('soleil',sun['x']+4,sun['y']-14); pris.append((sun['x'],sun['y'],70))
+vivant('lune',mo['x']+16,mo['y']); pris.append((mo['x']+10,mo['y'],56))
+ba=LX['balloon']; vivant('ballon0',ba['x'],ba['y']+34); pris+= [(ba['x'],ba['y']-28,46),(ba['x'],ba['y']+16,24)]
+ro=LX['rocket']; vivant('fusee',ro['x']-8,ro['y']+26); pris.append((ro['x'],ro['y'],56))
 sh=LX['shooting']; tr=B(); [tr.tube([(.1+dx,0,.05+dz),(1.75+dx*2,0,.85+dz)],[.05-.012*i,.002],['#fff3b0','#ffd76a','#ffb3d0'][i],7) for i,(dx,dz) in enumerate(((0,0),(.12,-.14),(-.06,.14)))]; objet(tr.mesh('trainee',EMI),sh['x'],sh['y'],1.0,0,1); objet(star(),sh['x'],sh['y'],.62,.2,0); pris.append((sh['x']+20,sh['y']-14,44))
 # château, au bout du chemin
 for i,(x,y,s) in enumerate(((-92,34,1.1),(92,36,1.15),(-60,52,.85),(66,54,.85),(-112,4,.9),(114,2,.9),(0,-26,1.3))): put(NU(40+i,1,11),w(e['x']+x,e['y']+y,-.1 if i<4 else -.5),s,flip=i%2==1)
 for i,q_ in enumerate(castle()): put(q_.mesh('chateau',M.MAT if i==0 else M.GLOW),w(e['x'],e['y']-2,.18),1.28)
-pris+= [(e['x'],e['y']-60,110),(e['x'],e['y']-150,80)]; put(unicorn().mesh('licorne',M.MAT),w(e['x']-92 if e['x']>200 else e['x']+92,e['y']+32,.62),1.5,.1,flip=False)
+pris+= [(e['x'],e['y']-60,110),(e['x'],e['y']-150,80)]; vivant('licorne',e['x']-92 if e['x']>200 else e['x']+92,e['y']+32)
 # nuages de décor, du plus gros au plus petit
 for i,q_ in enumerate(LX['banks']):
     x=q_['x']; x=-14 if x<206 else W+14
@@ -45,13 +43,13 @@ def lance(n,ya,yb,rad,f,essais=260):
     for i in range(int(round(n))):
         p=place(ya,yb,rad,dy=0,n=essais,pm=10,nm=8,bord=-6)
         if p: f(i,*p)
-grands=[(lambda:balloon(('#46b3ff','#ffffff','#7a6bff','#ffffff'),lambda:rabbit('#c99a6b','#ffc2b0','#f6e6ca')),.05,.30,40,.8,dict(incl=.55,tilt=-.06)),(plane,.18,.34,42,1.05,dict(incl=.45,tilt=-.12)),(kite,.06,.36,30,1.0,dict(tilt=.25)),(lambda:balloon(('#ff9fc4','#fff0c0','#ff7fb0','#fff0c0'),marmot),.40,.62,40,.85,dict(incl=.55,tilt=.05)),(planet,.80,.93,44,.95,dict()),(lambda:star(face=True),.66,.8,24,.95,dict(tilt=.15))]
+grands=[('ballon1',.05,.30,40,.8,dict(incl=.55,tilt=-.06)),('avion',.18,.34,42,1,dict(incl=.45,tilt=-.12)),('cerfvolant',.06,.36,30,1.0,dict(tilt=.25)),('ballon2',.40,.62,40,.85,dict(incl=.55,tilt=.05)),(planet,.80,.93,44,.95,dict()),(lambda:star(face=True),.66,.8,24,.95,dict(tilt=.15))]
 for f,a,b_,rad,s,kw in grands:
     p=place(Y(b_),Y(a),rad,dy=0,n=5000,pm=8,nm=6)
-    if p: objet(f(),p[0],p[1]+(rad*.6 if rad==40 else 0),s,**kw)
+    if p: vivant(f,p[0],p[1]+(rad*.6 if rad==40 else 0),s) if isinstance(f,str) else objet(f(),p[0],p[1],s,**kw)
     else: print('pas de place',rad)
 lance(9*M.k,Y(.93),M.bot-90,46,lambda i,x,y:put(NU(70+i,altitude(y)),w(x,y,-.4,1.5),.85,flip=i%2==0)); lance(26*M.k,Y(.95),M.bot-80,26,lambda i,x,y:put(NU(90+i,altitude(y),6),w(x,y,-.3,1),.44+.12*r.random(),flip=i%2==0))
-OI=[bird(c).mesh('oi',M.MAT) for c in('#46a6ff','#ff6b6b','#ffb02e')]; lance(9*M.k,Y(.5),M.bot-80,33,lambda i,x,y:face(OI[i%3],x,y,1.35,r.normal()*.12,0,0,r.random()<.5,.3))
+lance(9*M.k,Y(.5),M.bot-80,33,lambda i,x,y:(r.normal(),vivant(f'oiseau{i%3}',x,y,1,r.random()<.5)))
 ET=star().mesh('et',EMI); PT=B().ball((0,0,0),.028,'#fff6d8',1).mesh('pt',EMI)
 lance(26*M.k,M.TOP+10,Y(.62),12,lambda i,x,y:face(ET,x,y,.22+.16*r.random(),r.random()*1.2,1),160)
 for i in range(int(330*M.k)):
