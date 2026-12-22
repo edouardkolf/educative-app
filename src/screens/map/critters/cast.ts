@@ -1,4 +1,4 @@
-// Qui est sur la carte : calques de chaque animal ou objet, mot dit au toucher, zone à toucher.
+// Qui est sur la carte : calques de chaque animal ou objet, zone à toucher.
 import data from '../decor/vivants.json';
 import { hasImage, imageOf } from './images';
 
@@ -23,24 +23,22 @@ export interface Kid {
 interface Role {
   /** Calques, du fond vers l'avant (« corps » par défaut). */
   layers?: string[];
-  /** Mot dit quand on le touche. Les objets font seulement un bruit. */
-  word?: string;
   /** Zone à toucher (gauche, haut, largeur, hauteur) quand l'image ne suffit pas. */
   hit?: [number, number, number, number];
 }
 
 const CAST: Record<string, Role> = {
-  lapin: { word: 'lapin' }, renard: { word: 'renard' }, herisson: { word: 'hérisson' }, faon: { word: 'faon' },
-  ecureuil: { word: 'écureuil' }, chouette: { word: 'chouette' }, cane: { word: 'canard' }, grenouille: { word: 'grenouille' },
+  lapin: {}, renard: {}, herisson: {}, faon: {},
+  ecureuil: {}, chouette: {}, cane: {}, grenouille: {},
   porte: {}, balancoire: {},
-  crabe: { word: 'crabe' }, baleine: { word: 'baleine', layers: ['corps', 'jet'] }, dauphin: { word: 'dauphin', layers: ['corps', 'gerbe'] },
-  tortue: { word: 'tortue' }, poisson: { word: 'poisson', layers: [] }, poulpe: { word: 'poulpe' }, mouette: { word: 'mouette' },
+  crabe: {}, baleine: { layers: ['corps', 'jet'] }, dauphin: { layers: ['corps', 'gerbe'] },
+  tortue: {}, poisson: { layers: [] }, poulpe: {}, mouette: {},
   voilier: {}, pirate: {}, phare: { layers: [], hit: [-28, -118, 56, 128] }, coffre: {},
-  vache: { word: 'vache', layers: ['corps', 'cloche'] }, mouton: { word: 'mouton' }, bouquetin: { word: 'bouquetin' },
-  marmotte: { word: 'marmotte' }, aigle: { word: 'aigle' }, bonhomme: { word: 'bonhomme de neige', layers: ['corps', 'tete', 'chapeau'] },
+  vache: { layers: ['corps', 'cloche'] }, mouton: {}, bouquetin: {},
+  marmotte: {}, aigle: {}, bonhomme: { layers: ['corps', 'tete', 'chapeau'] },
   chalet: {}, refuge: {}, luge: {},
-  oiseau: { word: 'oiseau' }, licorne: { word: 'licorne' }, ballon: { layers: ['corps', 'passager'] }, avion: {}, fusee: {},
-  soleil: { word: 'soleil', layers: ['rayons', 'corps'], hit: [-54, -54, 108, 88] }, lune: { word: 'lune' }, cerfvolant: { layers: ['queue', 'voile'] },
+  oiseau: {}, licorne: {}, ballon: { layers: ['corps', 'passager'] }, avion: {}, fusee: {},
+  soleil: { layers: ['rayons', 'corps'], hit: [-54, -54, 108, 88] }, lune: {}, cerfvolant: { layers: ['queue', 'voile'] },
 };
 /** Zone à toucher : jamais plus petite qu'un doigt d'enfant. */
 const MIN_HIT = 46;
@@ -49,7 +47,6 @@ export const CRITTERS = data as unknown as Critter[];
 
 /** Famille : « vache0 » et « vache1 » jouent les mêmes gestes. */
 export const familyOf = (kind: string): string => kind.replace(/\d$/, '');
-export const wordOf = (kind: string): string | undefined => CAST[familyOf(kind)]?.word;
 export const layersOf = (kind: string): string[] => (CAST[familyOf(kind)]?.layers ?? ['corps']).map((l) => `${kind}-${l}`);
 /** Ombre d'une image. Retournée, elle a la sienne : la lumière vient toujours du même côté. */
 export const shadowOf = (image: string, flip = false): string | null => {
