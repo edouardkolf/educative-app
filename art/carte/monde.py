@@ -69,6 +69,9 @@ def place(y0,y1,rad,cote=None,dy=-10,ok=None,n=2500,pm=8,nm=6,bord=4):
             if best is None or q>best[0]: best=(q,x,y)
     if best is None: return None
     pris.append((best[1],best[2]+dy,rad)); return best[1:]
+def devant(x,y,rad):
+    """Garde dégagés le devant et le tour de tête d'un animal : rien devant le nez, rien collé derrière les oreilles."""
+    pris.extend([(x,y+rad*.75,rad*.62),(x,y-rad*1.75,rad*.8)]); return x,y
 FORME={'tree':[(0,-3,9),(0,-46,35)],'pine':[(0,-10,25),(0,-40,19),(0,-72,7)],'bush':[(0,-9,24)],'palm':[(0,-4,9),(0,-52,34)]}
 def tient(k,x,y,s,pm=3,nm=3): return all(libre(x+a*s,y+b*s,c*s,pm,nm) for a,b,c in FORME[k])
 # ---------- chemin ----------
@@ -101,10 +104,13 @@ def mat_eau():
     al=nt.nodes.new('ShaderNodeAttribute'); al.attribute_name='opa'; nt.links.new(al.outputs['Fac'],p.inputs['Alpha'])
     t=nt.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=2.6; t.inputs['Detail'].default_value=2; b=nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=.35; b.inputs['Distance'].default_value=.07; g=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(g.outputs['Object'],t.inputs['Vector']); nt.links.new(t.outputs[0],b.inputs['Height']); nt.links.new(b.outputs[0],p.inputs['Normal']); return m
 def zmer(P,dl): return .13*smooth(-4,30,dl)-.95*smooth(2,80,-dl)+.012*nz(P,.05,3)
+def zsable(P,dl):
+    """Le sable plonge en douceur sous le fond marin (croisement vers 15 px au large) : ni marche ni surfaces confondues."""
+    return zmer(P,dl)-.04*smooth(10,20,-dl)
 def mer(P,F,dl,z=-.03,sol=True):
     """dl = distance à la terre (px, positive sur la terre). Fond de sable, eau transparente, écume."""
     if sol:
-        rid=np.sin(P[:,1]*.42+2.5*nz(P,.025,9)); q=smooth(4,26,-dl)[:,None]; c=(lin('#edd09a')*(1-q)+lin('#b5efd9')*q)*(1+.05*rid)[:,None]; q=smooth(40,95,-dl)[:,None]; c=c*(1-q)+fond_mer(P)*1.05*q; nappe(P,F,zmer(P,dl)-.03*smooth(-7,-1,dl),c,M.GR,'fond',garde=dl<4)
+        rid=np.sin(P[:,1]*.42+2.5*nz(P,.025,9)); q=smooth(4,26,-dl)[:,None]; c=(lin('#edd09a')*(1-q)+lin('#b5efd9')*q)*(1+.05*rid)[:,None]; q=smooth(40,95,-dl)[:,None]; c=c*(1-q)+fond_mer(P)*1.05*q; nappe(P,F,zmer(P,dl)-.04*smooth(-20,-10,dl),c,M.GR,'fond',garde=dl<4)
     d=smooth(0,95,-dl+9*nz(P,.018,4)); c=lin('#a5f3e2')*(1-d[:,None])+fond_mer(P)*d[:,None]; c=c*(1+.07*nz(P,.012,17,3))[:,None]; a=.30+.30*d
     n=nz(P,.07,2)*4; f=np.exp(-((dl+3+n*.4)/2.6)**2)+.55*np.exp(-((dl+15+n)/1.7)**2)*(nz(P,.03,31)>-.12)+.28*np.exp(-((dl+30+n*1.4)/1.5)**2)*(nz(P,.03,32)>.02); f=np.clip(f,0,1)
     o=nappe(P,F,np.full(len(P),z),c*(1-f[:,None])+lin('#ffffff')*f[:,None],M.EAU,'eau',garde=dl<4); at=o.data.attributes.new('opa','FLOAT','POINT'); at.data.foreach_set('value',np.clip(a*(1-f)+f,0,1).astype('f'))
@@ -125,10 +131,10 @@ def ponton(garde,x=None):
         if i%14==0 or (v and round(p[1]/8.6)%5==0):
             for sd in(-1,1): q=p+np.array([-T[i][1],T[i][0]])*sd*25; o=w(q[0],q[1],.0); b.tube([(o[0],o[1],-1.0),(o[0],o[1],.40)],.06,'#7b4c2c',8); b.ball((o[0],o[1],.41),.07,'#a8713f',2)
     if b.v: put(b.mesh('ponton',M.MAT))
-def panneau(motif):
-    b=B(); b.tube([(0,0,-.05),(0,0,.75)],[.06,.05],'#8a5832',9,ridge=.05)
-    for z in(.55,.79): b.box((0,-.07,z),(.95-.06*(z>.6),.08,.22),'#c98a4a',rotm(0,.02*(1 if z>.6 else -1),0),r=.03,jit=.15)
-    motif(b); return b
+def panneau(motif,pied='#7fbf4a'):
+    """Pancarte arrondie inclinée vers la caméra ; motif(m) dessine dans un cadre de ±.30 × ±.20 (x, z), le relief vers -y."""
+    b=B(); [b.tube([(x,.03,-.05),(x,.03,.66)],[.050,.042],'#8a5832',10,ridge=.05) for x in(-.24,.24)]; p=B(); p.box((0,0,0),(1.0,.09,.62),'#a8703c',r=.045,jit=.12); p.box((0,-.035,0),(.86,.06,.48),'#f3d7a2',r=.028,jit=.05); [p.ball((x,-.05,z),.022,'#6b4429',2) for x in(-.455,.455) for z in(-.265,.265)]
+    m=B(); motif(m); p.joint(m,(0,-.075,0)); b.joint(p,(0,-.02,.66),1.0,rotm(-.42,0,0)); [b.ball((x,.0,.0),(.09,.07,.06),pied,2) for x in(-.27,.21)]; return b
 # ---------- rendu ----------
 def rendu(jour=True,sun=3.1,amb=.72,surfond=None):
     light(sc:=M.sc,sun,amb); c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.sensor_fit='VERTICAL'; c.ortho_scale=M.HPX/U; c.clip_end=900; o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); o.rotation_euler=(math.pi/2-E,0,0); o.location=w(W/2,M.YR)+150*np.array([0,-CE,SE]); sc.camera=o

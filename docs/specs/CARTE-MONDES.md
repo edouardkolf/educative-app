@@ -9,6 +9,7 @@ mondes et aux deux apps.
 1. **Un trajet en étapes** : chaque monde change de bas en haut (verger → mare → sous-bois → plage ; îles claires → large ;
    alpage → sapins → pierrier → neige ; jour → coucher de soleil → nuit → château).
 2. **De grands lieux** qui servent de repères, et **de petites découvertes** (renard, hérisson, poulpe, marmotte, licorne…).
+   Les animaux sont sculptés d'un seul tenant (`art/carte/betes.py`) et toujours visibles en entier, face à l'enfant.
 3. **Rien ne masque le chemin ni un niveau.** Le chemin reste clair et net sur tous les sols.
 4. **Le niveau à jouer se voit en premier** : halo doré, alors que les niveaux verrouillés sont en pierre grise.
 

@@ -24,20 +24,20 @@ def cube(n=5):
 def fbm(p,f=1.0,o=3,s=0.0): return np.array([noise.fractal(Vector((q[0]*f+s,q[1]*f-s,q[2]*f+s*.5)),1.0,2.0,o) for q in p])
 class B:
     """Accumule des formes colorées par sommet en un seul maillage."""
-    def __init__(s): s.v=[];s.f=[];s.c=[];s.n=[];s.k=0
-    def add(s,v,f,c,n=None):
-        v=np.asarray(v,float); c=np.asarray(c,float)
+    def __init__(s): s.v=[];s.f=[];s.c=[];s.n=[];s.k=0;s.g=[]
+    def add(s,v,f,c,n=None,vernis=0):
+        v=np.asarray(v,float); c=np.asarray(c,float); s.g.append(np.full(len(v),1.-vernis))
         if c.ndim==1: c=np.repeat(c[None],len(v),0)
         s.v.append(v); s.c.append(c); s.n.append(np.zeros_like(v) if n is None else n)
         s.f+= [tuple(i+s.k for i in q) for q in f]; s.k+=len(v); return s
-    def ball(s,p,r,c,sub=3,R=None,bump=0,bf=2,c2=None,seed=0):
+    def ball(s,p,r,c,sub=3,R=None,bump=0,bf=2,c2=None,seed=0,vernis=0):
         v,f=ico(sub); r=np.array([r]*3 if np.isscalar(r) else r,float); q=v.copy()
         if bump: q=q*(1+bump*fbm(v,bf,3,seed))[:,None]
         cc=lin(c)
         if c2 is not None: t=np.clip(v[:,2]*.5+.5,0,1)[:,None]; cc=lin(c2)*(1-t)+lin(c)*t
         q=q*r
         if R is not None: q=q@R.T
-        return s.add(q+np.array(p),f,cc)
+        return s.add(q+np.array(p),f,cc,vernis=vernis)
     def box(s,p,size,c,R=None,r=.03,jit=0):
         v,f=cube(4); h=np.array(size,float)/2; r=min(r,h.min()*.98); inn=h-r; q=v*h; cl=np.clip(q,-inn,inn); d=q-cl
         q=cl+norm(d)*r*(np.linalg.norm(d,axis=1)>1e-9)[:,None]
@@ -65,6 +65,9 @@ class B:
         o=[a*sz, a*.25*sz+b*asp*sz+D*.12*sz, -a*.75*sz+b*.28*sz, -a*.75*sz-b*.28*sz, a*.25*sz-b*asp*sz+D*.12*sz]
         V=np.stack([P+x for x in o],1).reshape(-1,3); NN=np.repeat(norm(N*nmix+D*(1-nmix)),5,0)
         i=np.arange(k)*5; s.add(V,[(j,j+1,j+2,j+3,j+4) for j in i],np.repeat(np.clip(C,0,1),5,0),NN); return s
+    def joint(s,o,p=(0,0,0),e=1.0,R=np.eye(3)):
+        """Ajoute un autre objet (réduit, tourné) : un passager, un motif de panneau…"""
+        s.v+=[(v*e)@R.T+np.array(p) for v in o.v]; s.c+=o.c; s.g+=o.g; s.n+=[n@R.T for n in o.n]; s.f+=[tuple(i+s.k for i in q) for q in o.f]; s.k+=o.k; return s
     def leafy(s,blobs,size,dark,light,dens=1.0,core=True,hi=None,squash=1.0):
         top=max(b[0][2]+b[1] for b in blobs); bot=min(b[0][2]-b[1] for b in blobs); cen=np.mean([b[0] for b in blobs],0)
         for p,r in blobs:
@@ -82,7 +85,7 @@ class B:
         return s
     def mesh(s,name,mat):
         m=bpy.data.meshes.new(name); V=np.concatenate(s.v); m.from_pydata(V.tolist(),[],s.f); m.update()
-        a=m.color_attributes.new('Col','FLOAT_COLOR','POINT'); C=np.concatenate(s.c); a.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).astype('f').ravel())
+        a=m.color_attributes.new('Col','FLOAT_COLOR','POINT'); C=np.concatenate(s.c); a.data.foreach_set('color',np.concatenate([C,np.concatenate(s.g)[:,None]],1).astype('f').ravel())
         m.polygons.foreach_set('use_smooth',np.ones(len(m.polygons),bool)); N=np.concatenate(s.n)
         if np.any(N): m.normals_split_custom_set_from_vertices([tuple(x) for x in N])
         m.materials.append(mat); return m
@@ -93,7 +96,8 @@ def material(name,rough=.75,spec=.25,emit=0,trans=False,rand=.0,bump=0,sss=0):
         hs=nt.nodes.new('ShaderNodeHueSaturation'); nt.links.new(oi.outputs['Random'],mr.inputs['Value']); nt.links.new(mr.outputs[0],hs.inputs['Value'])
         mh=nt.nodes.new('ShaderNodeMapRange'); mh.inputs['To Min'].default_value=.5-rand*.10; mh.inputs['To Max'].default_value=.5+rand*.10; nt.links.new(oi.outputs['Random'],mh.inputs['Value']); nt.links.new(mh.outputs[0],hs.inputs['Hue'])
         nt.links.new(out,hs.inputs['Color']); out=hs.outputs[0]
-    nt.links.new(out,p.inputs['Base Color']); p.inputs['Roughness'].default_value=rough; p.inputs['Specular IOR Level'].default_value=spec
+    nt.links.new(out,p.inputs['Base Color']); p.inputs['Specular IOR Level'].default_value=spec
+    g=nt.nodes.new('ShaderNodeMapRange'); g.inputs['To Min'].default_value=.12; g.inputs['To Max'].default_value=rough; nt.links.new(at.outputs['Alpha'],g.inputs['Value']); nt.links.new(g.outputs[0],p.inputs['Roughness'])
     if emit: nt.links.new(out,p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value=emit
     if bump:
         t=nt.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=bump; g=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(g.outputs['Object'],t.inputs['Vector']); b=nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=.35; b.inputs['Distance'].default_value=.03; nt.links.new(t.outputs[0],b.inputs['Height']); nt.links.new(b.outputs[0],p.inputs['Normal'])
