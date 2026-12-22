@@ -35,8 +35,7 @@ function segment(i: number): ZoneLayer {
   const d = `M${at(CORE_R - 2, start)} Q${at(half, start + TWIST * 0.2)} ${at(SHELL_R + 1, start + TWIST)} Q${at(SHELL_R * 1.35, (start + end) / 2 + TWIST)} ${at(SHELL_R + 1, end + TWIST)} Q${at(half, end + TWIST * 0.2)} ${at(CORE_R - 2, end)} Z`;
   const motifs = [shellDots(middle, 'light'), arcs([15, 19, 23], 'dark'), shellDots(middle, 'dark'), arcs([14, 17, 20, 23, 26], 'light'), scales(20, 18, 92, 78, 5.5), arcs([15, 19, 23], 'dark')];
   const anchor = { x: Math.round((CX + 19.4 * Math.cos(middle)) * 10) / 10, y: Math.round((CY + 19.4 * Math.sin(middle)) * 10) / 10 };
-  return zone(`shell-${i + 1}`, [path(d)], anchor, 2, any(NATURAL[i] as Color), {
-    with: 'core',
+  return zone(`shell-${i + 1}`, [path(d)], anchor, 1, any(NATURAL[i] as Color), {
     clip: [circle(CX, CY, SHELL_R)],
     differentFrom: ['core', `shell-${((i + 1) % 6) + 1}`],
     motif: [motifs[i] as Motif],
@@ -70,6 +69,6 @@ export const snail: Drawing = {
     zone('grass', [path('M-3 86 C6 84 8 88 14 85 C24 82 30 89 42 86 C56 83 66 89 78 86 C88 84 94 87 103 83 V103 H-3 Z')], { x: 47, y: 94 }, 1, ['green'], { flat: true, motif: [tufts([[30, 94], [58, 95.5], [38, 100], [66, 92]]), specks([[26, 97, 0.8], [55, 98, 0.8], [64, 99, 0.7]], 'light')] }),
     blank([path('M78 90 C78 94 77 97 75.5 103 H91.5 C89.5 97 89 94 89 90 Z')], 1),
     zone('mushroom', [path('M67 90 C65 79 74 72 83.5 72 C93 72 101 79 100 89.5 C92 93.5 75 94 67 90 Z')], { x: 83.5, y: 83 }, 1, any('red', 'green'), { differentFrom: ['grass', 'body'], motif: [specks([[75, 81, 2.2], [91.5, 79, 2.3], [83, 75.3, 1.5], [93.5, 86.5, 1.7], [75, 88, 1.5]], 'white')] }),
-    zone('flower', ring(14, 90, 6, 4.1, 6).concat(circle(14, 90, 4)), { x: 14, y: 90 }, 3, any('purple', 'green'), { with: 'grass', life: 'sway', motif: [fill(dot(14, 90, 3.6), 'gold')] }),
+    zone('flower', ring(14, 90, 6, 4.1, 6).concat(circle(14, 90, 4)), { x: 14, y: 90 }, 1, any('purple', 'green'), { life: 'sway', motif: [fill(dot(14, 90, 3.6), 'gold')] }),
   ],
 };

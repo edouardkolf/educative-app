@@ -6,6 +6,7 @@ import { ANCHOR_R, MIN_ANCHOR_GAP, ZONES_PER_DETAIL } from '../model';
 import type { Detail, Drawing, Layer, Primitive, ZoneLayer } from '../model';
 import { flattenPath, pointInLayer } from '../geometry';
 import { allLayers as allLayersInOrder, colorsAt, isShown, ownZones, ownersAt } from '../layers';
+import { assignColors } from '../variants';
 import { ARCHIVED, DRAWINGS } from './index';
 
 const DETAILS: Detail[] = [1, 2, 3];
@@ -123,7 +124,8 @@ describe.each([...DRAWINGS, ...ARCHIVED].map((d) => [d.id, d] as const))('dessin
     });
 
     it('règle 4 : le nombre de cases est dans la fourchette du niveau', () => {
-      const [min, max] = ZONES_PER_DETAIL[detail];
+      // Dessins proposés : toutes les cases à tous les niveaux. Archivés : fourchette d'origine.
+      const [min, max] = ARCHIVED.includes(drawing) ? ZONES_PER_DETAIL[detail] : [11, 17];
       expect(zones.length).toBeGreaterThanOrEqual(min);
       expect(zones.length).toBeLessThanOrEqual(max);
     });
@@ -175,8 +177,14 @@ describe.each([...DRAWINGS, ...ARCHIVED].map((d) => [d.id, d] as const))('dessin
   });
 });
 
-it('règle 7 : un dessin proposé est complet à tous les niveaux', () => {
+it('règle 7 : un tap, une case, la couleur posée : toute case dessinée porte un code, ou prend la couleur de sa mère', () => {
   for (const drawing of DRAWINGS) {
-    for (const layer of allLayersInOrder(drawing)) expect(isShown(layer, 1), drawing.id).toBe(true);
+    for (const zone of zonesOf(allLayersInOrder(drawing))) {
+      expect(zone.detail === 1 || (zone.detail === 4 && zone.with !== undefined), `${drawing.id} « ${zone.id} »`).toBe(true);
+    }
+    for (let seed = 0; seed < 10; seed += 1) {
+      const colors = colorsAt(drawing, 1, assignColors(drawing, 1, 1, seed));
+      for (const [id, owner] of ownersAt(drawing, 1)) expect(colors.get(id), `${drawing.id} « ${id} »`).toBe(colors.get(owner));
+    }
   }
 });

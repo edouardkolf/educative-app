@@ -38,11 +38,11 @@ describe('cases rattachées', () => {
     expect(ownersAt(BIRD, 2).get('tip')).toBe('feather');
   });
 
-  it('une case rattachée se peint avec sa mère, d’une couleur différente de ses voisines', () => {
+  it('une case rattachée se peint avec sa mère, exactement de la même couleur', () => {
     const targets = [target('sky', 'blue'), target('wing', 'red')];
     expect(paintedAt(BIRD, 1, targets, new Set(['wing']))).toEqual(new Set(['wing', 'feather', 'tip']));
-    expect(colorsAt(BIRD, 1, targets).get('feather')).toBe('yellow');
-    expect(colorsAt(BIRD, 1, targets).get('tip')).toBe('orange');
+    expect(colorsAt(BIRD, 1, targets).get('feather')).toBe('red');
+    expect(colorsAt(BIRD, 1, targets).get('tip')).toBe('red');
   });
 
   it('un tap sur une case rattachée vaut un tap sur sa mère, une seule fois', () => {
