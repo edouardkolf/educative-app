@@ -4,7 +4,7 @@ ouvre(1); M.EAU=mat_eau(); S,ND,LX=M.S,M.ND,M.LX
 isl=Champ([[(p['x'],p['y']) for p in q] for q in LX['islands']])
 terre=lambda P:np.maximum.reduce([isl(P)+3*nz(P,.05,7),plage(P),falaise(P)])
 P,F=grille(-33,W+33,M.TOP-10,M.BOT+10); dl=terre(P); mer(P,F,dl)
-z=lambda P:zmer(P,(d:=terre(P)))+.05*smooth(30,55,d)
+z=lambda P:zsable(P,(d:=terre(P)))+.05*smooth(30,55,d)
 def csol(P):
     d=terre(P); n=nz(P,.05,5,3); c=rampe(np.clip(d/26,0,1),[(0,'#edd09a'),(.35,'#f4dca4'),(1,'#fbeab9')])*(1+.07*n)[:,None]; g=smooth(33,42,d+9*nz(P,.04,12))[:,None]*(P[:,1]<M.bot-30)[:,None]; c=c*(1-(q:=smooth(4,26,-d)[:,None]))+lin('#b5efd9')*q; return np.clip(c*(1-g)+lin('#9ccf55')*(1+.12*n)[:,None]*g,0,1)
 nappe(P,F,z(P),csol(P),M.GR,'sable',garde=dl>-24)
@@ -20,8 +20,8 @@ for x,y in dk:
     put(b.mesh('deck',M.MAT),w(x,y,0)); pris.append((x,y,52))
 sg=M.WD['sign']; pris.append((sg['x'],sg['y']-20,36))
 def mot(b): 
-    f=fish('#ff8a1f'); V=np.concatenate(f.v)*1.5; b.add(V+np.array([-.02,-.2,.67]),f.f,np.concatenate(f.c))
-put(panneau(mot).mesh('pan',M.MAT),w(sg['x'],sg['y'],0),1.35,-.05)
+    b.joint(fish('#ff8a1f'),(-.03,-.03,.0),1.12)
+put(panneau(mot,'#e9f8ff').mesh('pan',M.MAT),w(sg['x'],sg['y'],0),1.35,-.05)
 def objet(f,x,y,z0=0,s=1,rz=0,flip=False,glow=False):
     g=f if isinstance(f,tuple) else (f,)
     for i,q in enumerate(g): put(q if not isinstance(q,B) else q.mesh('o',M.MAT if i==0 else M.GLOW),w(x,y,z0),s,rz,flip=flip)
@@ -30,15 +30,15 @@ sab=lambda q:(lambda x,y:terre([[x,y],[x-q,y],[x+q,y],[x,y+q*.7],[x,y-q*.7]]).mi
 lieux={}; [lieux.setdefault(p['kind'],[]).append(p) for p in LX['places']]
 c=lieux['chest'][0]; objet(chest(),c['x'],c['y'],.12,1.35); pris.append((c['x'],c['y']-16,34))
 c=lieux['lighthouse'][0]; objet(lighthouse(),c['x'],c['y'],.1,1.12); pris+= [(c['x'],c['y']-10,34),(c['x'],c['y']-60,24),(c['x'],c['y']-105,20)]
-c=lieux['whale'][0]; objet(whale(),c['x']-6,c['y']+8,-.12,1.15,.42); pris+= [(c['x']-20,c['y']-6,52),(c['x']+30,c['y']-20,40)]
+c=lieux['whale'][0]; objet(whale(),c['x']-22,c['y']+20,-.20,1.12,-.62); pris+= [(c['x']-20,c['y']-6,52),(c['x']+30,c['y']-20,40)]
 c=lieux['sailboat'][0]; objet(boat(),c['x'],c['y'],-.03,1.0,.15); pris+= [(c['x'],c['y']-20,42)]
-for c in lieux.get('turtle',[]): objet(turtle(),c['x'],c['y'],-.05,1.5,.3); pris.append((c['x'],c['y'],30))
-for c in lieux.get('jumper',[]): objet(dolphin(),c['x'],c['y']+8,-.05,1.25,.1); pris.append((c['x'],c['y']-8,42))
+for c in lieux.get('turtle',[]): objet(turtle(),c['x'],c['y'],-.08,1.7,.25); pris.append((c['x'],c['y'],30))
+for c in lieux.get('jumper',[]): objet(dolphin(),c['x'],c['y']+12,-.05,1.32,.1); pris.append((c['x'],c['y']-8,42))
 for c in lieux.get('buoy',[]): objet(buoy(),c['x'],c['y'],-.03,1.1); pris.append((c['x'],c['y']-8,16))
 PM=[palm(k).mesh('palm',M.LEAF) for k in(1,2,3,4)]
 for i,p in enumerate(q for q in LX['props'] if q['kind']=='palm' and not (abs(q['x']-lieux['chest'][0]['x'])<62 and -20<q['y']-lieux['chest'][0]['y']<100)): objet(PM[i%4],p['x'],p['y'],z([[p['x'],p['y']]])[0],1.12+.12*(i%3),r.normal()*.4,flip=p['flip']); pris+= [(p['x'],p['y'],12),(p['x'],p['y']-52,30)]
 # grands lieux ajoutés sur l'eau, puis petites découvertes
-for f,rad,a,b_,s,rz in((pirate,60,.60,.80,1.18,.12),(octopus,34,.44,.60,1.35,0),(lambda:boat('#fff2c9','#46b3ff','#46b3ff'),40,.80,.97,.95,-.2),(lambda:pirate(),0,0,0,0,0)):
+for f,rad,a,b_,s,rz in((pirate,62,.60,.80,1.12,.12),(octopus,34,.44,.60,1.35,0),(lambda:boat('#fff2c9','#46b3ff','#3d8fe8'),40,.80,.97,.95,-.2)):
     if rad:
         p=place(Y(b_),Y(a),rad,ok=eau(rad*.8),dy=-18)
         if p: objet(f(),*p,-.05,s,rz)
@@ -49,14 +49,15 @@ for f,rad,s,dy in((parasol,30,1.05,-20),(sandcastle,24,.95,-8),(parasol,28,1.0,-
 CO=[coral(k).mesh('co',M.MAT) for k in range(4)]
 for i in range(int(11*M.k)):
     p=place(M.top+90,M.bot-50,26,ok=eau(24),dy=0,n=250)
-    if p: objet(CO[i%4],*p,-.55,1.5+.3*r.random(),r.random()*6)
+    if p: objet(CO[i%4],*p,-.16,1.0+.25*r.random(),r.normal()*.4)
 FI=[fish(a,b).mesh('fi',M.MAT) for a,b in(('#ff8a1f','#ffffff'),('#ffd23a','#46b3ff'),('#ff6f91','#ffe37a'),('#7d8bff','#ffffff'))]
 for i in range(int(15*M.k)):
     p=place(M.top+60,M.bot-40,24,ok=eau(20),dy=0,n=200)
     if p:
-        k=r.integers(4); fl=r.random()<.5
-        for j in range(r.integers(3,7)): objet(FI[k],p[0]+r.normal()*13,p[1]+r.normal()*9,-.22,1.0+.3*r.random(),r.normal()*.3,flip=fl)
-PT=[(crab().mesh('c',M.MAT),1.15,13),(starfish().mesh('s',M.MAT),1.0,9),(shell().mesh('h',M.MAT),1.1,8),(starfish('#ff6f91').mesh('s',M.MAT),.95,9),(shell('#ffd9a0').mesh('h',M.MAT),1.0,8)]
+        k=r.integers(4); fl=r.random()<.5; m_=[(0,0),(19,9),(-15,13)][:r.integers(1,4)]
+        for dx,dy in m_:
+            x,y=p[0]+dx,p[1]+dy-5; s=1.05+.25*r.random(); objet(FI[k],x,y,-.02,s,r.normal()*.18,flip=fl); o=w(x,y,-.02); rd=B(); rd.tube([(o[0]+math.cos(a)*.27*s,o[1]+math.sin(a)*.16*s,-.022) for a in np.linspace(.5,5.8,26)],[.002+.010*math.sin(math.pi*q/25) for q in range(26)],'#d9f3ff',5); put(rd.mesh('rond',M.MAT))
+PT=[(crab().mesh('c',M.MAT),1.4,17),(starfish().mesh('s',M.MAT),1.15,10),(shell().mesh('h',M.MAT),1.1,8),(starfish('#ff6f91').mesh('s',M.MAT),.95,9),(shell('#ffd9a0').mesh('h',M.MAT),1.0,8)]
 for i in range(int(24*M.k)):
     m,s,rad=PT[i%5]; p=place(M.top+80,M.bot+30,rad,ok=sab(rad*.7),dy=-3,pm=1,nm=2,n=300)
     if p: objet(m,*p,.10,s,r.normal()*.5)
@@ -64,7 +65,7 @@ p=place(Y(.10),M.bot-70,18,ok=eau(14),dy=0); p and objet(ring(),*p,-.02,1.2)
 GU=gull().mesh('g',M.MAT)
 for i in range(int(9*M.k)):
     p=place(M.top+60,M.bot-40,26,dy=0,n=300,ok=eau(10))
-    if p: objet(GU,*p,1.1,1.05,r.normal()*.35+(1.25 if i%2 else 1.9))
+    if p: objet(GU,*p,1.1,1.15,r.normal()*.30+(1.05 if i%2 else 2.05))
 RK=[rock(k,False,t).mesh('p',M.MAT) for k,t in((21,'#cfc6b4'),(22,'#bdb6a8'),(23,'#ddd2bb'))]
 for i in range(int(16*M.k)):
     x,y=r.uniform(0,W),r.uniform(M.top+60,M.bot-30); d=terre([[x,y]])[0]
@@ -77,8 +78,8 @@ for i in range(900):
     if terre([[x,y]])[0]>42 and libre(x,y,3,2,2) and r.random()<.35: objet(FL[r.integers(3)],x,y,.17,1.15,r.random()*6); pris.append((x,y,8))
 # crêtes blanches des vagues
 b=B()
-for i in range(int(95*M.k)):
+for i in range(int(80*M.k)):
     x,y=r.uniform(-10,W+10),r.uniform(M.top+40,M.bot-20)
     if terre([[x-14,y],[x+14,y],[x,y]]).max()>-36 or dmin([[x,y]],S)[0]<34: continue
-    L=r.uniform(8,15); q=[w(x+u*L,y+3.2*abs(u)**1.4-2.2*math.cos(u*3),.0) for u in np.linspace(-1,1,9)]; b.tube(q,[.004+.022*math.sin(math.pi*(k+.5)/9) for k in range(9)],'#ffffff',6)
+    for dx,dy,L in((0,0,r.uniform(9,14)),(r.uniform(-7,7),5.,r.uniform(5,7))): q=[w(x+dx+u*L,y+dy+1.3*u*u,-.035) for u in np.linspace(-1,1,11)]; b.tube(q,[.002+.026*math.sin(math.pi*(k+.5)/11) for k in range(11)],mix(fond_mer(np.array([[x,y]]))[0],'#ffffff',.42),8)
 put(b.mesh('cretes',M.MAT)); rendu()

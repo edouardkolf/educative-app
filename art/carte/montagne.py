@@ -28,12 +28,15 @@ def csol(P):
     s=eauv(P); b=smooth(-11,-3,s)[:,None]*(y>lis(2,x))[:,None]; c=c*(1-b)+lin('#cfc3a4')*b
     e=np.exp(-np.maximum(dmin(P,S)-19,0)/8)[:,None]*.4*(y>lis(1,x))[:,None]; c=c*(1-e)+lin('#c3cf6a')*e; return np.clip(c,0,1)
 YB=next(y for y in RW[:,0] if rg(y)[0]<-45 and rg(y)[1]>W+45)   # au-dessous, la montagne remplit l'écran
-P,F=grille(-33,W+33,YB-3,M.bot-14); nappe(P,F,zsol(P),csol(P),M.GR,'sol',garde=P[:,1]<bordf(P[:,0]))
+P,F=grille(-33,W+33,YB-3,M.bot-14); bp=bordf(P[:,0]); ga_=P[:,1]<bp+3.1; P[:,1]=np.minimum(P[:,1],bp+.4); nappe(P,F,zsol(P),csol(P),M.GR,'sol',garde=ga_)
 ys=np.arange(SY,YB,3.); nx=110; ga=np.array([rg(y) for y in ys]); br=np.stack([[7*noise.fractal(Vector((y*.035,k,2)),1.,2.,3)*min(1,(y-SY)/60) for y in ys] for k in(3,9)],1)
 P=np.concatenate([np.stack([np.linspace(a+u,b+v,nx),np.full(nx,y)],1) for y,(a,b),(u,v) in zip(ys,ga,br)]); dv=np.concatenate([np.minimum(np.linspace(0,b-a,nx),np.linspace(b-a,0,nx)) for a,b in ga]); k=np.arange((len(ys)-1)*nx).reshape(-1,nx)[:,:-1].ravel(); F=np.stack([k,k+nx,k+nx+1,k+1],1)
 dv=np.minimum(dv,(P[:,1]-SY)*1.2+3); nappe(P,F,.10*nz(P,.012,44,3)*smooth(10,60,dv)*smooth(26,60,dmin(P,S))*smooth(YB,YB-150,P[:,1])+zsol(P)-np.maximum(0,(26-dv)/50)**1.5*1.6,csol(P),M.GR,'pointe')
+def fil_eau(P,s):
+    """Filets d'écume dans le sens du courant : en travers, la distance au bord ; en long, l'abscisse le long du cours."""
+    o=np.full(len(P),-1.); k=np.where(s>0)[0]; L=np.vstack([ST,BR]); a=np.r_[0,np.cumsum(np.hypot(*np.diff(L,axis=0).T))]; j=np.concatenate([np.argmin(((P[q][:,None]-L[None])**2).sum(2),1) for q in np.array_split(k,max(1,len(k)//4000))]); T=norm(np.gradient(L,axis=0)); e=P[k]-L[j]; o[k]=nz(np.stack([e[:,0]*-T[j,1]+e[:,1]*T[j,0],a[j]*.2],1),.16,4,3); return o
 def cours(P,F,s):
-    e=np.clip(s/12,0,1); c=lin('#a9ecf0')*(1-e[:,None])+lin('#3fa9dc')*e[:,None]; f=np.clip(np.exp(-((s-.5)/1.5)**2)+.45*smooth(.55,.95,np.sin(P[:,1]*.13+4*nz(P,.04,4)))*smooth(3,7,s),0,1)[:,None]; o=nappe(P,F,np.full(len(P),-.10),c*(1-f)+lin('#ffffff')*f,M.EAU,'eau',garde=(s>-4)&(P[:,1]>lis(2,P[:,0])-30)); at=o.data.attributes.new('opa','FLOAT','POINT'); at.data.foreach_set('value',np.full(len(P),.92,'f'))
+    e=np.clip(s/12,0,1); c=lin('#a9ecf0')*(1-e[:,None])+lin('#3fa9dc')*e[:,None]; s=s+1.6*nz(P,.10,6); fil=fil_eau(P,s); c=c*(1+.10*nz(P,.05,8))[:,None]; f=np.clip(np.exp(-((s-.5)/1.3)**2)+.62*smooth(.16,.42,fil)*smooth(1,5,s),0,1)[:,None]; o=nappe(P,F,np.full(len(P),-.10),c*(1-f)+lin('#ffffff')*f,M.EAU,'eau',garde=(s>-4)&(P[:,1]>lis(2,P[:,0])-30)); at=o.data.attributes.new('opa','FLOAT','POINT'); at.data.foreach_set('value',np.full(len(P),.92,'f'))
 Q,G=grille(-33,W+33,ED[2][0,1]-60,BR[:,1].max()+30); cours(Q,G,eauv(Q)-np.where((Q[:,1]>PO['y']-CH)&(Q[:,1]<PO['y']-20)&(np.abs(Q[:,0]-PO['x'])<30),30,0))
 # falaises : parois et mer en contrebas
 x=np.arange(-36,W+37,3.); n=16; H=56; V=[];C=[]
@@ -53,7 +56,7 @@ merbas()
 b=B(); 
 for k in range(8): u=(k+.5)/8; yy=FA-2+u*(H+4); p=w(PX,yy,-(yy-FA)/U/CE*.98); b.box((p[0],p[1]-.16,p[2]-.02),(1.02,.34,.24),mix('#d6cfc0','#efe8d8',(k*.37)%1),r=.04,jit=.2)
 for sd in(-1,1):
-    for k in range(5): u=k/4; yy=FA+u*H*.95; p=w(PX+sd*31,yy,-(yy-FA)/U/CE); v,f=ico(3); q_=v*(1+.25*fbm(v,1.2,2,k*3.+sd))[:,None]*.27; b.add(q_+np.array(p)+[0,-.12,.05],f,lin('#b9a88c')*(.7+.4*np.clip(v[:,2:3]*.5+.5,0,1)))
+    for k in range(5): u=k/4; yy=FA+u*H*.95; p=w(PX+sd*31,yy,-(yy-FA)/U/CE); v,f=ico(3); q_=v*(1+.45*fbm(v,1.1,3,k*3.+sd))[:,None]*(.21+.10*r.random()); b.add(q_+np.array(p)+[0,-.12,.05],f,lin('#b9a88c')*(.7+.4*np.clip(v[:,2:3]*.5+.5,0,1)))
 put(b.mesh('col',M.MAT))
 S0=M.S; M.S=S0[(S0[:,1]>M.bot+18)]; b_=B()
 for yy in np.arange(math.ceil((M.bot+22)/8.6)*8.6,M.BOT+10,8.6): j=abs(math.sin(round(yy+PX)*12.9898)*43758.5453)%1; o=w(PX,yy,ZM+.20); b_.box(o,(.96,8.6/U/SE*.86,.07),mix('#c28449','#e6b377',j),rotm(0,0,.03*(j-.5)),r=.02,jit=.12)
@@ -83,30 +86,35 @@ def objet(f,x,y,z0=None,s=1,rz=0,flip=False):
 # pont, cascade
 k=np.argmin(np.hypot(*(S-CX).T)); tg=S[min(len(S)-1,k+5)]-S[k-5]; put(stonebridge(1.55,1.05).mesh('pont',M.MAT),w(CX[0],CX[1],-.02),1,math.atan2(tg[0],-tg[1]/SE) if 0 else math.atan2(-tg[0],tg[1]/SE)+math.pi if 0 else -math.atan2(tg[0],-tg[1]/SE))
 rk=B(); zc=CH/U/CE
-for i in range(26):
-    a=i/25; sd=-1 if i%2 else 1; u=(i//2)/12; v,f=ico(3); s_=.30+.13*r.random(); px=PO['x']+sd*(24+20*r.random()+18*(1-u)); hh=u*zc; v2=v*(1+.28*fbm(v,1.1,2,i*2.3))[:,None]*np.array([1,.8,.85])*s_; p=w(px,PO['y']-18-hh*U*CE,hh); cc=lin('#a5a29c')*(.62+.45*np.clip(v[:,2:3]*.5+.5,0,1)); mo_=(np.clip((v[:,2]-.5)*4,0,1)*(i%3==0))[:,None]; rk.add(v2+p,f,cc*(1-mo_)+lin('#7fbf4a')*mo_)
+for i in range(30):
+    sd=-1 if i%2 else 1; u=(i//2)/14; v,f=ico(4); s_=.24+.24*r.random()**1.4; px=PO['x']+sd*(27+22*r.random()+16*(1-u)); hh=u*zc; v2=v*(1+.42*fbm(v,1.0,3,i*2.3))[:,None]*np.array([1,.8,.95])*s_; p=w(px,PO['y']-18-hh*U*CE,hh); cc=lin('#a5a29c')*(.62+.45*np.clip(v[:,2:3]*.5+.5,0,1)); mo_=(np.clip((v[:,2]-.5)*4,0,1)*(i%3==0))[:,None]; rk.add(v2+p,f,cc*(1-mo_)+lin('#7fbf4a')*mo_)
 for i in range(7): v,f=ico(3); u=i/6*2-1; p=w(PO['x']+u*46,PO['y']-20-CH*.55*(1-abs(u)*.55),zc*.5*(1-abs(u)*.5)); rk.add(v*(1+.25*fbm(v,1.1,2,i*4.1))[:,None]*np.array([.42,.25,.95])+p+[0,.28,0],f,lin('#8f8c88')*(.65+.4*np.clip(v[:,2:3]*.5+.5,0,1)))
 put(rk.mesh('rocher',M.MAT))
-V=[];C=[]; nx=15; nyy=22
+V=[];C=[]; nx=41; nyy=48
+qf=np.array([[noise.fractal(Vector((i/40*7.0,j/47*1.1,7)),1.,2.,3) for i in range(nx)] for j in range(nyy)])
 for j in range(nyy):
     u=j/(nyy-1)
-    for i in range(nx): q_=i/(nx-1)*2-1; hh=zc*(1-u)-.08*u; p=w(PO['x']+q_*(15+5*u),PO['y']-18-hh*U*CE,hh); V.append(p+np.array([0,-.30-.10*math.sin(q_*9)*.4-.12*math.sin(math.pi*u),0])); C.append(lin('#ffffff') if (i%3==0 or j<2) else lin('#8fd8f5'))
+    for i in range(nx): q_=i/(nx-1)*2-1; hh=zc*(1-u)-.08*u; p=w(PO['x']+q_*(15+5*u),PO['y']-18-hh*U*CE,hh); V.append(p+np.array([0,-.30-.09*qf[j,i]*(.3+u)-.14*math.sin(math.pi*u)+.10*abs(q_)**3,0])); e_=float(np.clip(smooth(.02,.34,qf[j,i])+smooth(.10,.0,u)+smooth(.80,1,u)*.8+.7*smooth(.80,1,abs(q_)),0,1)); C.append(mix('#7fcdf2','#ffffff',e_))
 put(B().add(V,[(j*nx+i,(j+1)*nx+i,(j+1)*nx+i+1,j*nx+i+1) for j in range(nyy-1) for i in range(nx-1)],np.array(C)).mesh('chute',M.MAT))
-ec=B(); [ec.ball(w(PO['x']+r.normal()*13,PO['y']-10+r.normal()*4,.0),r.uniform(.07,.17),'#ffffff',2) for _ in range(20)]; put(ec.mesh('ecume',M.MAT))
+ec=B(); [ec.ball(w(PO['x']+r.normal()*11,PO['y']-10+r.normal()*3.5,-.04),r.uniform(.05,.13),'#ffffff',2) for _ in range(46)]; put(ec.mesh('ecume',M.MAT))
 pris.extend([(PO['x'],PO['y']-50,46),(PO['x'],PO['y'],50)]); pris.extend([(p[0],p[1],20) for p in BR[::5] if np.hypot(*(p-CX))>42]); pris.extend([(p[0],p[1],16) for p in ST[::6]])
 # panneau, lieux
 sg=M.WD['sign']; pris.append((sg['x'],sg['y']-20,38))
 def mot(b):
-    for x,h,c in((-.12,.34,'#7f9fcb'),(.13,.27,'#96b3da')): b.tube([(x,-.15,.52),(x,-.15,.52+h*.62)],[h*.62,h*.24],c,4); b.tube([(x,-.15,.52+h*.62),(x,-.15,.52+h)],[h*.25,.004],'#ffffff',4)
+    for x,h,c in((.13,.27,'#96b3da'),(-.09,.36,'#7f9fcb')): b.tube([(x,-.0,-.18),(x,-.0,-.18+h*.60)],[h*.60,h*.25],c,4); b.tube([(x,-.0,-.18+h*.60),(x,-.0,-.18+h)],[h*.265,.004],'#ffffff',4)
 put(panneau(mot).mesh('pan',M.MAT),w(sg['x'],sg['y'],0),1.35,-.05)
 L={}; [L.setdefault(p['kind'],[]).append(p) for p in LX['places']]
 def lieu(k,f,s,rad,dy,rz=0,flip=None):
     for i,p in enumerate(L.get(k,[])): objet(f(i),p['x'],p['y'],None,s,rz,flip=p['flip'] if flip is None else flip); pris.append((p['x'],p['y']+dy,rad)); pris.append((p['x'],p['y']-4,rad*.7))
 lieu('chalet',lambda i:plankhouse(),1.12,52,-34,.0,False); lieu('refuge',lambda i:plankhouse(roof='#6d7f9e',snow=True),.98,48,-30,0,False)
-lieu('cow',lambda i:cow(i),1.15,30,-14); lieu('ibex',lambda i:ibex(),1.3,34,-22); lieu('marmot',lambda i:marmot(),1.25,20,-10); lieu('cairn',lambda i:cairn(),1.1,18,-8); lieu('snowman',lambda i:snowman(),1.2,28,-24)
+lieu('cow',lambda i:cow(i),1.25,33,-16); lieu('ibex',lambda i:ibex(),1.32,36,-24); lieu('marmot',lambda i:marmot(),1.55,25,-14); lieu('cairn',lambda i:cairn(),1.1,18,-8); lieu('snowman',lambda i:snowman(),1.2,28,-24); [devant(p['x'],p['y'],26) for k in('cow','ibex','marmot','snowman') for p in L.get(k,[])]
 y0,y1,y2=[lis(i,206) for i in range(3)]
-for f,a,b,rad,s in((lambda:sheep(),y0+40,FA-60,20,1.15),(lambda:sheep(),y0+40,FA-60,20,1.0),(lambda:cow(5),y0+40,FA-60,28,1.05),(lambda:fox(),y1+60,y0-40,22,1.2),(lambda:marmot(),y2+60,y1-60,18,1.15),(lambda:ibex(),y2+60,y1-60,30,1.1),(lambda:sled(),SY+430,y2-10,22,1.2),(lambda:rabbit('#f4f8ff','#ffc9d2'),SY+350,y2-10,18,1.15)):
-    p=place(a,b,rad,ok=lambda x,y:flanc([[x,y]])[0]>rad+12); p and objet(f(),*p,None,s,r.normal()*.2,flip=r.random()<.5)
+for f,a,b,rad,s,rz in((sheep,y0+40,FA-60,28,1.5,None),(sheep,y0+40,FA-60,28,1.4,None),(lambda:cow(5),y0+40,FA-60,42,1.2,None),(fox,y1+60,y0-40,26,1.4,None),(marmot,y2+60,y1-60,23,1.45,None),(ibex,y2+60,y1-60,33,1.2,None),(sled,SY+430,y2-10,26,1.35,.62),(lambda:rabbit('#f4f8ff','#ffb8c6'),SY+350,y2-10,24,1.45,None)):
+    p=place(a,b,rad,ok=lambda x,y:flanc([[x,y]])[0]>rad+8 and eauv([[x,y]])[0]<-rad*.7,n=6000,dy=-13)
+    if not p: print('pas de place',f); continue
+    fl=r.random()<.5; devant(*p,rad); objet(f(),*p,None,s,r.normal()*.15 if rz is None else rz,flip=fl)
+    if f is sheep: q=next((q for q in((p[0]+a_,p[1]+b_) for a_,b_ in((-46,16),(46,16),(-50,2),(50,2),(-44,-14),(44,-14))) if 20<q[0]<W-20 and dmin([q],S)[0]>38 and dmin([q],ND)[0]>58),None); q and (objet(sheep(),*q,None,.95,.1,flip=q[0]<p[0]),pris.append((q[0],q[1]-8,18)),devant(*q,16))
+pris.extend([(66+d,SY+205,34) for d in(-40,0,40)])  # l'aigle
 # arbres
 dedans=lambda x,y,m=14:flanc([[x,y]])[0]>m
 TR=[]
@@ -126,7 +134,7 @@ def sem(libk,ya,yb,s0,s1,n,rad,cond=lambda x,y:True,rz=6.28,z0=None,tries=30):
     for _ in range(int(n*tries)):
         if c>=n: break
         x,y=r.uniform(-4,W+4),r.uniform(ya,yb); s=r.uniform(s0,s1)
-        if not cond(x,y) or not libre(x,y-4,rad*s,3,2) or any((x-a)**2+((y-b)*1.4)**2<(14*q_+rad*s)**2 for a,b,q_ in TR): continue
+        if not cond(x,y) or eauv([[x,y]])[0]>-5-8*min(1,rad*s/16) or not libre(x,y-4,rad*s,3,2) or any((x-a)**2+((y-b)*1.4)**2<(14*q_+rad*s)**2 for a,b,q_ in TR): continue
         objet(libk[r.integers(len(libk))],x,y,z0,s,r.random()*rz); pris.append((x,y,rad*s*.8)); c+=1
 RM=[rock(k).mesh('r',M.MAT) for k in(1,2,5)]; RG=[rock(k,False,t_).mesh('r',M.MAT) for k,t_ in((1,'#a9a6a6'),(2,'#b9b4ae'),(5,'#9b9aa0'),(7,'#aeb0b8'))]
 def rocneige(k):
@@ -139,10 +147,10 @@ for i in range(int(46*k_)):
     cx,cy=r.uniform(0,W),r.uniform(y0+10,FA-14); q_=FL[r.integers(5)]
     for _ in range(r.integers(4,11)):
         a,R=r.random()*6.28,26*math.sqrt(r.random()); x,y=cx+math.cos(a)*R,cy+math.sin(a)*R*.62
-        if y>lis(0,x)+4 and y<FA-14 and libre(x,y,4,1,2) : objet(q_[0],x,y,None,r.uniform(.95,1.35),r.random()*6); pris.append((x,y,4.5))
+        if y>lis(0,x)+4 and y<FA-14 and eauv([[x,y]])[0]<-9 and libre(x,y,4,1,2) : objet(q_[0],x,y,None,r.uniform(.95,1.35),r.random()*6); pris.append((x,y,4.5))
 for i in range(int(20*k_)):
     x,y=r.uniform(0,W),r.uniform(y2+20,y1-10)
-    if gris(x,y) and libre(x,y,5,2,2): [objet(FL[1+(i%2)*3][0],x+r.normal()*7,y+r.normal()*5,None,.95) for _ in range(3)]
+    if gris(x,y) and eauv([[x,y]])[0]<-20 and libre(x,y,9,2,2): [objet(FL[1+(i%2)*3][0],x+r.normal()*7,y+r.normal()*5,None,.95) for _ in range(3)]
 herbe(int(26000*k_),y0-60,FA-4,lambda P:(P[:,1]<bordf(P[:,0])-4)&(P[:,1]>lis(0,P[:,0])-20)&(eauv(P)<-6)&(nz(P,.022,14,2)+.5*r.random(len(P))>.05),csol,zsol); herbe(int(9000*k_),y1,y0,lambda P:(eauv(P)<-6)&(nz(P,.022,14,2)>.0),csol,zsol)
 # sommet : fanion, échelle vers la mer de nuages, aigle
 b=B(); X=SX; H0,H1=LX['pathTop']+4,M.TOP-20
@@ -150,6 +158,6 @@ for sd in(-1,1): b.tube([w(X+sd*13,H0,.1),w(X+sd*13,H1,.1)],.045,'#a8713f',8)
 for yy in np.arange(math.ceil(H1/13)*13,H0,13): b.tube([w(X-13,yy,.12),w(X+13,yy,.12)],.035,'#d79a5c',7)
 o=b.mesh('echelle',M.MAT); ob=put(o); ob.location=(0,-.35,.2)
 put(flagpole().mesh('fan',M.MAT),w(SX+22,SY+78,.1),1.0)
-objet(eagle(),52,SY+215,0,1.35,1.25)
+objet(eagle(),66,SY+215,1.0,1.5,1.05)
 import nuage_frontiere; nuage_frontiere.banc(M,w,put,r)
 rendu()

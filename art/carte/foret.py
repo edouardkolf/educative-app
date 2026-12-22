@@ -4,7 +4,7 @@ cr=LX['creek']; CP=np.array([[p['x'],p['y']] for p in cr['points']]); s2=np.r_[0
 PL=M.top+46  # bas de la plage
 def wet(P):
     P=np.atleast_2d(P); n=nz(P,.03,5)*7; e=np.hypot((P[:,0]-PO['x'])/70,(P[:,1]-PO['y'])/45); return np.maximum((1-e)*50+n,15-dmin(P,CP)+n*.4)
-def gz(P): P=np.atleast_2d(P); s=wet(P); return -.42*smooth(-7,14,s)+.03*nz(P,.02,3)-.07*(1-smooth(12,23,dmin(P,S)))+.15*smooth(PL+30,PL-6,P[:,1]) if 0 else np.where(P[:,1]<PL,zmer(P,plage(P)),-.42*smooth(-7,14,s)+.03*nz(P,.02,3)-.07*(1-smooth(12,23,dmin(P,S)))*(P[:,1]>PL+30)+.13*smooth(PL+60,PL,P[:,1]))
+def gz(P): P=np.atleast_2d(P); s=wet(P); return -.42*smooth(-7,14,s)+.03*nz(P,.02,3)-.07*(1-smooth(12,23,dmin(P,S)))+.15*smooth(PL+30,PL-6,P[:,1]) if 0 else np.where(P[:,1]<PL,zsable(P,plage(P)),-.42*smooth(-7,14,s)+.03*nz(P,.02,3)-.07*(1-smooth(12,23,dmin(P,S)))*(P[:,1]>PL+30)+.13*smooth(PL+60,PL,P[:,1]))
 def gcol(P):
     a=np.clip(altitude(P[:,1])+.05*nz(P,.008,2),0,1); C=rampe(a,[(0,'#79bd45'),(.2,'#84c74a'),(.42,'#93d04f'),(.6,'#7dbd4a'),(.74,'#4c9145'),(1,'#478c46')])
     n1=nz(P,.011,8,3); n2=nz(P,.05,21,2); C*=(1+.26*n1+.10*n2)[:,None]
@@ -12,7 +12,7 @@ def gcol(P):
     e=np.exp(-np.maximum(dmin(P,S)-19,0)/9)[:,None]*.45; C=C*(1-e)+lin('#b9c95f')*e
     d=plage(P); sab=rampe(np.clip(d/26,0,1),[(0,'#edd09a'),(.35,'#f4dca4'),(1,'#fbeab9')])*(1+.07*nz(P,.05,5,3))[:,None]; q=smooth(PL+10,PL-4,P[:,1]+7*np.sin(P[:,0]/31)+6*nz(P,.04,3))[:,None]; C=C*(1-q)+sab*q
     s=wet(P); b=(smooth(-12,-3,s)*(P[:,1]>PL+10))[:,None]; return np.clip(C*(1-b)+lin('#d8c184')*b,0,1)
-P,F=grille(-33,W+33,M.TOP-10,M.BOT+60); nappe(P,F,gz(P),gcol(P),M.GR,'sol',garde=plage(P)>-4)
+P,F=grille(-33,W+33,M.TOP-10,M.BOT+60); nappe(P,F,gz(P),gcol(P),M.GR,'sol',garde=plage(P)>-24)
 P,F=grille(-33,W+33,M.TOP-10,M.top+40); mer(P,F,plage(P))
 P,F=grille(-33,W+33,min(CP[:,1].min(),PO['y']-55)-20,max(CP[:,1].max(),PO['y']+60)+20); dep=-.13-gz(P); t=smooth(0,.27,dep)[:,None]; c=lin('#8fe6df')*(1-t)+lin('#2fa3d6')*t; f=(np.exp(-((dep-.012)/.022)**2)*.9)[:,None]
 o=nappe(P,F,np.full(len(P),-.13),c*(1-f)+lin('#ffffff')*f,M.EAU,'eau',garde=dep>-.05); at=o.data.attributes.new('opa','FLOAT','POINT'); at.data.foreach_set('value',np.full(len(P),.94,'f'))
@@ -28,8 +28,9 @@ for p in list(ring)+[CP[i]+N2[i]*s*20 for i in range(0,len(CP),3) for s in(-1,1)
 sg=M.WD['sign']; pris.append((sg['x'],sg['y']-20,38)); pris.extend([(p[0],p[1],20) for p in CP[::4] if np.hypot(*(p-CX))>40]); pris.extend([(PO['x']+d,PO['y'],44) for d in(-34,0,34)])
 HX,HY,HS=LX['house']['x']-3,LX['house']['y']-24,1.22; pris.extend([(HX,HY+8,62),(HX+30,HY+20,40),(HX,HY-60,58),(HX,HY-125,82),(HX,HY-175,60),(HX+66,HY-60,24)])
 it=[]
-for k,a,b,s,rad,pf in(('rabbit',.065,.037,1.3,24,350),('rabbit2',.165,.145,1.15,20,None),('fox',.31,.265,1.35,26,None),('hedgehog',.42,.385,1.35,22,None),('fawn',.65,.62,1.45,34,None),('hedgehog',.76,.725,1.15,20,None),('fox',.93,.89,1.2,24,None)):
-    p=place(Y(a),Y(b),rad,cote=pf); it.append((k,*p,s)) if p else print('pas de place',k)
+BETES=(('rabbit',.065,.037,1.5,27,350),('rabbit2',.165,.140,1.4,25,None),('squirrel',.225,.19,1.5,25,None),('fox',.31,.265,1.5,30,None),('hedgehog',.42,.38,1.7,26,None),('fawn',.65,.61,1.5,38,None),('hedgehog',.76,.715,1.5,24,None),('squirrel',.83,.79,1.4,23,None),('fox',.93,.88,1.4,28,None))
+for k,a,b,s,rad,pf in BETES:
+    p=place(Y(a),Y(b),rad,cote=pf,n=6000,dy=-14); (it.append((k,*p,s)),devant(*p,rad)) if p else print('pas de place',k)
 ALLT={'oak','oak2','pink','lime','deep','pine0','pine1','pine2'}
 def scatter(kinds,y0,y1,sizes,n,sep,forme,side=None,tries=6000):
     c=0
@@ -65,19 +66,19 @@ herbe(int(60000*M.k),PL+16,M.BOT+30,lambda P:(wet(P)<-6)&(r.random(len(P))<np.cl
 LIB={'oak':[tree('oak',1),tree('oak',3)],'oak2':[tree('oak',2),tree('oak',4)],'pink':[tree('pink',i) for i in(5,6,7)],'lime':[tree('lime',i) for i in(8,9)],'deep':[tree('deep',i) for i in(10,11)],'pine0':[pine(1),pine(4)],'pine1':[pine(2,tone=1)],'pine2':[pine(3,tone=2)],'bush':[bush(1),bush(2)],'bushr':[bush(3,'#e8303a'),bush(4,'#7a5cff')],'fern':[fern(1),fern(2)]}
 LIB={k:[b.mesh(k,M.LEAF) for b in v] for k,v in LIB.items()}
 st=B(); st.tube([(0,0,-.05),(0,0,.06),(0,0,.24)],[.24,.18,.16],'#80502e',18,ridge=.06); st.tube([(0,0,.235),(0,0,.25)],[.15,.15],'#eac58d',18); st.tube([(0,0,.245),(0,0,.256)],[.09,.09],'#d2a067',18)
-O={'mush':[mushroom(1),mushroom(2)],'mushb':[mushroom(3,'#4f8df0')],'log':[log()],'stump':[st],'rabbit':[rabbit()],'rabbit2':[rabbit('#c99a6b','#ffc2b0','#f3e0c4')],'fox':[fox()],'hedgehog':[hedgehog()],'fawn':[fawn()],'daisy':[flower('#ffffff')],'rose':[flower('#ff78ab',petals=5)],'violet':[flower('#a87bf0',petals=5)],'blue':[flower('#5fa8ff',petals=5)],'tulipr':[tulip('#f2404c')],'tulipy':[tulip('#ffc629')],'rock0':[rock(1)],'rock1':[rock(2)],'rock2':[rock(5)]}
+O={'mush':[mushroom(1),mushroom(2)],'mushb':[mushroom(3,'#4f8df0')],'log':[log()],'stump':[st],'rabbit':[rabbit()],'rabbit2':[rabbit('#c99a6b','#ffc2b0','#f3e0c4')],'fox':[fox()],'hedgehog':[hedgehog()],'fawn':[fawn()],'squirrel':[squirrel()],'daisy':[flower('#ffffff')],'rose':[flower('#ff78ab',petals=5)],'violet':[flower('#a87bf0',petals=5)],'blue':[flower('#5fa8ff',petals=5)],'tulipr':[tulip('#f2404c')],'tulipy':[tulip('#ffc629')],'rock0':[rock(1)],'rock1':[rock(2)],'rock2':[rock(5)]}
 LIB.update({k:[b.mesh(k,M.MAT) for b in v] for k,v in O.items()})
 for k,x,y,s in it:
-    L=LIB[k]; an=k in('rabbit','rabbit2','fox','hedgehog','fawn'); rz=(.25 if x<W/2 else -.25) if an else r.random()*6.28 if k not in('log','oak','bushr','fern') else r.normal()*.25
+    L=LIB[k]; an=k in('rabbit','rabbit2','fox','hedgehog','fawn','squirrel'); rz=(.25 if x<W/2 else -.25) if an else r.random()*6.28 if k not in('log','oak','bushr','fern') else r.normal()*.25
     put(L[r.integers(len(L))],w(x,y,gz([[x,y]])[0]),s,rz,flip=an and x<W/2)
-hh,hw=house(); hp=w(HX,HY,0); put(hh.mesh('maison',M.MAT),hp,HS); put(hw.mesh('fen',M.GLOW),hp,HS); put(owl().mesh('chouette',M.MAT),np.array(hp)+np.array([.72,-.22,2.17])*HS,1.35,.15)
+hh,hw=house(); hp=w(HX,HY,0); put(hh.mesh('maison',M.MAT),hp,HS); put(hw.mesh('fen',M.GLOW),hp,HS); put(owl().mesh('chouette',M.MAT),np.array(hp)+np.array([-.60,-.66,1.52])*HS,1.15,-.15)
 k=np.argmin(np.hypot(*(S-CX).T)); tg=S[k+6]-S[k-6]; put(bridge(1.62,1.02).mesh('pont',M.MAT),w(CX[0],CX[1],-.02),1,math.atan2(-tg[0],-tg[1]/SE))
-DK=duck().mesh('canard',M.MAT); put(DK,w(PO['x']-4,PO['y']+4,-.14),1.35,.1); [put(DK,w(PO['x']+dx,PO['y']+dy,-.13),.55,.2) for dx,dy in((36,6),(52,-4),(47,16))]
+put(duck().mesh('canard',M.MAT),w(PO['x']+3,PO['y']+4,-.17),1.35,.1); DK=duck(adulte=False).mesh('caneton',M.MAT); [put(DK,w(PO['x']+dx,PO['y']+dy,-.15),.72,.2) for dx,dy in((37,11),(55,-3),(50,19))]; put(frog().mesh('grenouille',M.MAT),w(PO['x']-45,PO['y']-4,-.11),.92,.25)
 LI,LJ=lily().mesh('n',M.MAT),lily(False).mesh('n2',M.MAT)
-for dx,dy,s,f in((-42,-6,1.1,1),(-30,-22,.8,0),(-34,12,.8,0),(18,-27,.9,1),(30,-22,.7,0),(10,30,.8,0)): put(LI if f else LJ,w(PO['x']+dx,PO['y']+dy,-.125),s,dx)
+for dx,dy,s,f in((-45,-4,1.55,0),(-14,-29,.9,1),(-36,20,.8,0),(18,-27,.9,1),(30,-22,.7,0),(10,30,.8,0)): put(LI if f else LJ,w(PO['x']+dx,PO['y']+dy,-.125),s,dx)
 RE=[reeds(k).mesh('ro',M.MAT) for k in(1,2)]; [put(RE[i%2],w(PO['x']+dx,PO['y']+dy,-.1),1.05,i) for i,(dx,dy) in enumerate(((68,-16),(58,-32),(74,4),(-58,-28),(40,-42)))]
 def mot(b):
-    b.tube([(0,-.13,.50),(0,-.13,.60)],.03,'#8a5832',7); [b.tube([(0,-.14,z),(0,-.14,z+.17)],[q,.01],'#2f8a48',14) for z,q in((.56,.16),(.66,.13),(.76,.095))]
+    for x,e in((-.17,.8),(.0,1.0),(.18,.72)): b.tube([(x,-.02,-.17),(x,-.02,-.10)],.025*e+.006,'#8a5832',7); [b.tube([(x,-.03,-.12+z*e),(x,-.03,-.12+(z+.16)*e)],[q*e,.008],'#2f8a48',18) for z,q in((0,.13),(.09,.105),(.18,.075))]
 put(panneau(mot).mesh('panneau',M.MAT),w(sg['x'],sg['y']),1.35,-.05); fe=B()
 for x0,x1 in LX['fence']:
     n=max(1,round((x1-x0)/27)); y=M.bot-24
