@@ -1,13 +1,15 @@
-/* Pendu (docs/specs/MORPION-PENDU.md §2.2). Classes préfixées hm-. Tient en 360 × 640 sans défiler :
-   barre 56 + fleur ≤ 140 + indice ~64 + mot 52 + clavier 4 × 50. Touches de 44 px au moins à 360 px :
-   même exception assumée que le clavier de la dictée (README §3.7). */
+/* Pendu (docs/specs/MORPION-PENDU.md §2.2). Classes préfixées hm- ; matières de relief.css (plaque, plateau,
+   creux, touches de pâte). Tient en 360 × 640 sans défiler : la fleur prend la place qui reste.
+   Touches de 44 px au moins à 360 px : même exception assumée que le clavier de la dictée (README §3.7). */
 
 .screen--hangman {
+  isolation: isolate;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 14px;
 }
 
 .screen.screen--hangman {
+  justify-content: flex-start;
   padding-left: calc(env(safe-area-inset-left, 0px) + 12px);
   padding-right: calc(env(safe-area-inset-right, 0px) + 12px);
 }
@@ -24,50 +26,46 @@
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
-  color: var(--accent-ink);
-  background: #fff3e6;
+  color: var(--ink);
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 6px 16px;
+  white-space: nowrap;
 }
 
-/* ---------- Fleur ---------- */
+/* ---------- Fleur en pot ---------- */
 
 .hm-flower {
-  height: clamp(96px, 20dvh, 150px);
-  aspect-ratio: 120 / 140;
-  flex: none;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 112px;
+  max-height: 310px;
+  margin-block: auto;
 }
 
 .hm-flower__svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
+/* Un pétale se détache puis accélère en tombant, avec un petit rebond à l'arrivée. */
 .hm-petal {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity 600ms ease, transform 600ms ease;
-}
-
-.hm-petal--fallen {
-  opacity: 0;
-  transform: translateY(-26px) rotate(40deg) scale(0.7);
+  transition: transform 800ms cubic-bezier(0.5, -0.15, 0.6, 1.12);
 }
 
 /* ---------- Indice ---------- */
 
 .hm-hint {
+  position: relative;
   width: 100%;
   max-width: 420px;
-  min-height: 56px;
+  min-height: 76px;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px 10px 16px;
-  border-radius: 20px;
-  background: #fdeef3;
-  box-shadow: var(--shadow-sm);
+  padding: 10px 12px 10px 18px;
 }
 
 .hm-hint__text {
@@ -81,13 +79,14 @@
 }
 
 .hm-hint__speak {
+  --c: var(--clay-yellow);
+  --d: 5px;
   flex: none;
   width: 56px;
   height: 56px;
-  border: none;
+  margin-bottom: 4px;
+  padding: 0;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,46 +97,62 @@
   animation: pulse 0.8s ease-in-out infinite;
 }
 
-/* ---------- Mot ---------- */
+/* ---------- Mot : des tuiles posées dans les creux d'une réglette de bois ---------- */
 
 .hm-word {
-  width: 100%;
-  max-width: 440px;
+  --d: 6px;
+  flex: none;
+  max-width: 100%;
   display: flex;
   justify-content: center;
   gap: 6px;
+  padding: 10px 12px 12px;
+  border-radius: 20px;
 }
 
 .hm-slot {
   flex: 0 1 44px;
+  width: 44px;
   min-width: 0;
   height: 52px;
-  border-radius: 10px;
-  background: #ffffff;
-  border-bottom: 4px solid #c9bfad;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Andika', var(--font-body);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
+  line-height: 1;
   color: var(--ink);
 }
 
+.hm-slot.creux {
+  --c: #c08a4e;
+}
+
+.hm-slot.relief {
+  --d: 4px;
+}
+
 .hm-slot--shown {
-  border-bottom-color: #5aa469;
   animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Mot perdu : les lettres non trouvées apparaissent en orange, sans reproche. */
+/* Mot perdu : les lettres non trouvées arrivent sur des tuiles orange, sans reproche. */
 .hm-slot--given {
-  color: #d9822b;
-  border-bottom-color: var(--accent);
+  --c: #ffd9a3;
+  color: #8a4300;
 }
 
 .hm-word--len-9 .hm-slot,
 .hm-word--len-10 .hm-slot {
-  font-size: 24px;
+  font-size: 25px;
+}
+
+.hm-word--len-9,
+.hm-word--len-10 {
+  gap: 4px;
+  padding-inline: 8px;
 }
 
 /* ---------- Clavier : 26 lettres, 7 colonnes, ordre alphabétique ---------- */
@@ -145,25 +160,23 @@
 .hm-keyboard {
   width: 100%;
   max-width: 440px;
-  margin-top: auto;
+  flex: none;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 11px 6px;
+  padding-bottom: 10px;
 }
 
 .hm-key {
-  height: 50px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  box-shadow: var(--shadow-sm);
+  --d: 5px;
+  height: 52px;
+  border-radius: 15px;
   font-family: 'Andika', var(--font-body);
   font-size: 28px;
   font-weight: 700;
   color: var(--ink);
   padding: 0;
   cursor: pointer;
-  transition: transform 150ms ease, background 200ms ease, opacity 200ms ease;
 }
 
 /* 26 = 3 × 7 + 5 : la dernière rangée est centrée. */
@@ -171,22 +184,22 @@
   grid-column: 2;
 }
 
-.hm-key:active:not(:disabled) {
-  transform: scale(0.92);
-  background: #ffe7c7;
+.hm-key:disabled {
+  cursor: default;
 }
 
 .hm-key--hit {
-  background: #d8f0dc;
-  color: #2f6b3a;
-  box-shadow: none;
+  --c: #a9e59a;
+  --d: 3px;
+  color: #1f4d29;
 }
 
 .hm-key--miss {
-  background: #eee7dc;
-  color: var(--locked-ink);
-  box-shadow: none;
-  opacity: 0.6;
+  --c: #cfc9bf;
+  --d: 2px;
+  transform: translateY(3px);
+  color: #4d4740;
+  opacity: 0.7;
 }
 
 .hm-key--shake {
@@ -196,13 +209,20 @@
 /* ---------- Fin du mot ---------- */
 
 .hm-end {
-  margin-top: auto;
-  margin-bottom: auto;
+  width: 100%;
+  max-width: 420px;
+  flex: none;
+  margin-bottom: 8px;
+  padding: 18px 16px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: center;
+}
+
+.hm-end .icon-button {
+  --c: var(--clay-green);
 }
 
 .hm-end__text {
@@ -218,16 +238,44 @@
   font-family: 'Andika', var(--font-body);
   font-size: 34px;
   font-weight: 700;
-  color: #d9822b;
+  color: #a9520a;
 }
 
 @media (max-height: 700px) {
+  .screen--hangman {
+    gap: 10px;
+  }
+  /* La fleur monte entre la maison et le nombre de lettres, où il n'y a rien. */
+  .screen--hangman .hm-flower {
+    margin-top: -46px;
+    pointer-events: none;
+  }
+  .hm-keyboard {
+    gap: 9px 6px;
+    padding-bottom: 6px;
+  }
   .hm-key {
-    height: 46px;
+    height: 45px;
     font-size: 24px;
+    border-radius: 13px;
+  }
+  .hm-hint {
+    min-height: 68px;
+    padding-block: 6px;
   }
   .hm-hint__text {
     font-size: 18px;
+  }
+  .hm-word {
+    padding-block: 7px 9px;
+  }
+  .hm-slot {
+    height: 44px;
+    font-size: 28px;
+  }
+  .hm-end {
+    padding: 10px 12px 16px;
+    gap: 6px;
   }
 }
 

@@ -1,74 +1,100 @@
 /* Vue « Lis et montre » — classes préfixées rd-. Seule mécanique CE1 avec du texte enfant : la phrase à lire. */
 
+/* Trois rangées : vide, phrase, images. Pendant la lecture, la phrase est au milieu ; puis elle monte et laisse
+   la place aux images. */
 .rd-view {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  height: 100%;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0fr) auto minmax(0, 1fr);
   width: 100%;
-  /* Le conteneur parent (.play-round) grandit avec son contenu (min-height sur .screen, pas de
-     hauteur fixe) : sans plafond explicite ici, une phrase longue pousserait toute la page plus
-     bas que l'écran au lieu de rétrécir les cartes. Ce plafond en dvh force le rétrécissement. */
+  /* Sans ce plafond, une phrase longue pousserait la page plus bas que l'écran au lieu de rétrécir les cartes. */
   max-height: calc(100dvh - 100px);
-  gap: clamp(10px, 2.5vh, 28px);
-  padding: 16px;
+  padding: 8px 4px 14px;
   box-sizing: border-box;
-  /* La grille de cartes (flex:1, voir .rd-choices) prend toute la place restante sous le texte :
-     ça suffit dans presque tous les cas. Le scroll n'est qu'un dernier recours (texte très long
-     sur un très petit écran) plutôt que de couper une carte au bord de l'écran. */
-  overflow-y: auto;
+  transition: grid-template-rows 450ms ease;
+}
+
+.rd-view--reading {
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 .rd-text {
-  flex: 0 0 auto;
+  grid-row: 2;
+  justify-self: center;
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
   margin: 0;
+  padding: 20px 16px;
   font-family: var(--font-body); /* Andika : lettres dessinées pour l'apprentissage de la lecture */
-  font-size: 26px;
+  font-size: clamp(25px, 7.4vw, 32px);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.35;
   text-align: center;
   color: var(--ink, #3d2c1e);
-  max-width: 34ch;
 }
 
-/* Prend tout l'espace restant sous le texte (flex:1) : chaque carte se dimensionne sur cet espace
-   (grille 1fr × 1fr), jamais l'inverse — donc jamais de dépassement d'écran. Le SVG de la scène
-   (preserveAspectRatio="xMidYMid meet") s'ajuste ensuite sans jamais être coupé ni déformé. */
+/* Deux phrases : un peu plus petit, pour laisser de la hauteur aux images. */
+.rd-text--split {
+  padding: 12px 10px;
+  font-size: clamp(22px, 6.2vw, 29px);
+  line-height: 1.3;
+}
+
+.rd-text span {
+  display: block;
+  text-wrap: balance;
+}
+
+.rd-text span + span {
+  margin-top: 6px;
+}
+
+/* Les cartes se dimensionnent sur la place restante (1fr × 1fr), jamais l'inverse : rien ne dépasse de l'écran. */
 .rd-choices {
-  flex: 1 1 auto;
-  min-height: 96px; /* en dessous, mieux vaut faire défiler la page que des cartes illisibles */
+  grid-row: 3;
+  min-height: 0;
   width: 100%;
-  max-width: 360px;
-  margin: 0 auto;
+  max-width: 420px;
+  height: 100%;
+  max-height: 410px;
+  justify-self: center;
+  align-self: center;
+  box-sizing: border-box;
+  padding: 24px 2px 4px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+}
+
+.rd-choices--split {
+  max-height: 540px;
+  padding-top: 16px;
+  row-gap: 15px;
+}
+
+.rd-choice.rd-choice--split {
+  padding: 5px;
 }
 
 /* 3 propositions → 2 en haut + 1 en bas, centrée, même gabarit que les deux autres. */
 .rd-choices--three .rd-choice:nth-child(3) {
   grid-column: 1 / 3;
   justify-self: center;
-  width: calc(50% - 6px);
+  width: calc(50% - 7px);
 }
 
+/* La carte : un cadre de pâte autour de la fenêtre du diorama. */
 .rd-choice {
+  --d: 7px;
   width: 100%;
   height: 100%;
-  max-width: 170px;
-  max-height: 170px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius, 20px);
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-height: 0;
+  padding: 7px;
+  border-radius: 24px;
   cursor: pointer;
-  overflow: hidden;
   /* Fondu d'apparition : opaque seulement une fois "ready", pas tapable avant (voir :disabled). */
   opacity: 0;
   transform: scale(0.96);
@@ -86,54 +112,75 @@
   cursor: default;
 }
 
-.rd-choice:active:not(:disabled) {
-  transform: scale(0.94);
+.rd-choice.rd-choice--ready:active:not(:disabled) {
+  transform: translateY(4px);
 }
 
-.rd-choice--wrong {
-  opacity: 0.35;
+/* Erreur : la carte se grise et s'aplatit. */
+.rd-choice.rd-choice--wrong {
+  --c: #d9d3c7;
+  --d: 2px;
+  opacity: 0.6;
+  filter: grayscale(1);
+  transform: translateY(5px);
 }
 
 .rd-choice--shake {
   animation: rd-shake 320ms ease;
 }
 
-.rd-choice--bounce {
+/* Réussite : le cadre verdit et la carte saute. */
+.rd-choice.rd-choice--bounce {
+  --c: #a9e59a;
+  position: relative;
+  z-index: 1;
   animation: rd-bounce 500ms ease;
 }
 
 .rd-scene-frame {
   width: 100%;
   height: 100%;
-}
-
-/* Deux phrases : les deux mini-scènes s'empilent (chacune reste large, donc lisible) plutôt que
-   côte à côte (qui les aurait réduites de moitié en largeur, sans rien gagner en hauteur). */
-.rd-scene-frame--split {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
-.rd-scene-half {
-  flex: 1 1 50%;
+.rd-window {
+  flex: 1 1 0;
   min-height: 0;
   position: relative;
+  overflow: hidden;
+  border-radius: 18px;
 }
 
-/* Fin trait séparant les deux mini-scènes quand une manche a deux phrases. */
-.rd-scene-half + .rd-scene-half {
-  border-top: 1px solid rgba(61, 44, 30, 0.15);
+/* Creux de la fenêtre, posé par-dessus le dessin. */
+.rd-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 3px 5px rgba(74, 48, 12, 0.28);
 }
 
 .rd-scene {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
+}
+
+.rd-sky {
+  fill: #cdeafd;
 }
 
 .rd-ground {
-  stroke: rgba(61, 44, 30, 0.18);
-  stroke-width: 1;
+  fill: #b5dc8c;
+}
+
+.rd-shadow {
+  fill: rgba(52, 36, 10, 0.24);
 }
 
 .rd-emoji {
@@ -175,18 +222,14 @@
   }
 }
 
-/* Réussite : la bonne carte grossit légèrement avec un halo. */
-.rd-choice--bounce {
-  box-shadow: 0 0 0 6px rgba(255, 179, 71, 0.55), 0 4px 10px rgba(0, 0, 0, 0.12);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  /* Le délai avant apparition reste (lecture d'abord), mais le fondu lui-même devient immédiat. */
+  /* Le délai avant apparition reste (lecture d'abord), mais les mouvements deviennent immédiats. */
+  .rd-view,
   .rd-choice {
     transition: none;
   }
   .rd-choice--shake,
-  .rd-choice--bounce {
+  .rd-choice.rd-choice--bounce {
     animation: none;
   }
 }

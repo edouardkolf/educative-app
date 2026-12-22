@@ -96,18 +96,17 @@ export function HangmanView({ round, solved, onChoose }: MechanicViewProps<Hangm
 
   return (
     <div class="hm-view" data-word={current.id} data-outcome={outcome ?? undefined}>
-      <span class="hm-count" aria-label={`${current.word.length} lettres`}>
-        {current.word.length} lettres
-      </span>
-
       <Flower petals={maxMistakes} fallen={mistakesFor(current.word, guesses)} found={outcome === 'found'} />
 
-      <div class="hm-hint">
+      <div class="hm-hint plaque">
+        <span class="hm-count relief" aria-label={`${current.word.length} lettres`}>
+          {current.word.length} lettres
+        </span>
         <p class="hm-hint__text">{current.hint}</p>
         {voiceReady && (
           <button
             type="button"
-            class="hm-hint__speak"
+            class="hm-hint__speak relief"
             data-speaking={speaking ? 'true' : undefined}
             onClick={() => void readHint()}
             aria-label="Lire l'indice"
@@ -117,11 +116,11 @@ export function HangmanView({ round, solved, onChoose }: MechanicViewProps<Hangm
         )}
       </div>
 
-      <div class={`hm-word hm-word--len-${Math.min(current.word.length, 10)}`}>
+      <div class={`hm-word plateau hm-word--len-${Math.min(current.word.length, 10)}`}>
         {slots.map((slot, i) => (
           <span
             key={i}
-            class={`hm-slot${slot.revealed ? ' hm-slot--shown' : ''}${over && !slot.revealed ? ' hm-slot--given' : ''}`}
+            class={`hm-slot ${slot.revealed || over ? 'relief' : 'creux'}${slot.revealed ? ' hm-slot--shown' : ''}${over && !slot.revealed ? ' hm-slot--given' : ''}`}
           >
             {slot.revealed || over ? slot.char : ''}
           </span>
@@ -136,7 +135,7 @@ export function HangmanView({ round, solved, onChoose }: MechanicViewProps<Hangm
             <button
               key={letter}
               type="button"
-              class={`hm-key${state ? ` hm-key--${state}` : ''}${lastMiss === letter ? ' hm-key--shake' : ''}`}
+              class={`hm-key relief${state ? ` hm-key--${state}` : ''}${lastMiss === letter ? ' hm-key--shake' : ''}`}
               data-key={letter}
               data-choice={`letter-${letter}`}
               data-state={state}

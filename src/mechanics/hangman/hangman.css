@@ -1,23 +1,32 @@
-/* Pendu en niveau : réutilise les classes hm- du jeu libre (importées), ajuste la mise en page
-   pour tenir sous la barre du niveau en 360 × 640. */
+/* Pendu en niveau : réutilise les classes hm- du jeu libre (importées) ; la vue prend toute la hauteur sous la
+   barre du niveau, et le nombre de lettres est une étiquette à cheval sur la plaque de l'indice. */
 .hm-view {
+  align-self: stretch;
   width: 100%;
   max-width: 440px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
-.hm-view .hm-flower {
-  height: clamp(80px, 14dvh, 112px);
+.hm-view .hm-hint {
+  margin-top: 6px;
 }
 
-.hm-view .hm-keyboard {
-  margin-top: 0;
+.hm-view .hm-count {
+  --c: var(--cream);
+  --d: 3px;
+  position: absolute;
+  top: -16px;
+  left: 16px;
+  font-size: 16px;
+  padding: 2px 12px;
 }
 
-.hm-view .hm-key {
-  height: 46px;
-  font-size: 24px;
+@media (max-height: 700px) {
+  .hm-view {
+    gap: 10px;
+  }
 }

@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4px 8px;
+  padding: 4px;
   min-height: 0;
 }
 
@@ -23,46 +23,102 @@
   justify-content: center;
 }
 
+/* La maquette : un jardin dans un cadre de bois. La marge intérieure laisse la place à la haie extérieure,
+   qui déborde de la grille (le <svg> garde exactement la grille, pour le tracé au doigt). */
 .maze-board-box {
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  --side: min(100cqw, 100cqh - 14px);
+  box-sizing: border-box;
+  width: var(--side);
+  height: var(--side);
+  margin-bottom: 8px;
+  padding: calc(7px + var(--over));
+  border-radius: 28px;
 }
 
 .maze-board {
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   /* Glisser depuis l'animal marche dans les deux modes : le navigateur ne doit pas prendre le geste pour un défilement. */
   touch-action: none;
-  filter: drop-shadow(var(--shadow-sm, 0 3px 8px rgba(61, 44, 30, 0.14)));
+}
+
+.maze-scenery {
+  pointer-events: none;
 }
 
 .maze-hit {
   cursor: pointer;
 }
 
-.maze-corridor,
-.maze-corridor-edge,
-.maze-trail {
+.maze-layer {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.maze-corridor-edge {
-  stroke: #6dbd7e;
-  stroke-width: 82;
+
+/* Haies : rondes, épaisses, nettement plus foncées que le sable. */
+.maze-hedge .maze-layer--shadow {
+  stroke: rgba(112, 72, 20, 0.3);
+  stroke-width: 26;
+  transform: translate(5px, 14px);
 }
-.maze-corridor {
-  stroke: #fff6dc;
-  stroke-width: 74;
+.maze-hedge .maze-layer--edge {
+  stroke: #2c6426;
+  stroke-width: 26;
+  transform: translateY(7px);
 }
-.maze-trail {
-  stroke: #ffb347;
-  stroke-width: 34;
-  opacity: 0.9;
+.maze-hedge .maze-layer--top {
+  stroke: #4d9c38;
+  stroke-width: 26;
+}
+/* Touffes un peu plus larges que la haie : elles festonnent son contour. */
+.maze-hedge .maze-layer--tufts {
+  stroke-width: 30;
+  stroke-dasharray: 0.1 19.9;
+}
+/* Petites feuilles claires, espacées irrégulièrement. */
+.maze-hedge .maze-layer--leaves {
+  stroke: #66b548;
+  stroke-width: 12;
+  stroke-dasharray: 0.1 13 0.1 20 0.1 16.7;
+  transform: translate(-2px, -3px);
+}
+.maze-hedge .maze-layer--shine {
+  stroke: #a6e075;
+  stroke-width: 6;
+  stroke-dasharray: 0.1 33 0.1 16.8;
+  transform: translate(-4px, -7px);
+}
+
+/* Chemin tracé : un cordon de pâte orange. */
+.maze-trail .maze-layer--shadow {
+  stroke: rgba(112, 72, 20, 0.32);
+  stroke-width: 32;
+  transform: translate(4px, 11px);
+}
+.maze-trail .maze-layer--edge {
+  stroke: #c4570f;
+  stroke-width: 32;
+  transform: translateY(5px);
+}
+.maze-trail .maze-layer--top {
+  stroke: #ff8a26;
+  stroke-width: 32;
+}
+.maze-trail .maze-layer--shine {
+  stroke: #ffc57d;
+  stroke-width: 9;
+  transform: translate(-3px, -5px);
+}
+
+.maze-shadow {
+  fill: rgba(112, 72, 20, 0.3);
+  pointer-events: none;
 }
 
 .maze-mover {
@@ -86,7 +142,7 @@
   pointer-events: none;
 }
 @keyframes maze-glow {
-  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
   50% { opacity: 0.75; transform: scale(1.05); }
 }
 

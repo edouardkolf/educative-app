@@ -1,109 +1,178 @@
-/* Vue « comparer » — classes préfixées cmp-. */
+/* Vue « comparer » — classes préfixées cmp- : une enseigne de bois, deux blocs, un creux, trois grosses touches. */
 
 .cmp-view {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  height: 100%;
+  justify-content: space-evenly;
   width: 100%;
-  gap: clamp(20px, 5vh, 48px);
-  padding: 16px;
-  box-sizing: border-box;
+  gap: 24px;
+  padding: 0 0 12px;
 }
 
 .cmp-row {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 3vw, 24px);
+  gap: 8px;
   width: 100%;
+  max-width: 460px;
+  padding: 34px 10px 38px;
+}
+
+/* Deux clous de pâte qui tiennent l'enseigne. */
+.cmp-row::before,
+.cmp-row::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff6dd, #e0b473 45%, #8a5a2a);
+  box-shadow: 0 2px 3px rgba(74, 48, 12, 0.45);
+}
+
+.cmp-row::before {
+  left: 14px;
+}
+
+.cmp-row::after {
+  right: 14px;
 }
 
 .cmp-card {
+  --d: 7px;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 140px;
-  min-height: 96px;
+  height: clamp(120px, 20vh, 156px);
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  border-radius: var(--radius, 20px);
-  box-shadow: var(--shadow, 0 8px 20px rgba(61, 44, 30, 0.16));
-  padding: 12px;
-  box-sizing: border-box;
+  border-radius: 24px;
   transition: transform 200ms ease;
 }
 
+/* Après la réussite seulement : le plus grand côté ressort. */
 .cmp-card--bigger {
-  transform: scale(1.12);
-  box-shadow: 0 0 0 4px rgba(255, 179, 71, 0.5), 0 8px 20px rgba(61, 44, 30, 0.16);
+  --c: #fff0b8;
+  --d: 10px;
+  transform: translateY(-3px) scale(1.07);
 }
 
 .cmp-card__value {
-  font-size: 40px;
-  font-weight: 800;
+  font-family: var(--font-display, inherit);
+  font-size: 50cqw;
+  font-weight: 700;
   color: var(--ink, #3d2c1e);
   line-height: 1;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-card__value[data-digits='3'] {
+  font-size: 42cqw;
 }
 
 .cmp-card__value--sum {
-  font-size: clamp(20px, 7vw, 30px);
+  font-size: 28cqw;
 }
 
 .cmp-slot {
-  flex: 0 0 auto;
-  width: 64px;
-  height: 64px;
+  --c: #c08a50;
+  flex: none;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: #fff7e8;
-  box-shadow: inset 0 0 0 3px rgba(255, 179, 71, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
-  font-weight: 800;
-  color: var(--ink, #3d2c1e);
+}
+
+.cmp-slot:not(.cmp-slot--filled)::before {
+  content: '?';
+  font: 700 40px/1 var(--font-display);
+  color: rgba(255, 248, 234, 0.92);
   animation: cmp-pulse 1.6s ease-in-out infinite;
 }
 
-.cmp-slot--filled {
+.cmp-token {
+  --c: #a9e59a;
+  --d: 4px;
+  width: 64px;
+  height: 64px;
+  margin-top: -4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   animation: cmp-slot-pop 420ms ease-out;
+}
+
+.cmp-token .cmp-sign {
+  width: 78%;
+}
+
+.cmp-sign {
+  display: block;
+  width: 70%;
+  aspect-ratio: 1;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 2px rgba(52, 36, 10, 0.3));
+}
+
+.cmp-sign__edge {
+  stroke: #3b2616;
+  stroke-width: 18;
+  transform: translateY(4px);
+}
+
+.cmp-sign__body {
+  stroke: #66462c;
+  stroke-width: 18;
+}
+
+.cmp-sign__shine {
+  stroke: rgba(255, 236, 210, 0.45);
+  stroke-width: 5;
+  transform: translate(-1px, -4px);
 }
 
 .cmp-choices {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
 }
 
 .cmp-choice {
-  width: 96px;
-  height: 96px;
-  min-width: 72px;
-  min-height: 72px;
+  --d: 9px;
+  width: min(116px, calc((100vw - 68px) / 3));
+  aspect-ratio: 1;
   padding: 0;
-  border-radius: var(--radius, 20px);
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-  font-size: 48px;
-  font-weight: 800;
-  color: var(--ink, #3d2c1e);
+  border-radius: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease;
 }
 
-.cmp-choice:active:not(:disabled) {
-  transform: scale(0.94);
+/* Couleurs neutres : aucune ne dit « juste » ou « faux ». */
+.cmp-choice--lt {
+  --c: var(--clay-blue);
+}
+
+.cmp-choice--eq {
+  --c: var(--clay-lilac);
+}
+
+.cmp-choice--gt {
+  --c: var(--clay-pink);
 }
 
 .cmp-choice:disabled {
@@ -111,7 +180,9 @@
 }
 
 .cmp-choice--wrong {
-  opacity: 0.35;
+  --d: 2px;
+  opacity: 0.55;
+  filter: grayscale(1);
 }
 
 .cmp-choice--shake {
@@ -119,6 +190,7 @@
 }
 
 .cmp-choice--bounce {
+  --c: #a9e59a;
   animation: cmp-bounce 500ms ease;
 }
 
@@ -183,11 +255,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cmp-slot,
-  .cmp-slot--filled,
+  .cmp-slot::before,
+  .cmp-token,
   .cmp-choice--shake,
-  .cmp-choice--bounce,
-  .cmp-card--bigger {
-    animation: none;
+  .cmp-choice--bounce {
+    animation: none !important;
+  }
+
+  .cmp-card {
+    transition: none;
   }
 }

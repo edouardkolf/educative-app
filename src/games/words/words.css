@@ -1,14 +1,14 @@
-/* Jeu « Mots invariables » : accueil du jeu, mission, fin, tableau, calendrier. */
+/* Jeu « Mots invariables » : accueil du jeu, mission, fin, tableau, calendrier. Des plaques et des jetons de pâte
+   posés sur le monde de l'enfant. */
 .screen.screen--words {
+  isolation: isolate;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 18px;
   font-family: var(--font-body);
   color: var(--ink);
 }
-.words-scroll {
-  overflow-y: auto;
-}
-.screen--words > * {
+.screen--words > :not(.world-backdrop) {
+  box-sizing: border-box;
   width: 100%;
   max-width: 440px;
 }
@@ -21,26 +21,27 @@
 }
 .words-title {
   margin: 0;
+  padding: 8px 18px;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 23px;
   font-weight: 700;
 }
 .words-h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 600;
 }
 .words-h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
 }
 .words-muted {
   margin: 0;
   font-size: 16px;
-  color: var(--ink-soft);
+  color: #655442;
 }
 .words-center {
   text-align: center;
@@ -50,92 +51,116 @@
 }
 
 .words-card {
-  box-sizing: border-box;
-  background: var(--surface);
-  border-radius: 22px;
-  box-shadow: var(--shadow-sm);
-  padding: 16px 18px;
+  padding: 16px 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .words-card__head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 .words-link {
+  --d: 4px;
   min-height: 44px;
-  border: none;
-  background: none;
-  font: inherit;
+  padding: 0 16px;
+  border-radius: 22px;
+  font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-ink);
-  text-decoration: underline;
   cursor: pointer;
 }
 
 /* Mission du jour */
 .words-mission {
   gap: 14px;
-  padding: 18px 20px 20px;
-  box-shadow: var(--shadow);
+  padding: 18px 18px 26px;
+  text-align: center;
 }
 .words-medals {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
 }
 .words-medals__item {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 .words-medals__label {
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
 }
-.words-medals__label--bronze { color: #7a5530; }
-.words-medals__label--silver { color: #5f6570; }
-.words-medals__label--gold { color: #8a6a00; }
+.words-medals__label--bronze { color: #7a4a20; }
+.words-medals__label--silver { color: #515866; }
+.words-medals__label--gold { color: #7a5c00; }
+
+.words-medal {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+img.words-medal {
+  filter: drop-shadow(0 3px 3px rgba(52, 36, 10, 0.3));
+}
+.words-medal__hole {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.words-medal__hole--bronze { --c: #f0d3b6; color: #6d3f16; }
+.words-medal__hole--silver { --c: #dde1e8; color: #454c59; }
+.words-medal__hole--gold { --c: #fbe7a3; color: #6b5000; }
 
 .words-cta {
+  --c: var(--clay-yellow);
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 64px;
   padding: 0 20px;
-  border: none;
   border-radius: 32px;
-  background: var(--accent);
-  color: var(--accent-ink);
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 700;
-  box-shadow: 0 4px 0 #e08f1f;
+  color: var(--accent-ink);
   cursor: pointer;
+}
+.words-cta--start {
+  --d: 8px;
+  min-height: 76px;
+  border-radius: 38px;
+  font-size: 28px;
 }
 .words-cta:disabled {
   opacity: 0.6;
 }
 .words-secondary {
+  flex: none;
   min-height: 56px;
-  border: none;
   border-radius: 28px;
-  background: var(--surface);
-  color: var(--accent-ink);
-  font: inherit;
+  font-family: var(--font-display);
   font-size: 19px;
-  font-weight: 700;
-  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
   cursor: pointer;
 }
 
-/* Semaine */
+/* Semaine : un jeton ou un creux par jour. */
 .words-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -145,12 +170,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  padding-bottom: 4px;
 }
 .words-week__letter {
   font-size: 14px;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: #655442;
 }
 .words-day-dot {
   display: inline-block;
@@ -158,18 +184,22 @@
   box-sizing: border-box;
   border-radius: 50%;
 }
-.words-day-dot--empty { border: 2px dashed #d9d2c4; }
-.words-day-dot--played { background: #fff0d9; border: 3px solid #ffd59a; }
-.words-day-dot--bronze { background: #cd7f32; border: 3px solid #a0612a; }
-.words-day-dot--silver { background: #c9cdd4; border: 3px solid #8b919b; }
-.words-day-dot--gold { background: #f5b700; border: 3px solid #c99400; }
-.words-day-dot--today { box-shadow: 0 0 0 3px var(--accent); }
+.words-day-dot.relief { --d: 3px; }
+.words-day-dot--played { --c: #ffd9a0; }
+.words-day-dot--bronze { --c: #dc8a45; }
+.words-day-dot--silver { --c: #c3cbd8; }
+.words-day-dot--gold { --c: #ffc21f; }
+.words-day-dot--today {
+  outline: 4px solid #ffb52e;
+  outline-offset: 1px;
+}
 
 /* Tableau */
 .words-boardlink {
-  border: none;
-  font: inherit;
-  color: inherit;
+  gap: 10px;
+  border-radius: 22px;
+  font-family: var(--font-body);
+  color: var(--ink);
   text-align: left;
   cursor: pointer;
 }
@@ -178,15 +208,21 @@
 }
 .words-bar {
   display: flex;
-  height: 18px;
-  border-radius: 9px;
+  height: 22px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 11px;
   overflow: hidden;
-  background: #efe8dc;
 }
-.words-bar__part--mastered { background: #5cb85c; }
-.words-bar__part--review { background: #9b6dd6; }
-.words-bar__part--learning { background: #ffa94d; }
-.words-bar__part--new { background: #e4ddd0; }
+.words-bar__part {
+  box-shadow: inset 0 3px 2px rgba(255, 255, 255, 0.55), inset 0 -3px 3px rgba(52, 36, 10, 0.22);
+}
+.words-bar__part:first-child { border-radius: 8px 0 0 8px; }
+.words-bar__part:last-child { border-radius: 0 8px 8px 0; }
+.words-bar__part:only-child { border-radius: 8px; }
+.words-bar__part--mastered { background: #6cc95f; }
+.words-bar__part--review { background: #a884e0; }
+.words-bar__part--learning { background: #ffac55; }
 
 .words-board {
   display: flex;
@@ -197,11 +233,8 @@
 .words-legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
-  background: var(--surface);
-  border-radius: 18px;
-  padding: 12px 14px;
-  box-shadow: var(--shadow-sm);
+  gap: 10px 12px;
+  padding: 14px 16px;
 }
 .words-legend__item {
   display: flex;
@@ -211,16 +244,10 @@
   font-weight: 700;
 }
 .words-swatch {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex: none;
-  box-sizing: border-box;
-  border-radius: 6px;
-}
-.words-series {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  border-radius: 50%;
 }
 .words-series__head {
   display: flex;
@@ -230,44 +257,49 @@
 .words-series__done {
   font-size: 14px;
   font-weight: 700;
-  color: #8a6a00;
+  color: #7a5c00;
 }
 .words-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 9px 7px;
 }
+/* Les mots ne se tapent pas : des pastilles presque plates ; un mot pas encore vu reste en creux. */
 .words-chip {
-  padding: 6px 11px;
-  border-radius: 12px;
+  padding: 6px 12px;
+  border-radius: 14px;
   font-size: 18px;
   font-weight: 700;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.7), 0 2px 0 var(--chip-edge);
 }
-.words-chip--mastered, .words-swatch--mastered { background: #d9f2d4; border: 2px solid #3f8f3f; color: #24622a; }
-.words-chip--learning, .words-swatch--learning { background: #ffe3bf; border: 2px solid #e8890c; color: #7a4300; }
-.words-chip--review, .words-swatch--review { background: #ece0fa; border: 2px solid #7b4fc0; color: #55308f; }
-.words-chip--new, .words-swatch--new { background: #f1ece2; border: 2px dashed #b5aa98; color: var(--ink-soft); }
+.words-chip--mastered, .words-swatch--mastered { --chip-edge: #6bab5c; background: #bdeab0; color: #1d5423; }
+.words-chip--learning, .words-swatch--learning { --chip-edge: #d9913f; background: #ffd29c; color: #6b3a00; }
+.words-chip--review, .words-swatch--review { --chip-edge: #9a7cc9; background: #dccbf6; color: #4a2885; }
+.words-swatch:not(.creux) { box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.7), 0 2px 0 var(--chip-edge); }
+.words-chip--new {
+  box-shadow: inset 0 3px 4px rgba(74, 48, 12, 0.24), 0 1px 0 #fff;
+  color: #55452f;
+}
 
 /* Calendrier */
 .words-calendar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   padding-bottom: 12px;
 }
 .words-days {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .words-dayrow {
-  background: var(--surface);
-  border-radius: 18px;
-  box-shadow: var(--shadow-sm);
-  padding: 10px 12px;
+  padding: 10px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.words-dayrow + .words-dayrow {
+  border-top: 2px solid #efe1c2;
 }
 .words-dayrow__main {
   display: flex;
@@ -285,22 +317,22 @@
 }
 .words-dayrow__detail {
   font-size: 14px;
-  color: var(--ink-soft);
+  color: #655442;
 }
 .words-dayrow__greens {
   padding-left: 52px;
 }
 .words-greens-toggle {
+  --c: #bdeab0;
+  --d: 4px;
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
-  border: none;
+  padding: 0 14px;
   border-radius: 22px;
-  background: #d9f2d4;
-  color: #24622a;
-  font: inherit;
+  color: #1d5423;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -312,34 +344,45 @@
   gap: 10px;
 }
 
-/* Mission */
+/* Mission : une piste en creux qui se remplit de boules de pâte. */
 .words-progress {
   flex: 1;
   display: flex;
-  gap: 4px;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 999px;
 }
 .words-progress__seg {
   flex: 1;
-  height: 14px;
-  border-radius: 7px;
-  background: #e6dcc4;
+  height: 16px;
+  border-radius: 8px;
+  background: rgba(120, 84, 30, 0.16);
 }
-.words-progress__seg--done { background: #5cb85c; }
-.words-progress__seg--now { background: var(--accent); }
+.words-progress__seg--done,
+.words-progress__seg--now {
+  box-shadow: inset 0 3px 2px rgba(255, 255, 255, 0.6), inset 0 -3px 3px rgba(52, 36, 10, 0.24);
+}
+.words-progress__seg--done { background: #6cc95f; }
+.words-progress__seg--now { background: #ffc21f; }
 .words-stage {
-  max-width: 440px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
 
 /* Fin de mission */
 .words-end {
   align-items: center;
   text-align: center;
-  gap: 14px;
+}
+.words-end__hero {
+  align-items: center;
+  gap: 8px;
 }
 .words-big {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
 }
 .words-lead {
@@ -354,9 +397,48 @@
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  padding-bottom: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .words-greens-toggle--open .words-chevron { transform: none; }
+}
+
+/* Petits écrans (360 × 640) : l'accueil du jeu et la fin tiennent sans défiler. */
+@media (max-height: 700px) {
+  .screen.screen--words {
+    gap: 12px;
+  }
+  .words-card {
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+  .words-mission {
+    gap: 8px;
+    padding: 10px 14px 18px;
+  }
+  .words-medals__item {
+    gap: 4px;
+  }
+  .words-medals .words-medal {
+    zoom: 0.82;
+  }
+  .words-cta--start {
+    min-height: 64px;
+    font-size: 24px;
+  }
+  .words-end__hero {
+    gap: 2px;
+  }
+  .words-end__hero img.words-medal {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  .words-big {
+    font-size: 30px;
+  }
+  .words-end__actions {
+    gap: 12px;
+  }
 }

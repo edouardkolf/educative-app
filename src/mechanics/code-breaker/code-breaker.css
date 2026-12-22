@@ -1,192 +1,304 @@
-/* Vue « Code secret » — classes préfixées cb-, aucun texte. L'écran ne défile jamais : seul l'historique le peut. */
+/* Vue « Code secret » — classes préfixées cb- : un coffre-fort en bois, des billes de pâte dans des creux.
+   L'écran ne défile jamais. */
 
 .cb-view {
+  --hole: 46px;
+  --slot: 66px;
+  --bead: 21px;
+  --key: 68px;
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100%;
-  width: 100%;
-  min-height: 0;
-  gap: 10px;
-  padding: 8px 12px 12px;
+  gap: 22px;
+  padding: 4px 0 12px;
   box-sizing: border-box;
 }
 
-.cb-history {
+.cb-safe {
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  overflow: hidden;
+  max-width: 390px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 12px;
+}
+
+/* Codes courts : la largeur permet de plus grosses billes. */
+.cb-view[data-length='2'],
+.cb-view[data-length='3'] {
+  --hole: 52px;
+  --slot: 70px;
+}
+
+/* ---------- Le code caché, sous ses couvercles ---------- */
+
+.cb-secret {
+  flex: none;
+  align-self: center;
+  display: flex;
+  gap: 12px;
+  padding: 6px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7d4f22, #9a662f);
+  box-shadow:
+    inset 0 3px 5px rgba(50, 26, 4, 0.5),
+    0 2px 0 rgba(255, 236, 200, 0.7);
+}
+
+.cb-secret__lid {
+  width: 34px;
+  height: 34px;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  /* Les lignes se tassent contre la ligne en cours ; au-delà de la place disponible, les plus anciennes
-     sortent par le haut : rien ne défile (règle UX enfant), les derniers indices restent visibles. */
-  justify-content: flex-end;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffe7a6, #e9b24a 60%, #c98a2c);
+  color: #6b4210;
+  font: 700 22px/1 var(--font-display);
+}
+
+.cb-secret.is-open .cb-secret__lid {
+  background: var(--cream);
+  animation: pop 420ms ease-out;
+}
+
+/* ---------- Rangées ---------- */
+
+.cb-history {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Les rangées qui ne tiennent pas passent dans une colonne cachée : jamais de rangée coupée. */
+.cb-rows {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-flow: column-reverse wrap;
+  align-content: flex-start;
+  overflow: hidden;
 }
 
 .cb-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.cb-rows .cb-row {
+  flex: 1 0 calc(var(--hole) + 6px);
+  max-height: calc(var(--hole) + 22px);
+  width: 100%;
+  border-radius: 999px;
 }
 
 .cb-row__pegs {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
-.cb-row--played {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  border-radius: 14px;
-  background: rgba(255, 253, 247, 0.7);
-}
-
-.cb-row--played.is-lit {
-  background: #fff3b0;
-  animation: cb-glow 700ms ease-in-out infinite alternate;
-}
-
-.cb-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.cb-peg {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cb-mark {
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.cb-mark--exact {
-  background: #43aa3b;
-  color: #fff;
-}
-
-.cb-mark--present {
-  background: #f77f00;
-  width: 12px;
-  height: 12px;
-  margin: 2px;
-}
-
-.cb-counts {
-  display: grid;
-  grid-template-columns: repeat(2, 14px);
-  gap: 4px;
-  align-content: center;
-  min-width: 32px;
-}
-
-.cb-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
-.cb-dot--exact {
-  background: #43aa3b;
-}
-
-.cb-dot--present {
-  background: #f77f00;
-}
-
-.cb-row--current {
-  flex: 0 0 auto;
-}
-
+.cb-hole,
 .cb-slot {
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  display: inline-flex;
+  --c: #c58d51;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
-  border: 3px dashed #cdbfa6;
-  background: var(--surface, #fffdf7);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cb-slot.is-filled {
-  border-style: solid;
-  border-color: #eadfca;
-  box-shadow: var(--shadow-sm);
-}
-
-.cb-submit {
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
   border-radius: 50%;
-  background: #d9d2c4;
-  color: #fff;
+}
+
+.cb-hole {
+  width: var(--hole);
+  height: var(--hole);
+}
+
+.cb-row--played .cb-hole {
+  --c: #e9c795;
+}
+
+.cb-row--free {
   opacity: 0.6;
 }
 
-.cb-submit.is-ready {
-  background: #43aa3b;
-  opacity: 1;
-  box-shadow: var(--shadow-sm);
-  animation: cb-pulse 1200ms ease-in-out infinite;
+.cb-peg {
+  display: flex;
+  width: 86%;
+  height: 86%;
+  animation: pop 260ms ease-out;
 }
 
-.cb-pots {
-  flex: 0 0 auto;
-  display: grid;
-  gap: 8px;
-  justify-content: center;
+.cb-peg .shape {
+  width: 100%;
+  height: 100%;
 }
 
-.cb-pot {
-  width: 60px;
-  height: 60px;
+.cb-rows .cb-row.is-lit {
+  background: #ffe27a;
+  animation: cb-glow 700ms ease-in-out infinite alternate;
+}
+
+/* La rangée en cours : un bandeau clair, de grands creux. */
+.cb-row--current {
+  flex: none;
+  padding: 8px 0;
+  border-radius: 999px;
+  background: linear-gradient(175deg, #fffdf2, #fff0b8);
+  box-shadow:
+    inset 0 2px 2px #fff,
+    0 4px 0 #e0a33a,
+    0 9px 12px rgba(52, 36, 10, 0.28);
+}
+
+.cb-slot {
+  --c: #ecd3a6;
+  width: var(--slot);
+  height: var(--slot);
   padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 4px solid var(--pot);
-  background: var(--surface, #fffdf7);
-  box-shadow: var(--shadow-sm);
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.cb-pot:active {
-  transform: scale(0.92);
+/* ---------- Indices ---------- */
+
+.cb-bead {
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: var(--bead);
+  height: var(--bead);
+  border-radius: 50%;
+  box-shadow:
+    0 2px 2px rgba(52, 36, 10, 0.45),
+    inset 0 2px 2px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px rgba(52, 36, 10, 0.3);
+  animation: pop 320ms ease-out;
 }
 
-/* Ligne vide : les pots pulsent doucement pour dire « commence ici ». */
+.cb-bead--exact {
+  background: #3b9c34;
+}
+
+.cb-bead--exact::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 3.5px);
+  top: calc(50% - 7px);
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.cb-bead--present {
+  background: #fffaf0;
+  border: 5px solid #f77f00;
+}
+
+/* Bien placé ou mal placé : la bille se pose au coin du creux concerné. */
+.cb-hole .cb-bead {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+}
+
+.cb-counts {
+  --c: #e9c795;
+  flex: none;
+  box-sizing: border-box;
+  width: 56px;
+  height: var(--hole);
+  display: grid;
+  grid-template-columns: repeat(2, var(--bead));
+  grid-auto-rows: var(--bead);
+  gap: 2px 3px;
+  place-content: center;
+  border-radius: 16px;
+}
+
+.cb-counts__spot {
+  border-radius: 50%;
+  box-shadow: inset 0 2px 3px rgba(74, 48, 12, 0.3);
+}
+
+/* ---------- Palette et validation ---------- */
+
+.cb-controls {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 6px;
+}
+
+.cb-pots {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--key));
+  grid-auto-rows: var(--key);
+  align-content: center;
+  gap: 12px 10px;
+}
+
+.cb-pot {
+  --d: 6px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 38%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cb-pot .shape {
+  width: 72%;
+  height: 72%;
+}
+
+.cb-submit {
+  --c: #a9c99c;
+  --d: 2px;
+  width: 84px;
+  min-height: var(--key);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  opacity: 0.85;
+}
+
+.cb-submit.is-ready {
+  --c: #62c95c;
+  --d: 9px;
+  opacity: 1;
+  cursor: pointer;
+  animation: cb-ready 1.6s ease-out infinite;
+}
+
+/* Ligne vide : les touches s'entourent d'un halo pour dire « commence ici ». */
 .cb-pots.is-hint .cb-pot {
-  animation: cb-pulse 1600ms ease-in-out infinite;
+  animation: cb-ready 1.6s ease-out infinite;
 }
 
-@keyframes cb-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 179, 71, 0.55);
+/* Halo en outline : la tranche de la touche reste. */
+@keyframes cb-ready {
+  0% {
+    outline: 0 solid rgba(255, 181, 46, 0.9);
   }
-  50% {
-    box-shadow: 0 0 0 10px rgba(255, 179, 71, 0);
+  100% {
+    outline: 10px solid rgba(255, 181, 46, 0);
   }
 }
 
@@ -195,6 +307,50 @@
     box-shadow: 0 0 0 0 rgba(255, 195, 0, 0.8);
   }
   to {
-    box-shadow: 0 0 18px 6px rgba(255, 195, 0, 0.8);
+    box-shadow: 0 0 14px 5px rgba(255, 195, 0, 0.8);
+  }
+}
+
+@media (max-height: 700px) {
+  .cb-view,
+  .cb-view[data-length] {
+    --hole: 38px;
+    --slot: 56px;
+    --key: 58px;
+    --bead: 17px;
+    gap: 14px;
+    padding: 0 0 8px;
+  }
+  .cb-counts {
+    width: 46px;
+    gap: 2px;
+  }
+  .cb-safe {
+    --d: 6px;
+    gap: 5px;
+    padding: 7px 8px 9px;
+    border-radius: 22px;
+  }
+  .cb-secret {
+    padding: 4px 16px;
+  }
+  .cb-secret__lid {
+    width: 26px;
+    height: 26px;
+    font-size: 18px;
+  }
+  .cb-row--current {
+    padding: 6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-peg,
+  .cb-bead,
+  .cb-secret.is-open .cb-secret__lid,
+  .cb-rows .cb-row.is-lit,
+  .cb-submit.is-ready,
+  .cb-pots.is-hint .cb-pot {
+    animation: none;
   }
 }

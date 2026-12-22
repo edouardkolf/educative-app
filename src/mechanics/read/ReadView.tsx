@@ -56,15 +56,18 @@ export function ReadView({ round, wrongChoices, solved, onChoose }: MechanicView
     .join(' ');
 
   return (
-    <div class="rd-view" data-answer={round.answer}>
-      <p class="rd-text">{text}</p>
+    <div class={imagesReady ? 'rd-view' : 'rd-view rd-view--reading'} data-answer={round.answer}>
+      {/* Une ligne par phrase ; l'espace entre les deux garde le texte intact. */}
+      <p class={isSplit ? 'rd-text rd-text--split plaque' : 'rd-text plaque'}>
+        {text.split(/(?<=\.) /).map((sentence, i) => [i > 0 ? ' ' : null, <span key={i}>{sentence}</span>])}
+      </p>
 
       <div class={gridClass}>
         {choices.map(({ id, scene }) => {
           const isWrong = wrongChoices.has(id);
           const isCorrectAndSolved = solved && id === round.answer;
           const classes = [
-            'rd-choice',
+            'rd-choice relief',
             isSplit ? 'rd-choice--split' : '',
             imagesReady ? 'rd-choice--ready' : '',
             isWrong ? 'rd-choice--wrong' : '',

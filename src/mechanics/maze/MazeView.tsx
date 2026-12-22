@@ -1,4 +1,4 @@
-// Vue de la mécanique « maze ». Aucun texte : labyrinthe SVG, animal, nourriture.
+// Vue de la mécanique « maze ». Aucun texte : jardin en maquette sur plateau de bois (haies, allées de sable), animal, nourriture.
 // Mode « tap » : on tape la case voisine. Mode « trace » : on glisse le doigt depuis l'animal.
 // Dans les deux modes le glissement depuis l'animal fonctionne (retour terrain du 10/11 : une enfant de 4 ans glisse par
 // réflexe, même quand le niveau demande de taper) ; le mode décide seulement de ce qu'on lui montre et du repli au tap.
@@ -20,19 +20,36 @@ const INNER_MAX = 0.85;
 
 const center = (p: Cell) => ({ x: p.c * CELL + HALF, y: p.r * CELL + HALF });
 
-/** Allées : un segment centre à centre par passage ouvert (traits épais à bouts ronds = coins doux). */
-function corridorPath(maze: Maze): string {
-  const parts: string[] = [];
+/** Demi-débord de la haie extérieure (et sa tranche) hors de la grille, en unités du viewBox. */
+const HEDGE_OVERFLOW = 14;
+
+/** Haies : le tour du jardin, puis un segment par mur fermé entre deux cases. */
+function hedgePath(maze: Maze): string {
+  const side = maze.size * CELL;
+  const parts: string[] = [`M0 0H${side}V${side}H0Z`];
   for (let r = 0; r < maze.size; r += 1) {
     for (let c = 0; c < maze.size; c += 1) {
       const i = r * maze.size + c;
-      const { x, y } = center({ r, c });
-      parts.push(`M${x} ${y}h0`);
-      if (maze.right[i]) parts.push(`M${x} ${y}h${CELL}`);
-      if (maze.down[i]) parts.push(`M${x} ${y}v${CELL}`);
+      if (c < maze.size - 1 && !maze.right[i]) parts.push(`M${(c + 1) * CELL} ${r * CELL}v${CELL}`);
+      if (r < maze.size - 1 && !maze.down[i]) parts.push(`M${c * CELL} ${(r + 1) * CELL}h${CELL}`);
     }
   }
   return parts.join('');
+}
+
+/** Un volume en pâte : ombre au sol, tranche, dessus, reflet (le même tracé superposé, décalé). */
+function Dough({ d, kind }: { d: string; kind: 'hedge' | 'trail' }) {
+  return (
+    <g class={`maze-${kind}`}>
+      <path d={d} class="maze-layer maze-layer--shadow" />
+      <path d={d} class="maze-layer maze-layer--edge" />
+      {kind === 'hedge' && <path d={d} class="maze-layer maze-layer--edge maze-layer--tufts" />}
+      <path d={d} class="maze-layer maze-layer--top" />
+      {kind === 'hedge' && <path d={d} class="maze-layer maze-layer--top maze-layer--tufts" />}
+      {kind === 'hedge' && <path d={d} class="maze-layer maze-layer--leaves" />}
+      <path d={d} class="maze-layer maze-layer--shine" />
+    </g>
+  );
 }
 
 const trailPath = (trail: readonly Cell[]) =>
@@ -182,7 +199,7 @@ function MazeBoard({ round, solved, onChoose }: MechanicViewProps<MazeRoundData>
   const side = maze.size * CELL;
   const goalPos = center(d.goal);
   const headPos = center(head);
-  const corridors = corridorPath(maze);
+  const hedges = hedgePath(maze);
 
   return (
     <div
@@ -196,7 +213,7 @@ function MazeBoard({ round, solved, onChoose }: MechanicViewProps<MazeRoundData>
       data-down={maze.down.map((v) => (v ? '1' : '0')).join('')}
     >
       <div class="maze-board-wrap">
-        <div class="maze-board-box">
+        <div class="maze-board-box plateau" style={{ '--over': `${(HEDGE_OVERFLOW * 100) / (side + 2 * HEDGE_OVERFLOW)}%` }}>
           <svg
             ref={svgRef}
             class="maze-board"
@@ -207,29 +224,41 @@ function MazeBoard({ round, solved, onChoose }: MechanicViewProps<MazeRoundData>
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
           >
-            <rect width={side} height={side} rx="26" fill="#8fd49c" />
-            <path d={corridors} class="maze-corridor-edge" />
-            <path d={corridors} class="maze-corridor" />
-            <path d={trailPath(trail)} class="maze-trail" />
-  
+            <defs>
+              <pattern id="maze-sand" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="#f9e2ae" />
+                <circle cx="24" cy="31" r="4" fill="#eccd8c" />
+                <circle cx="71" cy="22" r="2.5" fill="#fff0cb" />
+                <circle cx="62" cy="74" r="3.5" fill="#eccd8c" />
+                <circle cx="31" cy="68" r="2.5" fill="#fff0cb" />
+              </pattern>
+            </defs>
+            <g class="maze-scenery">
+              <rect width={side} height={side} fill="url(#maze-sand)" />
+              <Dough d={trailPath(trail)} kind="trail" />
+              <Dough d={hedges} kind="hedge" />
+            </g>
+
             <g transform={`translate(${goalPos.x} ${goalPos.y})`}>
-              <circle class="maze-glow" r="40" fill="#ffe27a" />
+              <circle class="maze-glow" r="46" fill="#ffc933" />
+              {!celebrating && <ellipse class="maze-shadow" cx="3" cy="29" rx="28" ry="8" />}
               <image
                 class={celebrating ? 'maze-food maze-food--eaten' : 'maze-food'}
                 href={emojiUrl(d.food)}
-                x="-30"
-                y="-30"
-                width="60"
-                height="60"
+                x="-39"
+                y="-42"
+                width="78"
+                height="78"
               />
             </g>
-  
+
             <g class="maze-mover" style={{ transform: `translate(${headPos.x}px, ${headPos.y}px)` }}>
+              <ellipse class="maze-shadow" cx="4" cy="33" rx="32" ry="9" />
               <g key={shakeKey} class={`${shakeKey > 0 ? 'maze-shake' : ''}${celebrating ? ' maze-joy' : ''}`}>
-                <image href={emojiUrl(d.animal)} x="-32" y="-32" width="64" height="64" />
+                <image href={emojiUrl(d.animal)} x="-44" y="-49" width="88" height="88" />
               </g>
             </g>
-  
+
             {Array.from({ length: maze.size * maze.size }, (_, i) => {
               const r = Math.floor(i / maze.size);
               const c = i % maze.size;

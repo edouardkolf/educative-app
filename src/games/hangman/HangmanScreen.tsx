@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useProfile } from '../../app/context';
 import { returnTo } from '../../app/routes';
 import { createRng } from '../../engine/rng';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons/Icon';
 import { playError, playFanfare, playSuccess, playTap } from '../../ui/sound';
@@ -210,7 +211,13 @@ export function HangmanScreen() {
   const goHome = () => returnTo('hub');
 
   if (!profile) return null;
-  if (!word) return <div class="screen screen--hangman" data-testid="hangman" data-phase="loading" />;
+  if (!word) {
+    return (
+      <div class="screen screen--hangman" data-testid="hangman" data-phase="loading">
+        <GameBackdrop />
+      </div>
+    );
+  }
 
   const slots = slotsFor(word.word, guesses);
   const inWord = lettersOf(word.word);
@@ -225,23 +232,24 @@ export function HangmanScreen() {
       data-outcome={outcome ?? undefined}
       data-word={word.id}
     >
+      <GameBackdrop />
       <div class="hm-topbar">
         <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
           <Icon name="home" size={36} />
         </IconButton>
-        <span class="hm-count" data-testid="hm-letter-count" aria-label={`${word.word.length} lettres`}>
+        <span class="hm-count plaque" data-testid="hm-letter-count" aria-label={`${word.word.length} lettres`}>
           {word.word.length} lettres
         </span>
       </div>
 
       <Flower petals={MAX_MISTAKES} fallen={mistakes} found={outcome === 'found'} />
 
-      <div class="hm-hint" data-testid="hm-hint">
+      <div class="hm-hint plaque" data-testid="hm-hint">
         <p class="hm-hint__text">{word.hint}</p>
         {voiceReady && (
           <button
             type="button"
-            class="hm-hint__speak"
+            class="hm-hint__speak relief"
             data-speaking={speaking ? 'true' : undefined}
             onClick={() => void readHint()}
             aria-label="Lire l'indice"
@@ -252,11 +260,11 @@ export function HangmanScreen() {
         )}
       </div>
 
-      <div class={`hm-word hm-word--len-${Math.min(word.word.length, 10)}`} data-testid="hm-word">
+      <div class={`hm-word plateau hm-word--len-${Math.min(word.word.length, 10)}`} data-testid="hm-word">
         {slots.map((slot, i) => (
           <span
             key={i}
-            class={`hm-slot${slot.revealed ? ' hm-slot--shown' : ''}${over && !slot.revealed ? ' hm-slot--given' : ''}`}
+            class={`hm-slot ${slot.revealed || over ? 'relief' : 'creux'}${slot.revealed ? ' hm-slot--shown' : ''}${over && !slot.revealed ? ' hm-slot--given' : ''}`}
             data-testid={`hm-slot-${i}`}
           >
             {slot.revealed || over ? slot.char : ''}
@@ -265,7 +273,7 @@ export function HangmanScreen() {
       </div>
 
       {over ? (
-        <div class="hm-end" data-testid="hm-end">
+        <div class="hm-end plaque" data-testid="hm-end">
           <p class="hm-end__text">
             {outcome === 'found' ? 'Bravo, tu as trouvé !' : 'La fleur a perdu ses pétales… Le mot était :'}
           </p>
@@ -285,7 +293,7 @@ export function HangmanScreen() {
               <button
                 key={letter}
                 type="button"
-                class={`hm-key${state ? ` hm-key--${state}` : ''}${lastMiss === letter ? ' hm-key--shake' : ''}`}
+                class={`hm-key relief${state ? ` hm-key--${state}` : ''}${lastMiss === letter ? ' hm-key--shake' : ''}`}
                 data-key={letter}
                 data-state={state}
                 disabled={used}

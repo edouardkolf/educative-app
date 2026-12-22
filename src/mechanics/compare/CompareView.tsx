@@ -1,4 +1,4 @@
-// Vue de la mécanique « comparer » (CE1) : deux cartes, une case centrale, trois boutons < = >.
+// Vue de la mécanique « comparer » (CE1) : une enseigne de bois (deux blocs, un creux pour le signe), trois touches < = >.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ChoiceId, MechanicViewProps } from '../../engine/types';
 import type { CompareRoundData, Side } from './types';
@@ -7,14 +7,36 @@ import './compare.css';
 const SYMBOLS: Record<'lt' | 'eq' | 'gt', string> = { lt: '<', eq: '=', gt: '>' };
 const BUTTON_ORDER = ['lt', 'eq', 'gt'] as const;
 
-function SideCard({ side, bigger }: { side: Side; bigger: boolean }) {
+/** Traits de chaque signe, dans un carré de 100. */
+const SIGN_PATHS: Record<keyof typeof SYMBOLS, string> = {
+  lt: 'M70 22 L30 50 L70 78',
+  eq: 'M25 36 H75 M25 64 H75',
+  gt: 'M30 22 L70 50 L30 78',
+};
+
+/** Signe modelé : un boudin de pâte (tranche, corps, reflet) plutôt qu'un caractère de police. */
+function Sign({ id }: { id: keyof typeof SYMBOLS }) {
+  const d = SIGN_PATHS[id];
   return (
-    <div class={`cmp-card${bigger ? ' cmp-card--bigger' : ''}`}>
-      {side.terms.length === 1 ? (
-        <span class="cmp-card__value">{side.terms[0]}</span>
+    <svg class="cmp-sign" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="cmp-sign__edge" d={d} />
+      <path class="cmp-sign__body" d={d} />
+      <path class="cmp-sign__shine" d={d} />
+    </svg>
+  );
+}
+
+function SideCard({ side, bigger }: { side: Side; bigger: boolean }) {
+  const [first, second] = side.terms;
+  return (
+    <div class={`relief cmp-card${bigger ? ' cmp-card--bigger' : ''}`}>
+      {second === undefined ? (
+        <span class="cmp-card__value" data-digits={Math.min(String(first).length, 3)}>
+          {first}
+        </span>
       ) : (
         <span class="cmp-card__value cmp-card__value--sum">
-          {side.terms[0]} + {side.terms[1]}
+          {first} + {second}
         </span>
       )}
     </div>
@@ -54,10 +76,14 @@ export function CompareView({ round, wrongChoices, solved, onChoose }: MechanicV
 
   return (
     <div class="cmp-view" data-answer={round.answer}>
-      <div class="cmp-row">
+      <div class="plateau cmp-row">
         <SideCard side={left} bigger={leftBigger} />
-        <div class={`cmp-slot${solved ? ' cmp-slot--filled' : ''}`}>
-          {solved ? SYMBOLS[round.answer as 'lt' | 'eq' | 'gt'] : null}
+        <div class={`creux cmp-slot${solved ? ' cmp-slot--filled' : ''}`}>
+          {solved && (
+            <span class="relief cmp-token" role="img" aria-label={SYMBOLS[round.answer as keyof typeof SYMBOLS]}>
+              <Sign id={round.answer as keyof typeof SYMBOLS} />
+            </span>
+          )}
         </div>
         <SideCard side={right} bigger={rightBigger} />
       </div>
@@ -67,7 +93,9 @@ export function CompareView({ round, wrongChoices, solved, onChoose }: MechanicV
           const isWrong = wrongChoices.has(id);
           const isCorrectAndSolved = solved && id === round.answer;
           const classes = [
+            'relief',
             'cmp-choice',
+            `cmp-choice--${id}`,
             isWrong ? 'cmp-choice--wrong' : '',
             shaking === id ? 'cmp-choice--shake' : '',
             isCorrectAndSolved ? 'cmp-choice--bounce' : '',
@@ -80,10 +108,11 @@ export function CompareView({ round, wrongChoices, solved, onChoose }: MechanicV
               type="button"
               class={classes}
               data-choice={id}
+              aria-label={SYMBOLS[id]}
               disabled={isWrong || solved}
               onClick={() => handleChoose(id)}
             >
-              {SYMBOLS[id]}
+              <Sign id={id} />
             </button>
           );
         })}

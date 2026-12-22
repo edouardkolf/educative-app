@@ -1,165 +1,145 @@
-// Dessine une scène « Lis et montre » : un support (table/chaise/carton/lit/arbre) et un sujet
-// (émoji, 1 ou 3 exemplaires) posé selon une relation spatiale (sur, sous, à côté, devant — voir ANCHOR_RELATIONS).
-// Chaque position doit se distinguer sans ambiguïté des autres, pour le même support, à 140 px.
+// Dessine une scène « Lis et montre » : un petit diorama (ciel, pré) avec un support (table, chaise, boîte,
+// lit, arbre) et un sujet (1 ou 3 exemplaires) posé selon une relation spatiale (sur, sous, à côté, devant —
+// voir ANCHOR_RELATIONS). Chaque position doit se distinguer sans ambiguïté des autres, à 140 px.
 import type { AnchorId, Relation } from '../../engine/types';
+import bedUrl from '../../ui/icons/relief/read-bed.webp';
+import boxUrl from '../../ui/icons/relief/read-box.webp';
+import chairUrl from '../../ui/icons/relief/read-chair.webp';
+import tableUrl from '../../ui/icons/relief/read-table.webp';
 import { emojiUrl } from '../../ui/emoji';
 import type { Placement, Scene as SceneData } from './types';
 
-const GROUND_Y = 88;
-
-/** Un « emplacement » pour un exemplaire du sujet : centre, échelle, et ordre de dessin
- * (« back » = dessiné avant le support, qui peut donc le recouvrir partiellement).
- * `layout` régit la disposition du groupe quand count = 3 : "row" = alignés (au centre de la
- * case), "cluster" = petit triangle compact (près d'un bord, pour ne jamais déborder la carte). */
+/** Un exemplaire du sujet : centre horizontal, hauteur de son point d'appui, taille. */
 interface Slot {
   x: number;
   y: number;
-  scale: number;
-  z: 'front' | 'back';
-  /** "row" (défaut) : alignés, écart normal. "cluster" : petit triangle compact près d'un bord. */
-  layout?: 'row' | 'cluster';
+  size: number;
 }
 
-// Emplacement de base (avant duplication pour count = 3) par support et par relation.
-// Coordonnées dans un viewBox 0 0 100 100. Réglées à l'œil pour rester lisibles à 140 px.
-const SLOTS: Record<AnchorId, Partial<Record<Relation, Slot>>> = {
-  table: {
-    on: { x: 50, y: 44, scale: 1, z: 'front' }, // posé sur le plateau, touche le bois
-    under: { x: 50, y: 68, scale: 0.8, z: 'front' }, // entre les pieds, sous le plateau
-    beside: { x: 84, y: 82, scale: 1, z: 'front', layout: 'cluster' }, // au sol, à droite, séparé
-  },
-  chair: {
-    on: { x: 50, y: 63, scale: 0.8, z: 'front' }, // assis sur l'assise (pas le dossier)
-    beside: { x: 84, y: 82, scale: 1, z: 'front', layout: 'cluster' },
-  },
-  box: {
-    on: { x: 50, y: 50, scale: 0.85, z: 'front' }, // posé sur le couvercle
-    beside: { x: 84, y: 82, scale: 1, z: 'front', layout: 'cluster' },
-    'in-front': { x: 50, y: 93, scale: 1.2, z: 'front' },
-  },
-  bed: {
-    on: { x: 50, y: 70, scale: 0.8, z: 'front' }, // posé sur le matelas, touche la couette
-    beside: { x: 84, y: 80, scale: 1, z: 'front', layout: 'cluster' },
-  },
-  tree: {
-    beside: { x: 84, y: 80, scale: 1, z: 'front', layout: 'cluster' },
-    'in-front': { x: 50, y: 90, scale: 1.2, z: 'front' },
-  },
+/** Hauteur du sol sous les pieds des meubles, dans le repère 100 × 100 de la scène. */
+const FLOOR = 86;
+/** « Devant » : sol plus proche de l'enfant, donc plus bas. */
+const FRONT = 97;
+const SIZE = 31;
+
+// Meubles de face (art/icones/pictos/read-*.svg), dessinés dans ce même repère sur le cadre 14..86 × 18..90.
+const FURNITURE: Record<Exclude<AnchorId, 'tree'>, string> = {
+  table: tableUrl,
+  chair: chairUrl,
+  box: boxUrl,
+  bed: bedUrl,
 };
 
-// Écart horizontal (unités de viewBox) entre les 3 exemplaires en rangée (count = 3).
-const ROW_SPACING = 15;
-const GROUP_SCALE = 0.85;
+/** Point d'appui « sur » chaque meuble : plateau, assise, couvercle, matelas. */
+const ON: Record<Exclude<AnchorId, 'tree'>, { x: number; y: number }> = {
+  table: { x: 50, y: 53 },
+  chair: { x: 50, y: 63 },
+  box: { x: 50, y: 54 },
+  bed: { x: 57, y: 63 },
+};
 
-// Petit triangle compact (2 devant + 1 derrière, centré), pour les groupes proches d'un bord de carte
-// (beside) : jamais large, jamais tronqué par le bord de la case.
-const CLUSTER_OFFSETS = [
-  { dx: -8, dy: 6 },
-  { dx: 8, dy: 6 },
-  { dx: 0, dy: -8 },
+/** « À côté » : le support se range à gauche pour laisser un vrai vide entre lui et le sujet. */
+const BESIDE_SHIFT = -17;
+
+// Marge transparente sous le dessin (fraction de l'image), pour que chaque sujet touche vraiment son appui.
+const BOTTOM_MARGIN: Record<string, number> = {
+  '🐱': 0.098, '🎩': 0.094, '🐟': 0.156, '🐞': 0.054, '⛸️': 0.054, '🐷': 0.058,
+  '🐌': 0.058, '🐻': 0.067, '🐢': 0.062, '🐝': 0.049, '🐓': 0.045, '🦆': 0.018, '🎂': 0.009,
+};
+
+// 3 exemplaires : alignés, ou en petit triangle (2 devant, 1 derrière) quand ils sont à côté du support.
+const CLUSTER = [
+  { dx: 0, dy: -15 },
+  { dx: -8, dy: 2 },
+  { dx: 8, dy: 2 },
 ];
 
 function slotsFor(anchor: AnchorId, relation: Relation, count: 1 | 3): Slot[] {
-  const base = SLOTS[anchor][relation];
-  if (!base) return [];
-  if (count === 1) return [base];
-  const scale = base.scale * GROUP_SCALE;
-  if (base.layout === 'cluster') {
-    return CLUSTER_OFFSETS.map((o) => ({ x: base.x + o.dx, y: base.y + o.dy, scale, z: base.z }));
+  const row = (x: number, y: number, size: number, groupSize: number, spacing: number): Slot[] =>
+    count === 1 ? [{ x, y, size }] : [-1, 0, 1].map((i) => ({ x: x + i * spacing, y, size: groupSize }));
+
+  switch (relation) {
+    case 'on': {
+      if (anchor === 'tree') return [];
+      return row(ON[anchor].x, ON[anchor].y, anchor === 'chair' ? 28 : SIZE, anchor === 'chair' ? 17 : 20, 14.5);
+    }
+    case 'under':
+      return row(50, FLOOR, 28, 18, 14);
+    case 'in-front':
+      return row(50, FRONT, 34, 23, 20);
+    case 'beside':
+      return count === 1
+        ? [{ x: 83, y: 89, size: SIZE }]
+        : CLUSTER.map((o) => ({ x: 81.5 + o.dx, y: 89 + o.dy, size: 19 }));
   }
-  return [-1, 0, 1].map((i) => ({ x: base.x + i * ROW_SPACING, y: base.y, scale, z: base.z }));
 }
 
-/** Un émoji dessiné dans la scène SVG (remplace un `<text>` centré, même ancrage : `x,y` = centre
- * horizontal, ligne de base verticale — voir emojiUrl). Taille et position calées pour occuper le
- * même espace visuel que le glyphe texte qu'il remplace. */
-function SceneEmoji({ emoji, x, y, fontSize }: { emoji: string; x: number; y: number; fontSize: number }) {
-  return (
-    <image
-      href={emojiUrl(emoji)}
-      x={x - fontSize / 2}
-      y={y - fontSize}
-      width={fontSize}
-      height={fontSize}
-      class="rd-emoji"
-      aria-hidden="true"
-    />
-  );
+/** Ombre au sol (ou sur le meuble) : c'est elle qui dit où l'objet est posé. */
+function GroundShadow({ x, y, width }: { x: number; y: number; width: number }) {
+  return <ellipse cx={x} cy={y} rx={width / 2} ry={Math.max(1.6, width / 11)} class="rd-shadow" />;
 }
 
-/** Le support : dessiné au centre-bas de la case. La table est un SVG simple, les autres sont des émojis. */
-function Support({ anchor }: { anchor: AnchorId }) {
-  if (anchor === 'table') {
+function Picture({ href, x, y, size }: { href: string; x: number; y: number; size: number }) {
+  return <image href={href} x={x} y={y} width={size} height={size} class="rd-emoji" aria-hidden="true" />;
+}
+
+function Support({ anchor, shift }: { anchor: AnchorId; shift: number }) {
+  if (anchor === 'tree') {
+    const size = 64;
     return (
-      <g aria-hidden="true">
-        <rect x={22} y={44} width={56} height={6} rx={2} fill="#8b5e34" />
-        <rect x={26} y={50} width={10} height={32} fill="#6b431f" />
-        <rect x={64} y={50} width={10} height={32} fill="#6b431f" />
+      <g>
+        <GroundShadow x={50 + shift} y={FLOOR} width={34} />
+        <Picture href={emojiUrl('🌳')} x={50 + shift - size / 2} y={FLOOR - size * 0.969} size={size} />
       </g>
     );
   }
-  const config: Record<Exclude<AnchorId, 'table'>, { emoji: string; y: number; fs: number }> = {
-    chair: { emoji: '🪑', y: 84, fs: 50 },
-    box: { emoji: '📦', y: 84, fs: 46 },
-    bed: { emoji: '🛏️', y: 80, fs: 44 },
-    tree: { emoji: '🌳', y: 86, fs: 58 },
-  };
-  const { emoji, y, fs } = config[anchor];
-  return <SceneEmoji emoji={emoji} x={50} y={y} fontSize={fs} />;
+  return (
+    <g>
+      <GroundShadow x={50 + shift} y={FLOOR} width={anchor === 'box' ? 58 : 66} />
+      <Picture href={FURNITURE[anchor]} x={14 + shift} y={18} size={72} />
+    </g>
+  );
 }
 
-function Subject({ emoji, slot, subjectFs }: { emoji: string; slot: Slot; subjectFs: number }) {
-  return <SceneEmoji emoji={emoji} x={slot.x} y={slot.y} fontSize={subjectFs * slot.scale} />;
-}
+/** Hauteur visible de la scène : en mode compact (2 phrases empilées), moins de ciel pour des objets plus grands. */
+const VIEWBOX = '0 20 100 81';
+const COMPACT_VIEWBOX = '0 22 100 78';
 
-// Étendue verticale réellement utilisée par le contenu (supports + sujets), toutes relations
-// confondues : de ~26 (haut d'un sujet « on ») à ~95 (bas d'un sujet « in-front »).
-// En mode compact (2 phrases empilées), le viewBox est recadré sur cette zone pour que chaque
-// sujet reste lisible malgré la case deux fois plus basse (au lieu d'un carré 0 0 100 100 dont
-// la moitié serait vide une fois la case divisée en deux).
-const COMPACT_VIEWBOX = '0 22 100 76';
-
-/** Une mini-scène (un support + son sujet), pour un placement.
- * `compact` : recadre le viewBox (voir COMPACT_VIEWBOX) quand deux scènes sont empilées dans la même case. */
+/** Une mini-scène (un support + son sujet), pour un placement. */
 function PlacementScene({ placement, compact }: { placement: Placement; compact: boolean }) {
   const { emoji, count, relation, anchor } = placement;
   const slots = slotsFor(anchor, relation, count);
-  const subjectFs = 20; // sujet ~45 % de la taille du support (support ~44-58)
-  const back = slots.filter((s) => s.z === 'back');
-  const front = slots.filter((s) => s.z === 'front');
+  const margin = BOTTOM_MARGIN[emoji] ?? 0.035;
   return (
-    <svg
-      viewBox={compact ? COMPACT_VIEWBOX : '0 0 100 100'}
-      class="rd-scene"
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <line x1={8} y1={GROUND_Y} x2={92} y2={GROUND_Y} class="rd-ground" />
-      {back.map((slot, i) => (
-        <Subject key={`b${i}`} emoji={emoji} slot={slot} subjectFs={subjectFs} />
-      ))}
-      <Support anchor={anchor} />
-      {front.map((slot, i) => (
-        <Subject key={`f${i}`} emoji={emoji} slot={slot} subjectFs={subjectFs} />
+    <svg viewBox={compact ? COMPACT_VIEWBOX : VIEWBOX} class="rd-scene" preserveAspectRatio="xMidYMid meet">
+      {/* Ciel et pré débordent largement le viewBox : ils remplissent la fenêtre quelle que soit sa forme. */}
+      <rect x={-200} y={-200} width={500} height={500} class="rd-sky" />
+      <path d="M-200 76 Q-60 70 0 76 Q30 70 55 75 T100 74 Q180 70 300 76 V300 H-200 Z" class="rd-ground" />
+      <Support anchor={anchor} shift={relation === 'beside' ? BESIDE_SHIFT : 0} />
+      {slots.map((slot, i) => (
+        <g key={i}>
+          <GroundShadow x={slot.x} y={slot.y} width={slot.size * 0.8} />
+          <Picture
+            href={emojiUrl(emoji)}
+            x={slot.x - slot.size / 2}
+            y={slot.y - slot.size * (1 - margin)}
+            size={slot.size}
+          />
+        </g>
       ))}
     </svg>
   );
 }
 
-/** Une scène complète : 1 placement = une scène pleine case ; 2 placements = deux mini-scènes
- * empilées (l'une au-dessus de l'autre, séparées d'un fin trait), chacune recadrée pour rester lisible. */
+/** Une scène complète : 1 placement = une fenêtre pleine carte ; 2 placements = deux fenêtres l'une au-dessus
+ * de l'autre, chacune recadrée pour rester lisible. */
 export function Scene({ scene }: { scene: SceneData }) {
-  if (scene.placements.length <= 1) {
-    return (
-      <div class="rd-scene-frame">
-        {scene.placements[0] ? <PlacementScene placement={scene.placements[0]} compact={false} /> : null}
-      </div>
-    );
-  }
+  const split = scene.placements.length > 1;
   return (
-    <div class="rd-scene-frame rd-scene-frame--split">
+    <div class="rd-scene-frame">
       {scene.placements.map((placement, i) => (
-        <div class="rd-scene-half" key={i}>
-          <PlacementScene placement={placement} compact />
+        <div class="rd-window" key={i}>
+          <PlacementScene placement={placement} compact={split} />
         </div>
       ))}
     </div>

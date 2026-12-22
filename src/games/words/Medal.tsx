@@ -1,55 +1,50 @@
-// Médaille du jeu « Mots invariables » : pleine si gagnée, en pointillés avec son palier sinon.
+// Médailles du jeu « Mots invariables » : modelées une fois gagnées (art/icones/pictos/words-medaille-*.svg), sinon un
+// creux à la place qui les attend, avec leur palier. Et le jeton d'un jour du calendrier.
 import type { Medal } from './progress';
 
-const COLORS: Record<Medal, { fill: string; inner: string; ring: string; ink: string }> = {
-  bronze: { fill: '#cd7f32', inner: '#e0985a', ring: '#a0612a', ink: '#a0612a' },
-  silver: { fill: '#b8bcc4', inner: '#d6d9df', ring: '#8b919b', ink: '#5f6570' },
-  gold: { fill: '#f5b700', inner: '#ffd34d', ring: '#c99400', ink: '#8a6a00' },
-};
+const urls = import.meta.glob<string>('../../ui/icons/relief/words-medaille-*.webp', { eager: true, query: '?url', import: 'default' });
 
 interface MedalBadgeProps {
   medal: Medal;
   earned: boolean;
   size: number;
-  /** Palier affiché au centre d'une médaille pas encore gagnée. */
+  /** Palier affiché au fond du creux d'une médaille pas encore gagnée. */
   label?: string;
+  /** Garde la place du ruban au-dessus du disque. */
   ribbon?: boolean;
 }
 
 export function MedalBadge({ medal, earned, size, label, ribbon = false }: MedalBadgeProps) {
-  const c = COLORS[medal];
-  const h = ribbon ? size * 1.2 : size;
+  if (earned) {
+    return (
+      <img
+        class="words-medal"
+        src={urls[`../../ui/icons/relief/words-medaille-${medal}.webp`]}
+        style={{ width: size, height: size }}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+      />
+    );
+  }
+  const disc = ribbon ? Math.round(size * 0.74) : size;
   return (
-    <svg width={size} height={h} viewBox={ribbon ? '0 0 60 72' : '0 12 60 60'} aria-hidden="true" class="words-medal-svg">
-      {ribbon && (
-        <>
-          <path d="M18 0h10l6 22H24z" fill={earned ? '#e63946' : '#e6dcc4'} />
-          <path d="M32 0h10l-6 22H26z" fill={earned ? '#2f6fd6' : '#e6dcc4'} />
-        </>
-      )}
-      {earned ? (
-        <>
-          <circle cx="30" cy="44" r="24" fill={c.fill} />
-          <circle cx="30" cy="44" r="18" fill={c.inner} />
-          <path d="M30 32l3.8 7.7 8.5 1.2-6.1 6 1.4 8.4L30 51.3l-7.6 4 1.4-8.4-6.1-6 8.5-1.2z" fill="#fff8e8" />
-        </>
-      ) : (
-        <>
-          <circle cx="30" cy="44" r="23" fill="#fffdf7" stroke={c.ring} stroke-width="3" stroke-dasharray="6 5" />
-          {label && (
-            <text x="30" y="51" text-anchor="middle" font-family="Fredoka Variable, Andika, sans-serif" font-weight="700" font-size="20" fill={c.ink}>
-              {label}
-            </text>
-          )}
-        </>
-      )}
-    </svg>
+    <span class="words-medal words-medal--empty" style={{ width: size, height: size }} aria-hidden="true">
+      <span class={`creux words-medal__hole words-medal__hole--${medal}`} style={{ width: disc, height: disc, fontSize: Math.round(disc * 0.46) }}>
+        {label}
+      </span>
+    </span>
   );
 }
 
-/** Pastille du calendrier : médaille du jour, ou cercle vide si rien de gagné. */
+/** Jeton du calendrier : médaille du jour, petite pâte si on a joué, creux sinon. */
 export function DayDot({ medal, played, today, size = 36 }: { medal: Medal | null; played: boolean; today?: boolean; size?: number }) {
-  const cls = ['words-day-dot', medal ? `words-day-dot--${medal}` : played ? 'words-day-dot--played' : 'words-day-dot--empty', today ? 'words-day-dot--today' : '']
+  const cls = [
+    medal || played ? 'relief' : 'creux',
+    'words-day-dot',
+    medal ? `words-day-dot--${medal}` : played ? 'words-day-dot--played' : 'words-day-dot--empty',
+    today ? 'words-day-dot--today' : '',
+  ]
     .filter(Boolean)
     .join(' ');
   return <span class={cls} style={{ width: size, height: size }} aria-hidden="true" />;

@@ -24,7 +24,7 @@ function dayDetail(p: DayProgress | undefined): string {
 }
 
 /** Frise des 7 jours d'une semaine (accueil et semaines d'avant). */
-export function WeekStrip({ monday, days, todayKey, size = 36 }: { monday: Date; days: ReadonlyMap<string, DayProgress>; todayKey: string; size?: number }) {
+export function WeekStrip({ monday, days, todayKey, size = 34 }: { monday: Date; days: ReadonlyMap<string, DayProgress>; todayKey: string; size?: number }) {
   return (
     <div class="words-week">
       {weekDays(monday).map((d, i) => {
@@ -64,48 +64,50 @@ export function WordCalendar({ days, today }: { days: ReadonlyMap<string, DayPro
 
   return (
     <div class="words-calendar" data-testid="words-calendar">
-      <h2 class="words-h2">Cette semaine</h2>
-      <div class="words-days">
-        {currentDays.map((d) => {
-          const key = dayKey(d);
-          const p = days.get(key);
-          const greens = p?.mastered ?? [];
-          const isOpen = open === key && greens.length > 0;
-          return (
-            <div key={key} class="words-dayrow" data-testid={`calendar-day-${key}`}>
-              <div class="words-dayrow__main">
-                <DayDot medal={medalFor(p?.solved ?? 0)} played={(p?.solved ?? 0) > 0} size={40} />
-                <div class="words-dayrow__text">
-                  <span class="words-dayrow__name">{dayName(d, todayKey)}</span>
-                  <span class="words-dayrow__detail">{dayDetail(p)}</span>
+      <section class="plaque words-card">
+        <h2 class="words-h2">Cette semaine</h2>
+        <div class="words-days">
+          {currentDays.map((d) => {
+            const key = dayKey(d);
+            const p = days.get(key);
+            const greens = p?.mastered ?? [];
+            const isOpen = open === key && greens.length > 0;
+            return (
+              <div key={key} class="words-dayrow" data-testid={`calendar-day-${key}`}>
+                <div class="words-dayrow__main">
+                  <DayDot medal={medalFor(p?.solved ?? 0)} played={(p?.solved ?? 0) > 0} size={40} />
+                  <div class="words-dayrow__text">
+                    <span class="words-dayrow__name">{dayName(d, todayKey)}</span>
+                    <span class="words-dayrow__detail">{dayDetail(p)}</span>
+                  </div>
+                  {greens.length > 0 && (
+                    <button
+                      type="button"
+                      class={`relief words-greens-toggle${isOpen ? ' words-greens-toggle--open' : ''}`}
+                      aria-expanded={isOpen}
+                      aria-label={isOpen ? 'Cacher les mots devenus verts' : 'Voir les mots devenus verts'}
+                      data-testid={`calendar-toggle-${key}`}
+                      onClick={() => setOpen(isOpen ? null : key)}
+                    >
+                      +{greens.length} vert{greens.length > 1 ? 's' : ''}
+                      <span class="words-chevron" aria-hidden="true">▾</span>
+                    </button>
+                  )}
                 </div>
-                {greens.length > 0 && (
-                  <button
-                    type="button"
-                    class={`words-greens-toggle${isOpen ? ' words-greens-toggle--open' : ''}`}
-                    aria-expanded={isOpen}
-                    aria-label={isOpen ? 'Cacher les mots devenus verts' : 'Voir les mots devenus verts'}
-                    data-testid={`calendar-toggle-${key}`}
-                    onClick={() => setOpen(isOpen ? null : key)}
-                  >
-                    +{greens.length} vert{greens.length > 1 ? 's' : ''}
-                    <span class="words-chevron" aria-hidden="true">▾</span>
-                  </button>
+                {isOpen && (
+                  <div class="words-chips words-dayrow__greens">
+                    {greens.map((id) => (
+                      <span key={id} class="words-chip words-chip--mastered">
+                        {WORDS[id].text}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
-              {isOpen && (
-                <div class="words-chips words-dayrow__greens">
-                  {greens.map((id) => (
-                    <span key={id} class="words-chip words-chip--mastered">
-                      {WORDS[id].text}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </section>
 
       {pastWeeks.map((monday) => {
         const keys = weekDays(monday).map(dayKey);
@@ -114,7 +116,7 @@ export function WordCalendar({ days, today }: { days: ReadonlyMap<string, DayPro
         const sunday = weekDays(monday)[6]!;
         const title = `Semaine du ${monday.getDate()} ${monday.toLocaleDateString('fr-FR', { month: 'long' })} au ${sunday.getDate()} ${sunday.toLocaleDateString('fr-FR', { month: 'long' })}`;
         return (
-          <section key={dayKey(monday)} class="words-card words-pastweek">
+          <section key={dayKey(monday)} class="plaque words-card words-pastweek">
             <h2 class="words-h3">{title}</h2>
             <WeekStrip monday={monday} days={days} todayKey={todayKey} size={32} />
             <span class="words-muted">

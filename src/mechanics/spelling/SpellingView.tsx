@@ -26,7 +26,7 @@ function speak(text: string) {
 function SpeakButton({ text }: { text: string }) {
   if (!speechAvailable()) return null;
   return (
-    <button type="button" class="spl-speak" aria-label="Écouter le mot" onClick={() => speak(text)}>
+    <button type="button" class="relief spl-speak" aria-label="Écouter le mot" onClick={() => speak(text)}>
       <Icon name="speaker" size="1.3em" />
     </button>
   );
@@ -46,7 +46,7 @@ function SentenceWithHole({ sentence, filled }: { sentence: string; filled?: str
   return (
     <p class="spl-sentence">
       {before}
-      {filled ? <span class="spl-filled">{filled}</span> : <span class="spl-hole" aria-label="mot manquant" />}
+      {filled ? <span class="relief spl-filled">{filled}</span> : <span class="creux spl-hole" aria-label="mot manquant" />}
       {after}
     </p>
   );
@@ -91,19 +91,22 @@ function PickView({ round, wrongChoices, solved, onChoose }: MechanicViewProps<S
 
   return (
     <div class="spl-view" data-answer={round.answer} data-mode={data.mode}>
-      {data.mode === 'usage' && data.definition && (
-        <p class="spl-definition" data-testid="spl-definition">
-          {data.definition}
-        </p>
-      )}
-      {data.sentence && <SentenceWithHole sentence={data.sentence} filled={solved ? data.word : undefined} />}
-      <SpeakButton text={speech} />
+      <div class="plaque spl-card">
+        {data.mode === 'usage' && data.definition && (
+          <p class="spl-definition" data-testid="spl-definition">
+            {data.definition}
+          </p>
+        )}
+        {data.sentence && <SentenceWithHole sentence={data.sentence} filled={solved ? data.word : undefined} />}
+        <SpeakButton text={speech} />
+      </div>
       <div class="spl-choices">
         {data.choices.map(({ id, text }) => {
           const isWrong = wrongChoices.has(id);
           const classes = [
-            'spl-choice',
+            'relief spl-choice',
             isWrong ? 'spl-choice--wrong' : '',
+            solved && id === round.answer ? 'spl-choice--right' : '',
             shaking === id ? 'spl-choice--shake' : '',
             solved && id === round.answer ? 'spl-choice--bounce' : '',
           ]
@@ -135,26 +138,27 @@ function GapView({ round, wrongChoices, solved, onChoose }: MechanicViewProps<Sp
   const shaking = useJustWrongShake(wrongChoices);
 
   return (
-    <div class="spl-view" data-answer={round.answer}>
-      {data.sentence && <SentenceWithHole sentence={data.sentence} filled={solved ? data.word : undefined} />}
-      <SpeakButton text={speechTextFor(data.word, data.sentence)} />
-      <div class="spl-word">
-        {solved ? (
-          <span class="spl-word__full">{data.word}</span>
-        ) : (
-          <>
-            <span>{data.before}</span>
-            <span class="spl-gap-hole">▢</span>
-            <span>{data.after}</span>
-          </>
-        )}
+    <div class="spl-view spl-view--gap" data-answer={round.answer}>
+      <div class="plaque spl-card">
+        {data.sentence && <SentenceWithHole sentence={data.sentence} filled={solved ? data.word : undefined} />}
+        <div class={`spl-word${solved ? ' spl-word__full' : ''}`}>
+          <span>{data.before}</span>
+          {solved ? (
+            <span class="relief spl-letters">{data.missing}</span>
+          ) : (
+            <span class="creux spl-gap-hole" aria-label="lettres manquantes" />
+          )}
+          <span>{data.after}</span>
+        </div>
+        <SpeakButton text={speechTextFor(data.word, data.sentence)} />
       </div>
       <div class="spl-choices">
         {data.choices.map(({ id, text }) => {
           const isWrong = wrongChoices.has(id);
           const classes = [
-            'spl-choice',
+            'relief spl-choice',
             isWrong ? 'spl-choice--wrong' : '',
+            solved && id === round.answer ? 'spl-choice--right' : '',
             shaking === id ? 'spl-choice--shake' : '',
             solved && id === round.answer ? 'spl-choice--bounce' : '',
           ]
@@ -227,18 +231,20 @@ function TilesView({ round, solved, onChoose }: MechanicViewProps<SpellingRoundD
 
   return (
     <div class="spl-view" data-answer={round.answer}>
-      {sentence && <SentenceWithHole sentence={sentence} filled={solved ? word : undefined} />}
-      <SpeakButton text={speechTextFor(word, sentence)} />
+      <div class="plaque spl-card">
+        {sentence && <SentenceWithHole sentence={sentence} filled={solved ? word : undefined} />}
+        <SpeakButton text={speechTextFor(word, sentence)} />
+      </div>
 
       <div class={`spl-tiles-word${shake ? ' spl-tiles-word--shake' : ''}`}>
         {solved ? (
-          <span class="spl-word__full">{word}</span>
+          <span class="plaque spl-word spl-word__full">{word}</span>
         ) : (
           letters.map((_, boxIndex) => (
             <span class="spl-box-wrap" key={boxIndex}>
               <button
                 type="button"
-                class="spl-box"
+                class={`${placed[boxIndex] === null ? 'creux' : 'relief'} spl-box`}
                 onClick={() => clearBox(boxIndex)}
                 disabled={placed[boxIndex] === null}
               >
@@ -256,7 +262,7 @@ function TilesView({ round, solved, onChoose }: MechanicViewProps<SpellingRoundD
             <button
               key={i}
               type="button"
-              class="spl-tile"
+              class="relief spl-tile"
               data-choice={`tile-${i}`}
               disabled={shake || usedIndices.has(i)}
               onClick={() => placeInFirstEmpty(i)}
@@ -269,13 +275,13 @@ function TilesView({ round, solved, onChoose }: MechanicViewProps<SpellingRoundD
 
       <button
         type="button"
-        class="spl-validate"
+        class="relief spl-validate"
         aria-label="Valider"
         data-choice="tiles-ok"
         disabled={solved || shake || !allFilled}
         onClick={validate}
       >
-        <Icon name="check" size="1.1em" />
+        <Icon name="check" size={40} />
       </button>
     </div>
   );

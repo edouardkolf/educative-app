@@ -15,6 +15,7 @@ import { WORDS } from '../../mechanics/spelling/words';
 import { dayKey } from '../../storage/day';
 import { abandonPuzzle, completePuzzle, listPuzzles, recordPuzzleMiss, startPuzzle, type PuzzleRecord } from '../../storage/puzzles';
 import type { GameEndReason } from '../../storage/types';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { Icon } from '../../ui/icons/Icon';
 import { IconButton } from '../../ui/IconButton';
 import { playError, playSuccess, playTap } from '../../ui/sound';
@@ -282,7 +283,7 @@ export function WordsScreen() {
       <IconButton size={56} onClick={onBack} aria-label={back === 'home' ? "Retour à l'accueil" : 'Retour'} data-testid={back === 'home' ? 'to-hub' : 'words-back'}>
         <Icon name={back} size={back === 'home' ? 36 : 30} />
       </IconButton>
-      <h1 class="words-title">{title}</h1>
+      <h1 class="plaque words-title">{title}</h1>
     </div>
   );
   const goHome = () => {
@@ -297,16 +298,17 @@ export function WordsScreen() {
     const targetMedal = MEDAL_THRESHOLDS.find(([, n]) => n === m.target)?.[0] ?? null;
     return (
       <div class="screen screen--words" data-testid="words" data-phase="play">
+        <GameBackdrop />
         <div class="words-topbar">
           <IconButton size={52} onClick={quitMission} aria-label="Arrêter la mission" data-testid="words-quit">
             <Icon name="home" size={32} />
           </IconButton>
-          <div class="words-progress" data-testid="words-progress" data-count={filled} role="img" aria-label={`Question ${Math.min(filled + 1, MISSION_SIZE)} sur ${MISSION_SIZE}`}>
+          <div class="creux words-progress" data-testid="words-progress" data-count={filled} role="img" aria-label={`Question ${Math.min(filled + 1, MISSION_SIZE)} sur ${MISSION_SIZE}`}>
             {Array.from({ length: MISSION_SIZE }, (_, i) => (
               <span key={i} class={`words-progress__seg${i < filled ? ' words-progress__seg--done' : i === filled ? ' words-progress__seg--now' : ''}`} />
             ))}
           </div>
-          {targetMedal && <MedalBadge medal={targetMedal} earned={false} size={42} label={String(m.target)} />}
+          {targetMedal && <MedalBadge medal={targetMedal} earned={false} size={46} label={String(m.target)} />}
         </div>
         <div class="puzzle-stage words-stage" onPointerDownCapture={ensureStarted}>
           {round && (
@@ -324,14 +326,17 @@ export function WordsScreen() {
     const next = nextMedal(summary.solvedToday);
     return (
       <div class="screen screen--words words-end" data-testid="words-end" data-medal={summary.medal ?? 'none'}>
-        {summary.medal ? <MedalBadge medal={summary.medal} earned size={140} ribbon /> : <Icon name="star" size={96} />}
-        <h1 class="words-big">Bravo !</h1>
-        {summary.medal && <p class="words-lead">Médaille {summary.medal === 'bronze' ? 'de bronze' : summary.medal === 'silver' ? "d'argent" : "d'or"} gagnée</p>}
-        <p class="words-muted">
-          {summary.firstTry} réponse{summary.firstTry > 1 ? 's' : ''} juste{summary.firstTry > 1 ? 's' : ''} du premier coup sur {summary.total}
-        </p>
+        <GameBackdrop veil="soft" />
+        <section class="plaque words-card words-end__hero">
+          {summary.medal ? <MedalBadge medal={summary.medal} earned size={150} ribbon /> : <Icon name="star" size={96} />}
+          <h1 class="words-big">Bravo !</h1>
+          {summary.medal && <p class="words-lead">Médaille {summary.medal === 'bronze' ? 'de bronze' : summary.medal === 'silver' ? "d'argent" : "d'or"} gagnée</p>}
+          <p class="words-muted">
+            {summary.firstTry} réponse{summary.firstTry > 1 ? 's' : ''} juste{summary.firstTry > 1 ? 's' : ''} du premier coup sur {summary.total}
+          </p>
+        </section>
         {(summary.newlyMastered.length > 0 || summary.toReview.length > 0) && (
-          <section class="words-card words-end__words">
+          <section class="plaque words-card words-end__words">
             {summary.newlyMastered.length > 0 && (
               <>
                 <h2 class="words-h3">Devenus verts aujourd'hui</h2>
@@ -356,12 +361,12 @@ export function WordsScreen() {
         )}
         <div class="words-end__actions">
           {next && (
-            <button type="button" class="words-cta" data-testid="words-again" onClick={startMission}>
-              <MedalBadge medal={next.medal} earned={false} size={36} label={String(next.target)} />
+            <button type="button" class="relief words-cta" data-testid="words-again" onClick={startMission}>
+              <MedalBadge medal={next.medal} earned={false} size={40} label={String(next.target)} />
               Encore 10 pour {theMedal(next.medal)}
             </button>
           )}
-          <button type="button" class="words-secondary" data-testid="words-done" onClick={goHome}>
+          <button type="button" class="relief words-secondary" data-testid="words-done" onClick={goHome}>
             J'ai fini pour aujourd'hui
           </button>
         </div>
@@ -373,6 +378,7 @@ export function WordsScreen() {
   if (phase === 'board') {
     return (
       <div class="screen screen--words words-scroll" data-testid="words" data-phase="board">
+        <GameBackdrop veil="soft" />
         {topBar(goHome, 'Mon tableau de mots')}
         <WordBoard states={progress.states} />
       </div>
@@ -383,6 +389,7 @@ export function WordsScreen() {
   if (phase === 'calendar') {
     return (
       <div class="screen screen--words words-scroll" data-testid="words" data-phase="calendar">
+        <GameBackdrop veil="soft" />
         {topBar(goHome, 'Mon calendrier')}
         <WordCalendar days={progress.days} today={today} />
       </div>
@@ -399,35 +406,36 @@ export function WordsScreen() {
       : `Encore ${next.target - solvedToday} pour ${theMedal(next.medal)}`;
   return (
     <div class="screen screen--words words-scroll" data-testid="words" data-phase="home">
+      <GameBackdrop veil="soft" />
       {topBar(() => returnTo('hub'), 'Mots invariables', 'home')}
-      <section class="words-card words-mission">
+      <section class="plaque words-card words-mission">
         <h2 class="words-h2">Mission du jour</h2>
         <div class="words-medals" data-testid="words-medals" data-solved={solvedToday}>
           {MEDAL_THRESHOLDS.map(([medal, n]) => (
             <div key={medal} class="words-medals__item" data-testid={`words-medal-${medal}`} data-earned={solvedToday >= n}>
-              <MedalBadge medal={medal} earned={solvedToday >= n} size={58} label={String(n)} ribbon />
+              <MedalBadge medal={medal} earned={solvedToday >= n} size={76} label={String(n)} ribbon />
               <span class={`words-medals__label words-medals__label--${medal}`}>{MEDAL_LABEL[medal].charAt(0).toUpperCase() + MEDAL_LABEL[medal].slice(1)}</span>
             </div>
           ))}
         </div>
         <p class="words-muted words-center">{hint}</p>
-        <button type="button" class="words-cta" data-testid="words-start" disabled={records === null} onClick={startMission}>
-          <Icon name="next" size={26} />
+        <button type="button" class="relief words-cta words-cta--start" data-testid="words-start" disabled={records === null} onClick={startMission}>
+          <Icon name="next" size={30} />
           {solvedToday === 0 ? "C'est parti !" : next ? 'Encore 10 !' : 'Rejouer'}
         </button>
       </section>
 
-      <section class="words-card">
+      <section class="plaque words-card words-weekcard">
         <div class="words-card__head">
           <h2 class="words-h3">Cette semaine</h2>
-          <button type="button" class="words-link" data-testid="words-open-calendar" onClick={() => { playTap(); setPhase('calendar'); }}>
+          <button type="button" class="relief words-link" data-testid="words-open-calendar" onClick={() => { playTap(); setPhase('calendar'); }}>
             Tout voir
           </button>
         </div>
         <WeekStrip monday={mondayOf(today)} days={progress.days} todayKey={todayKey} />
       </section>
 
-      <button type="button" class="words-card words-boardlink" data-testid="words-open-board" onClick={() => { playTap(); setPhase('board'); }}>
+      <button type="button" class="relief words-card words-boardlink" data-testid="words-open-board" onClick={() => { playTap(); setPhase('board'); }}>
         <span class="words-h3">Mon tableau de mots</span>
         <BoardBar states={progress.states} />
         <span class="words-boardlink__text">

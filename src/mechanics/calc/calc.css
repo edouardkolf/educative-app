@@ -1,115 +1,176 @@
-/* Vue « calcul » — classes préfixées calc-, aucun texte. */
+/* Vue « calcul » — classes préfixées calc- : une enseigne de bois, des jetons de pâte, un vrai clavier. */
 
 .calc-view {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  height: 100%;
   width: 100%;
-  gap: clamp(12px, 3vh, 32px);
-  padding: 16px;
-  box-sizing: border-box;
+  gap: 16px;
+  padding-bottom: 12px;
+}
+
+/* La place utile au-dessus des réponses : l'enseigne et l'aide y sont centrées. */
+.calc-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3.5vh, 30px);
 }
 
 .calc-op-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  max-width: 440px;
 }
 
 .calc-op {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 2vw, 16px);
-  flex-wrap: wrap;
+  gap: 5px;
+  padding: clamp(28px, 4.5vh, 40px) 10px;
+}
+
+/* Les deux clous de l'enseigne. */
+.calc-op::before,
+.calc-op::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3d6, #b9813f 55%, #7a4a1c);
+  box-shadow: 0 2px 2px rgba(74, 40, 8, 0.45);
+}
+
+.calc-op::after {
+  left: auto;
+  right: 16px;
 }
 
 .calc-op__num {
-  font-size: clamp(48px, 14vw, 88px);
-  font-weight: 800;
+  --d: 5px;
+  container-type: inline-size;
+  height: clamp(86px, 13vh, 108px);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  font-family: var(--font-display, inherit);
+  font-weight: 700;
   color: var(--ink, #3d2c1e);
-  line-height: 1;
-  min-width: 1.1em;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.calc-op__sign {
-  font-size: clamp(36px, 10vw, 64px);
-  font-weight: 800;
-  color: var(--ink, #3d2c1e);
+.calc-op__digits {
+  font-size: 62cqw;
   line-height: 1;
 }
 
-/* La case à compléter pulse : elle attire l'œil (§9). */
-.calc-op__num--blank {
-  color: #ff8a3d;
-  background: #fff3e6;
-  border-radius: 16px;
-  padding: 0 0.12em;
-  animation: calc-pulse 1200ms ease-in-out infinite;
+.calc-op__num[data-digits='2'] .calc-op__digits {
+  font-size: 56cqw;
+}
+
+.calc-op__num[data-digits='3'] .calc-op__digits {
+  font-size: 43cqw;
+}
+
+.calc-op__num.creux {
+  --c: #b98248;
+  color: var(--cream);
+}
+
+/* Le nombre tapé se lit en encre sur un creux clair. */
+.calc-op__num.creux.calc-op__num--typed {
+  --c: #f8eed8;
+  color: var(--ink, #3d2c1e);
+}
+
+.calc-op__num--blank:not(.calc-op__num--typed, .calc-op__num--found) .calc-op__digits {
+  animation: calc-pulse 1600ms ease-in-out infinite;
+}
+
+.calc-op__num--found {
+  --c: #a9e59a;
+  animation: calc-pop 420ms ease-out;
 }
 
 .calc-op-wrap--shake .calc-op__num--blank {
   animation: calc-shake 320ms ease;
 }
 
+.calc-op__sign {
+  width: clamp(24px, 7.5vw, 34px);
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.calc-op__sign-edge {
+  stroke: #6e4012;
+  stroke-width: 7.6;
+}
+
+.calc-op__sign-clay {
+  stroke: var(--cream);
+  stroke-width: 4.4;
+}
+
+/* Aide : des billes modelées sur une plaque claire ; leur taille suit le nombre de rangées et de colonnes. */
 .calc-array {
+  --calc-bead: min(24px, calc(104px / var(--calc-rows)), calc(220px / var(--calc-cols)));
   display: grid;
-  gap: 6px;
-  max-width: min(70vw, 220px);
+  grid-template-columns: repeat(var(--calc-cols), var(--calc-bead));
+  grid-auto-rows: var(--calc-bead);
+  gap: 7px;
+  padding: 14px 20px;
   animation: calc-array-in 0.4s ease-out;
 }
 
 .calc-array__dot {
-  width: 14px;
-  height: 14px;
   border-radius: 50%;
-  background: var(--ink, #3d2c1e);
-  justify-self: center;
+  background: radial-gradient(circle at 36% 28%, #ffe3b0, var(--clay-orange) 48%, #d9731f);
+  box-shadow:
+    0 2px 0 #a9581a,
+    0 4px 4px rgba(52, 36, 10, 0.3);
 }
 
+/* Réponses à choix : de grosses touches, à portée de pouce. */
 .calc-choices {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 14px;
   width: 100%;
+  max-width: 400px;
+  padding: 0 6px 8px;
 }
 
 .calc-choices--grid-4 {
-  display: grid;
   grid-template-columns: repeat(2, 1fr);
-  justify-items: center;
-  max-width: 280px;
-  margin: 0 auto;
+  max-width: 340px;
 }
 
 .calc-choice {
-  width: 96px;
-  height: 96px;
-  min-width: 88px;
-  min-height: 88px;
+  --d: 8px;
+  height: clamp(92px, 14vh, 124px);
   padding: 0;
-  border-radius: var(--radius, 20px);
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  border-radius: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40px;
-  font-weight: 800;
+  font-family: var(--font-display, inherit);
+  font-size: 50px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ink, #3d2c1e);
   cursor: pointer;
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease;
-}
-
-.calc-choice:active:not(:disabled) {
-  transform: scale(0.94);
 }
 
 .calc-choice:disabled {
@@ -117,7 +178,9 @@
 }
 
 .calc-choice--wrong {
-  opacity: 0.35;
+  --d: 2px;
+  opacity: 0.55;
+  filter: grayscale(1);
 }
 
 .calc-choice--shake {
@@ -125,48 +188,116 @@
 }
 
 .calc-choice--bounce {
+  --c: #a9e59a;
   animation: calc-bounce 500ms ease;
 }
 
-/* Pavé numérique enfant : tient sous l'opération sur un écran de téléphone en portrait. */
+/* Pavé numérique : un clavier de touches de pâte dans son cadre de bois. */
 .calc-keypad {
+  --calc-key: clamp(52px, 8.6vh, 70px);
   width: 100%;
-  max-width: 320px;
+  max-width: 344px;
+  padding: 14px 14px 18px;
 }
 
 .calc-keypad__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 13px 10px;
 }
 
 .calc-key {
-  min-width: 64px;
-  min-height: 64px;
-  border-radius: var(--radius, 16px);
-  background: #ffffff;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--ink, #3d2c1e);
+  height: var(--calc-key);
+  padding: 0;
+  border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-display, inherit);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink, #3d2c1e);
   cursor: pointer;
-  transition: transform 150ms ease;
-}
-
-.calc-key:active:not(:disabled) {
-  transform: scale(0.92);
 }
 
 .calc-key:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
+.calc-key--del {
+  --c: var(--clay-coral);
+}
+
 .calc-key--ok {
-  background: #b8e6b0;
+  --c: var(--clay-green);
+}
+
+/* Rien à effacer ni à valider : la touche s'aplatit et pâlit. */
+.calc-key--del:disabled,
+.calc-key--ok:disabled {
+  --d: 2px;
+  opacity: 0.6;
+  filter: saturate(0.6);
+}
+
+.calc-key__del-icon {
+  width: 42px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px rgba(90, 30, 10, 0.4));
+}
+
+.calc-key__del-shape {
+  fill: var(--cream);
+  stroke: var(--cream);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.calc-key__del-cross {
+  stroke: #8a3324;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+/* Petit écran : l'enseigne et l'aide se serrent pour que le clavier reste entier. */
+@media (max-height: 700px) {
+  .calc-view {
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+
+  .calc-stage {
+    gap: 12px;
+  }
+
+  .calc-op {
+    padding-block: 20px;
+  }
+
+  .calc-op::before,
+  .calc-op::after {
+    top: 6px;
+    width: 9px;
+    height: 9px;
+  }
+
+  .calc-op__num {
+    height: 76px;
+  }
+
+  .calc-array {
+    --calc-bead: min(18px, calc(72px / var(--calc-rows)), calc(200px / var(--calc-cols)));
+    gap: 5px;
+    padding: 9px 16px;
+  }
+
+  .calc-keypad {
+    padding: 11px 12px 15px;
+  }
+
+  .calc-keypad__grid {
+    gap: 10px;
+  }
 }
 
 @keyframes calc-pulse {
@@ -175,7 +306,19 @@
     transform: scale(1);
   }
   50% {
-    transform: scale(1.08);
+    transform: scale(1.18);
+  }
+}
+
+@keyframes calc-pop {
+  0% {
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -214,15 +357,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .calc-op__num--blank,
-  .calc-choice--shake,
-  .calc-choice--bounce,
-  .calc-op-wrap--shake .calc-op__num--blank {
-    animation: none;
-  }
-}
-
 /* Le quadrillage arrive en douceur (notamment quand il n'apparaît qu'après une erreur). */
 @keyframes calc-array-in {
   from {
@@ -236,7 +370,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .calc-op__num--blank .calc-op__digits,
+  .calc-op__num--found,
+  .calc-op-wrap--shake .calc-op__num--blank,
+  .calc-choice--shake,
+  .calc-choice--bounce,
   .calc-array {
-    animation: none;
+    animation: none !important;
   }
 }

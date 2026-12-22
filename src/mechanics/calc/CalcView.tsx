@@ -10,22 +10,60 @@ const MAX_KEYPAD_DIGITS = 3;
 const KEYPAD_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 const SHAKE_MS = 320;
 
-/** Ligne de l'opération, en très gros chiffres ; la case inconnue pulse et affiche ce qui est tapé (keypad). */
-function OperationDisplay({ data, typed }: { data: CalcRoundData; typed: string }) {
+const SIGN_PATHS: Record<string, string> = {
+  '+': 'M12 4v16M4 12h16',
+  '−': 'M4 12h16',
+  '×': 'M6 6l12 12M18 6L6 18',
+  '=': 'M4 8h16M4 16h16',
+};
+
+/** Signe modelé, posé sur le bois : un boudin crème sur sa tranche foncée. */
+function Sign({ symbol }: { symbol: string }) {
+  const d = SIGN_PATHS[symbol];
+  return (
+    <svg class="calc-op__sign" viewBox="0 0 24 26" role="img" aria-label={symbol}>
+      <path class="calc-op__sign-edge" d={d} transform="translate(0 1.8)" />
+      <path class="calc-op__sign-edge" d={d} />
+      <path class="calc-op__sign-clay" d={d} />
+    </svg>
+  );
+}
+
+/** Un nombre de l'opération : jeton épais, ou creux tant qu'il reste à trouver. */
+function Num({ value, blank, solved }: { value: string; blank: boolean; solved: boolean }) {
+  const hole = blank && !solved;
+  const classes = [
+    hole ? 'creux' : 'relief',
+    'calc-op__num',
+    blank ? 'calc-op__num--blank' : '',
+    hole && value ? 'calc-op__num--typed' : '',
+    blank && solved ? 'calc-op__num--found' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const text = value || '?';
+  return (
+    <span class={classes} data-digits={Math.min(text.length, 3)}>
+      <span class="calc-op__digits">{text}</span>
+    </span>
+  );
+}
+
+/** L'opération sur son enseigne de bois ; la case inconnue affiche ce qui est tapé (keypad) puis la réponse trouvée. */
+function OperationDisplay({ data, typed, found }: { data: CalcRoundData; typed: string; found: string | null }) {
   const { operation, a, b, result, unknown } = data;
-  const symbol = OP_SYMBOL[operation];
   const rightIsUnknown = unknown === 'operand';
   const resultIsUnknown = unknown === 'result';
-  const rightText = rightIsUnknown ? typed : String(b);
-  const resultText = resultIsUnknown ? typed : String(result);
+  const hidden = found ?? typed;
+  const solved = found !== null;
 
   return (
-    <div class="calc-op">
-      <span class="calc-op__num">{a}</span>
-      <span class="calc-op__sign">{symbol}</span>
-      <span class={`calc-op__num${rightIsUnknown ? ' calc-op__num--blank' : ''}`}>{rightText || '?'}</span>
-      <span class="calc-op__sign">=</span>
-      <span class={`calc-op__num${resultIsUnknown ? ' calc-op__num--blank' : ''}`}>{resultText || '?'}</span>
+    <div class="plateau calc-op">
+      <Num value={String(a)} blank={false} solved={solved} />
+      <Sign symbol={OP_SYMBOL[operation]} />
+      <Num value={rightIsUnknown ? hidden : String(b)} blank={rightIsUnknown} solved={solved} />
+      <Sign symbol="=" />
+      <Num value={resultIsUnknown ? hidden : String(result)} blank={resultIsUnknown} solved={solved} />
     </div>
   );
 }
@@ -34,7 +72,7 @@ function OperationDisplay({ data, typed }: { data: CalcRoundData; typed: string 
 function ArrayGrid({ a, b }: { a: number; b: number }) {
   const cells = Array.from({ length: a * b });
   return (
-    <div class="calc-array" style={{ gridTemplateColumns: `repeat(${b}, 1fr)` }}>
+    <div class="plaque calc-array" style={{ '--calc-rows': a, '--calc-cols': b }}>
       {cells.map((_, i) => (
         <span key={i} class="calc-array__dot" />
       ))}
@@ -68,6 +106,7 @@ function ChoicesPad({ round, wrongChoices, solved, onChoose }: MechanicViewProps
         const isWrong = wrongChoices.has(id);
         const isCorrectAndSolved = solved && id === round.answer;
         const classes = [
+          'relief',
           'calc-choice',
           isWrong ? 'calc-choice--wrong' : '',
           shaking === id ? 'calc-choice--shake' : '',
@@ -146,13 +185,13 @@ function Keypad({
   };
 
   return (
-    <div class="calc-keypad">
+    <div class="plateau calc-keypad">
       <div class="calc-keypad__grid">
         {KEYPAD_DIGITS.map((digit) => (
           <button
             key={digit}
             type="button"
-            class="calc-key"
+            class="relief calc-key"
             data-choice={`key-${digit}`}
             disabled={solved}
             onClick={() => appendDigit(digit)}
@@ -162,22 +201,26 @@ function Keypad({
         ))}
         <button
           type="button"
-          class="calc-key calc-key--del"
+          class="relief calc-key calc-key--del"
+          aria-label="Effacer"
           data-choice="key-del"
           disabled={solved || typed === ''}
           onClick={removeDigit}
         >
-          ⌫
+          <svg class="calc-key__del-icon" viewBox="0 0 32 24" aria-hidden="true">
+            <path class="calc-key__del-shape" d="M11 3h16a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H11L2 12z" />
+            <path class="calc-key__del-cross" d="M15 8l8 8M23 8l-8 8" />
+          </svg>
         </button>
         <button
           type="button"
-          class="calc-key calc-key--ok"
+          class="relief calc-key calc-key--ok"
           aria-label="Valider"
           data-choice="key-ok"
           disabled={solved || shaking || typed === ''}
           onClick={submit}
         >
-          <Icon name="check" size="1.1em" />
+          <Icon name="check" size="1.3em" />
         </button>
       </div>
     </div>
@@ -197,12 +240,18 @@ export function CalcView(props: MechanicViewProps<CalcRoundData>) {
 
   return (
     <div class="calc-view" data-answer={round.answer}>
-      <div class={`calc-op-wrap${shaking ? ' calc-op-wrap--shake' : ''}`}>
-        <OperationDisplay data={data} typed={data.answerMode === 'keypad' ? typed : ''} />
+      <div class="calc-stage">
+        <div class={`calc-op-wrap${shaking ? ' calc-op-wrap--shake' : ''}`}>
+          <OperationDisplay
+            data={data}
+            typed={data.answerMode === 'keypad' ? typed : ''}
+            found={props.solved ? round.answer : null}
+          />
+        </div>
+        {data.showArray && (!data.arrayAfterError || props.wrongChoices.size > 0) ? (
+          <ArrayGrid a={data.a} b={data.b} />
+        ) : null}
       </div>
-      {data.showArray && (!data.arrayAfterError || props.wrongChoices.size > 0) ? (
-        <ArrayGrid a={data.a} b={data.b} />
-      ) : null}
       {data.answerMode === 'choices' ? (
         <ChoicesPad {...props} />
       ) : (

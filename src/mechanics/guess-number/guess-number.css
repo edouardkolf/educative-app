@@ -1,115 +1,157 @@
-/* Vue « Devine le nombre » — classes préfixées gn-. */
+/* Vue « Devine le nombre » — classes préfixées gn- : une réglette de bois, des jetons de pâte, un vrai clavier. */
 
 .gn-view {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(6px, 1.6vh, 14px);
   width: 100%;
-  height: 100%;
-  padding: 8px 16px 12px;
-  box-sizing: border-box;
+  gap: 14px;
+  padding-bottom: 12px;
   color: var(--ink, #3d2c1e);
+  font-family: var(--font-display, inherit);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---- Droite graduée ---- */
+/* La place utile au-dessus des réponses : la réglette et l'indice y sont centrés. */
+.gn-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3.4vh, 32px);
+}
+
+/* ---- Réglette ---- */
 .gn-line {
   width: 100%;
-  max-width: 340px;
+  max-width: 400px;
+  padding: 14px 10px 8px;
 }
 
-.gn-line__bar {
+/* La marge latérale laisse la place aux drapeaux, qui flottent vers l'extérieur : ils ne se chevauchent jamais. */
+.gn-line__track {
   position: relative;
-  height: 22px;
-  margin-top: 26px;
-  border-radius: 11px;
-  background: #d9d2c4; /* zone éliminée */
+  height: 82px;
+  margin: 0 56px;
+}
+
+.gn-line__groove {
+  --c: #b98248;
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: 0;
+  height: 34px;
+  border-radius: 17px;
+}
+
+.gn-line__scale {
+  position: absolute;
+  inset: 0;
 }
 
 .gn-line__zone {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 11px;
-  background: linear-gradient(90deg, #7fd48a, #4fb8e8);
+  bottom: 5px;
+  height: 24px;
+  min-width: 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #b9f2a6, #62d37c 50%, #2fa862);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 4px rgba(20, 100, 50, 0.45),
+    0 2px 3px rgba(52, 36, 10, 0.35);
   transition:
     left 350ms ease,
     width 350ms ease;
 }
 
-.gn-line__pin {
+/* Les propositions passées : des pastilles posées dans la rainure. */
+.gn-mark {
   position: absolute;
-  top: -6px;
-  width: 0;
+  bottom: 11px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fff, #f3e2c0 55%, #c6a574);
+  box-shadow: 0 2px 2px rgba(52, 36, 10, 0.45);
+}
+
+.gn-mark--last {
+  bottom: 8px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: radial-gradient(circle at 36% 28%, #ffd9c9, #ff7d5e 55%, #c9462a);
   animation: gn-drop 380ms ease-out;
 }
 
-.gn-line__pin::after {
-  content: '';
-  position: absolute;
-  left: -6px;
-  top: 0;
-  width: 12px;
-  height: 34px;
-  border-radius: 6px;
-  background: var(--ink, #3d2c1e);
+.gn-mark--found {
+  background: radial-gradient(circle at 36% 28%, #fff3b8, #ffc22e 55%, #c98a12);
 }
 
-.gn-line__pin-label {
+/* Un drapeau : sa hampe est plantée exactement sur la borne. */
+.gn-flag {
   position: absolute;
+  top: 0;
+  bottom: 17px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a5703a, #6e4012);
+  transition: left 350ms ease;
+}
+
+.gn-bound {
+  --c: var(--clay-yellow);
+  --d: 4px;
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 40px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gn-flag--low .gn-bound {
+  right: 0;
+  border-radius: 20px 8px 8px 20px;
+}
+
+.gn-flag--high .gn-bound {
   left: 0;
-  top: -22px;
-  transform: translateX(-50%);
-  font-family: var(--font-display, inherit);
-  font-size: 18px;
-  font-weight: 800;
+  border-radius: 8px 20px 20px 8px;
 }
 
 .gn-line__ends {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  font-size: 14px;
+  margin: 8px 40px 0;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--ink-soft, #7a6a58);
+  line-height: 1;
 }
 
-.gn-line__bounds {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.gn-bound {
-  min-width: 56px;
-  padding: 2px 12px;
-  border-radius: 14px;
-  background: #e3f6e6;
-  font-family: var(--font-display, inherit);
-  font-size: 28px;
-  font-weight: 800;
+.gn-line__ends span {
+  min-width: 32px;
   text-align: center;
-  transition: background 300ms ease;
 }
 
-.gn-bounds__dash {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink-soft, #7a6a58);
-}
-
-/* ---- Retour après proposition ---- */
+/* ---- Indice ---- */
 .gn-feedback {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 4px 18px;
-  border-radius: var(--radius, 20px);
-  font-family: var(--font-display, inherit);
+  gap: 14px;
+  height: 92px;
   animation: gn-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -117,109 +159,170 @@
   animation: none;
 }
 
+.gn-token {
+  --d: 7px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gn-feedback--idle .gn-token {
+  --c: var(--clay-lilac);
+}
+
+.gn-feedback--up .gn-token {
+  --c: var(--clay-orange);
+}
+
+.gn-feedback--down .gn-token {
+  --c: var(--clay-blue);
+}
+
+.gn-feedback--found .gn-token {
+  --c: #a9e59a;
+}
+
+.gn-arrow {
+  width: 56px;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gn-arrow__edge {
+  stroke: #6e4012;
+  stroke-width: 6.6;
+}
+
+.gn-arrow__clay {
+  stroke: var(--cream);
+  stroke-width: 5;
+}
+
+.gn-feedback__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 168px;
+  height: 82px;
+  padding: 0 16px;
+  line-height: 1.05;
+}
+
 .gn-feedback__num {
-  font-size: 36px;
-  font-weight: 800;
+  font-size: 38px;
+  font-weight: 700;
 }
 
 .gn-feedback__word {
-  font-size: 28px;
-  font-weight: 800;
-}
-
-.gn-feedback--up {
-  background: #ffe3b8;
-}
-
-.gn-feedback--down {
-  background: #cfe9ff;
+  font-size: 26px;
+  font-weight: 700;
 }
 
 .gn-feedback--found {
-  background: #c8f0c4;
   animation: gn-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.gn-feedback--found .gn-feedback__num {
-  font-size: 48px;
-}
-
-/* ---- Pastilles : propositions faites ---- */
+/* ---- Propositions permises : des billes dans une gouttière ---- */
 .gn-pips {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  min-height: 12px;
+  gap: 7px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 999px;
 }
 
 .gn-pip {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: transparent;
-  border: 2px solid #c9bfae;
-  transition: background 200ms ease;
+  background: rgba(110, 72, 30, 0.22);
+  box-shadow: inset 0 2px 2px rgba(74, 48, 12, 0.35);
 }
 
 .gn-pip--used {
-  background: #c9bfae;
+  background: radial-gradient(circle at 36% 28%, #e9dfff, #8f73e0 55%, #6248b8);
+  box-shadow: 0 2px 2px rgba(52, 36, 10, 0.4);
 }
 
 .gn-pips--over .gn-pip {
-  background: #f2c27a;
-  border-color: #f2c27a;
+  background: radial-gradient(circle at 36% 28%, #ffe3b0, #ff9a3c 55%, #d9731f);
+  box-shadow: 0 2px 2px rgba(52, 36, 10, 0.4);
 }
 
-/* ---- Tuiles ---- */
+/* ---- Touches ---- */
+.gn-tiles,
+.gn-keypad {
+  --gn-key: clamp(48px, 7.8vh, 66px);
+  width: 100%;
+  padding: 14px 12px 18px;
+}
+
 .gn-tiles {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  width: 100%;
-  max-width: 340px;
+  gap: 12px 8px;
+  max-width: 400px;
 }
 
 .gn-tiles--dense {
   grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
+  gap: 11px 5px;
+  padding-inline: 6px;
+}
+
+.gn-tile,
+.gn-key {
+  --d: 5px;
+  height: var(--gn-key);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--ink, #3d2c1e);
+  cursor: pointer;
 }
 
 .gn-tile {
-  min-height: 56px;
-  padding: 0;
-  border-radius: var(--radius-sm, 12px);
-  background: #ffffff;
-  box-shadow: var(--shadow-sm, 0 3px 8px rgba(0, 0, 0, 0.14));
-  font-family: var(--font-display, inherit);
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--ink, #3d2c1e);
-  cursor: pointer;
-  transition:
-    opacity 200ms ease,
-    transform 150ms ease;
+  min-width: 0;
+  border-radius: 16px;
+  font-size: 27px;
 }
 
 .gn-tiles--dense .gn-tile {
-  min-height: 50px;
-  font-size: 22px;
+  font-size: 23px;
 }
 
-.gn-tile:active:not(:disabled) {
-  transform: scale(0.93);
-}
-
-.gn-tile--out {
-  opacity: 0.3;
-  box-shadow: none;
-  background: #e8e1d3;
+.gn-tile:disabled,
+.gn-key:disabled {
   cursor: default;
 }
 
+/* Nombre exclu : aplati et gris. */
+.gn-tile--out {
+  --d: 1px;
+  opacity: 0.5;
+  filter: grayscale(1);
+  transform: translateY(4px);
+}
+
 .gn-tile--found {
+  --c: #a9e59a;
   opacity: 1;
-  background: #7fd48a;
+  filter: none;
   animation: gn-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -227,61 +330,148 @@
 .gn-keypad {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 300px;
+  gap: 14px;
+  max-width: 344px;
 }
 
 .gn-field {
-  width: 100%;
-  min-height: 60px;
+  --c: #b98248;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius, 20px);
-  background: #fff3e6;
-  font-family: var(--font-display, inherit);
-  font-size: 44px;
-  font-weight: 800;
+  height: var(--gn-key);
+  border-radius: 20px;
+  color: var(--cream);
+  font-size: 40px;
+  font-weight: 700;
   line-height: 1;
+}
+
+/* Le nombre tapé se lit en encre sur un creux clair. */
+.gn-field--typed {
+  --c: #f8eed8;
+  color: var(--ink, #3d2c1e);
 }
 
 .gn-keypad__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  width: 100%;
+  gap: 12px 10px;
 }
 
 .gn-key {
-  min-height: 52px;
-  padding: 0;
-  border-radius: var(--radius-sm, 14px);
-  background: #ffffff;
-  box-shadow: var(--shadow-sm, 0 3px 8px rgba(0, 0, 0, 0.14));
-  font-family: var(--font-display, inherit);
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--ink, #3d2c1e);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 150ms ease;
+  border-radius: 20px;
+  font-size: 32px;
 }
 
-.gn-key:active:not(:disabled) {
-  transform: scale(0.92);
-}
-
-.gn-key:disabled {
-  opacity: 0.4;
-  cursor: default;
+.gn-key--del {
+  --c: var(--clay-coral);
 }
 
 .gn-key--ok {
-  background: #b8e6b0;
+  --c: var(--clay-green);
+}
+
+/* Rien à effacer ni à valider : la touche s'aplatit et pâlit. */
+.gn-key--del:disabled,
+.gn-key--ok:disabled {
+  --d: 2px;
+  opacity: 0.6;
+  filter: saturate(0.6);
+}
+
+.gn-key__del-icon {
+  width: 40px;
+  overflow: visible;
+}
+
+.gn-key__del-shape {
+  fill: var(--cream);
+  stroke: var(--cream);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.gn-key__del-cross {
+  stroke: #8a3324;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+/* Petit écran : la réglette et l'indice se serrent pour que les touches restent entières. */
+@media (max-height: 700px) {
+  .gn-view {
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  .gn-stage {
+    gap: 9px;
+  }
+
+  .gn-line {
+    padding: 9px 10px 5px;
+  }
+
+  .gn-line__track {
+    height: 72px;
+  }
+
+  .gn-line__ends {
+    margin-top: 5px;
+  }
+
+  .gn-feedback {
+    height: 66px;
+  }
+
+  .gn-token {
+    --d: 5px;
+    width: 62px;
+    height: 62px;
+    font-size: 38px;
+  }
+
+  .gn-arrow {
+    width: 42px;
+  }
+
+  .gn-feedback__text {
+    flex-direction: row;
+    gap: 10px;
+    height: 60px;
+  }
+
+  .gn-feedback__num {
+    font-size: 32px;
+  }
+
+  .gn-feedback__word {
+    font-size: 23px;
+  }
+
+  .gn-pips {
+    padding: 4px 10px;
+    gap: 5px;
+  }
+
+  .gn-pip {
+    width: 10px;
+    height: 10px;
+  }
+
+  .gn-tiles,
+  .gn-keypad {
+    padding-block: 10px 14px;
+  }
+
+  .gn-keypad {
+    gap: 9px;
+  }
+
+  .gn-keypad__grid {
+    gap: 9px 10px;
+  }
 }
 
 @keyframes gn-pop {
@@ -297,11 +487,24 @@
 
 @keyframes gn-drop {
   0% {
-    transform: translateY(-14px);
+    transform: translateY(-16px);
     opacity: 0;
   }
   100% {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-feedback,
+  .gn-mark--last,
+  .gn-tile--found {
+    animation: none;
+  }
+
+  .gn-line__zone,
+  .gn-flag {
+    transition: none;
   }
 }
