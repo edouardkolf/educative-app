@@ -71,9 +71,11 @@ export interface GardenProps {
   fresh: ReadonlySet<number>;
   /** Le dernier coloriage terminé, à la taille de la toile du chevalet. */
   painting?: (sizePx: number) => ComponentChildren;
+  /** La feuille de dessin libre, à la taille de la feuille pendue au fil. */
+  sketch?: (widthPx: number, heightPx: number) => ComponentChildren;
 }
 
-export function Garden({ games, map, school: adventure, plants, fresh, painting }: GardenProps) {
+export function Garden({ games, map, school: adventure, plants, fresh, painting, sketch }: GardenProps) {
   const { ref, box } = useBox();
   const places = assignPlaces(games.map((g) => g.id)) ?? {};
   const fit = box ? fitScene(box.width, box.height) : null;
@@ -103,8 +105,11 @@ export function Garden({ games, map, school: adventure, plants, fresh, painting 
             const corps = touchBox(sprite, at);
             // La cabane et son enseigne ne font qu'un seul endroit : on apprend à la cabane.
             const zone = place === 'enseigne' ? union(corps, touchBox('cabane', SPOTS.cabane)) : corps;
-            const toile = sprite === 'coloring' ? SPRITES.coloring!.toile : undefined;
-            const sheet = toile ? Math.min(toile[2]!, toile[3]!) - 4 : 0;
+            const toile = SPRITES[sprite]!.toile;
+            // Le coloriage est carré, la feuille de dessin remplit la sienne.
+            const side = toile ? Math.min(toile[2]!, toile[3]!) - 4 : 0;
+            const [sheetW, sheetH] = toile && sprite === 'drawing' ? [toile[2]!, toile[3]!] : [side, side];
+            const sheet = sprite === 'drawing' ? sketch?.(sheetW, sheetH) : painting?.(side);
             return (
               <button key={place} type="button" class="garden-place" data-testid={'testId' in game ? game.testId : `hub-tile-${game.id}`} data-place={place} data-state={game.state} data-world={game === adventure ? map.world : undefined}
                 aria-label={game.label} onClick={game.onOpen}
@@ -112,9 +117,9 @@ export function Garden({ games, map, school: adventure, plants, fresh, painting 
                 {place === 'enseigne' && <Picture name="cabane" at={SPOTS.cabane} from={zone} class="garden-img--still" />}
                 <span class="garden-hop" style={{ transformOrigin: `${at[0] - zone[0]}px ${at[1] - zone[1]}px` }}>
                   <Picture name={sprite} at={at} from={zone} class="garden-img--still" />
-                  {toile && painting && (
-                    <span class="garden-canvas" style={{ left: at[0] + toile[0]! + (toile[2]! - sheet) / 2 - zone[0], top: at[1] + toile[1]! + (toile[3]! - sheet) / 2 - zone[1], width: sheet, height: sheet }}>
-                      {painting(sheet)}
+                  {toile && sheet && (
+                    <span class="garden-canvas" style={{ left: at[0] + toile[0]! + (toile[2]! - sheetW) / 2 - zone[0], top: at[1] + toile[1]! + (toile[3]! - sheetH) / 2 - zone[1], width: sheetW, height: sheetH }}>
+                      {sheet}
                     </span>
                   )}
                 </span>

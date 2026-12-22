@@ -1,10 +1,13 @@
-// Ce que le jardin garde de l'enfant : mots sus ou niveaux de lecture gagnés (potager), dernier coloriage (chevalet).
+// Ce que le jardin garde de l'enfant : mots sus ou niveaux de lecture gagnés (potager), dernier coloriage (chevalet),
+// dernier dessin (fil à linge).
 // Tout se déduit de l'historique des parties : le hub n'écrit jamais en base (HUB.md §3, règle 4).
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GameId } from '../../games';
 import { findDrawing } from '../../games/coloring/catalog';
 import { DrawingView } from '../../games/coloring/DrawingView';
+import { currentSheet } from '../../games/drawing/gallery';
+import { SketchPreview } from '../../games/drawing/SketchPreview';
 import { LEVELS, levelProgress } from '../../games/reading/levels';
 import { computeProgress } from '../../games/words/progress';
 import type { ColoringRecord } from '../../storage/colorings';
@@ -39,6 +42,7 @@ export interface GardenMemory {
   plants: Plant[];
   fresh: ReadonlySet<number>;
   painting?: (sizePx: number) => ComponentChildren;
+  sketch?: (widthPx: number, heightPx: number) => ComponentChildren;
 }
 
 const EMPTY: GardenMemory = { plants: [], fresh: new Set() };
@@ -64,9 +68,11 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
       const last = games.includes('coloring')
         ? (await listColorings(profile.id)).filter((r) => r.status === 'completed' && findDrawing(r.drawingId)).at(-1)
         : undefined;
+      const ops = games.includes('drawing') ? ((await currentSheet(profile.id))?.ops ?? []) : [];
+      const sketch: GardenMemory['sketch'] = (w, h) => <SketchPreview ops={ops} width={w} height={h} />;
       if (cancelled) return;
       const fresh = grownSinceLastVisit(profile.id, plants);
-      setMemory({ plants, fresh, painting: last && ((size) => <Painting record={last} size={size} />) });
+      setMemory({ plants, fresh, sketch, painting: last && ((size) => <Painting record={last} size={size} />) });
       if (fresh.size > 0) chime = setTimeout(playStar, 700);
     })().catch((err) => console.warn('Jardin : historique illisible', err)); // le jardin reste jouable sans ses fleurs
     return () => {

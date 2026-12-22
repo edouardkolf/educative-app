@@ -80,6 +80,40 @@ def chevalet():
     v=lambda t:np.array([.36+.62*t,-.70+.26*t,.045]); jonc(b,[v(0),v(.55)],[.022,.032],'#e0a55e'); b.tube([v(.55),v(.72)],[.036,.040],'#cfd5dd',16); b.tube([v(t) for t in(.72,.80,.90,1.0,1.06)],[.040,.052,.046,.026,.003],'#ee453d',16)
     prisme(b,tache(.13,.085,1.),(1.10,-.42,.004),np.eye(3),.02,'#ee453d'); touffe(b,.9,-.75,.8)
     b.toile=[q(sx*TOILE[0]/2,-.045,1.10+sz*TOILE[1]/2) for sx,sz in((-1,1),(1,1),(1,-1),(-1,-1))]; return b,
+# ---------- dessin libre : une feuille pendue à un fil ----------
+FEUILLE=(1.14,1.10,.80)   # la feuille : largeur, hauteur, hauteur du centre
+def crayon(b, p, d, c, l=.50, r=.062):
+    p, d = np.array(p, float), norm(np.array(d, float))
+    b.tube([p, p + d * l], [r, r], c, 18)
+    b.tube([p + d * l, p + d * (l + .10)], [r, r * .42], '#f3d3a2', 18)
+    b.tube([p + d * (l + .10), p + d * (l + .15)], [r * .42, .004], c, 14)
+def dessin():
+    b = B(); L, H, Z = FEUILLE
+    R = rotm(-.34, 0, 0)
+    q = lambda x, y, z: R @ np.array([x, y, z])
+    haut = Z + H / 2 + .07
+    for s in (-1, 1):
+        jonc(b, [q(s * .80, .04, -.05), q(s * .80, .04, haut + .12)], .062, BOIS2)
+        b.ball(q(s * .80, .04, haut + .15), .088, '#ee453d' if s < 0 else '#ffc928', 4)
+        touffe(b, s * .80, -.10, 1.0)
+        touffe(b, s * .70, -.04, .7)
+    b.tube([q(x, .0, haut - .035 * (1 - (x / .80) ** 2)) for x in np.linspace(-.80, .80, 24)], .016, '#f4ead2', 10)
+    b.box(q(0, .0, Z), (L, .035, H), '#fffdf6', R, r=.016)
+    for x, c in ((-.40, '#3f8fe0'), (.40, '#46b35a')):   # pinces à linge
+        for k in (-1, 1):
+            b.box(q(x + k * .028, -.045, haut - .045), (.05, .075, .20), c, R @ rotm(0, k * .10, 0), r=.018)
+    # pot de crayons, au pied du poteau de droite
+    x, y = .62, -.22
+    b.tube([(x, y, -.02), (x, y, .27)], [.165, .195], '#8a6be0', 32, False)
+    anneau(b, (x, y, .27), .193, .024, '#a48bf0')
+    b.tube([(x, y, .20), (x, y, .21)], [.17, .17], '#4a3590', 28)
+    for dx, dy, c in ((-.075, .02, '#ee453d'), (.0, .06, '#ffc928'), (.085, .01, '#3f8fe0'), (.01, -.06, '#46b35a')):
+        crayon(b, (x + dx * .6, y + dy * .6, .10), (dx * 1.5, dy * .8, .5), c, .34)
+    crayon(b, (-.66, -.30, .06), (1, .22, .0), '#ff7eb6', .40)
+    touffe(b, .84, -.24, .7)
+    # la place du vrai dessin : la feuille, sous les pinces
+    b.toile = [q(sx * (L / 2 - .05), -.02, z) for sx, z in ((-1, Z + H / 2 - .13), (1, Z + H / 2 - .13), (1, Z - H / 2 + .05), (-1, Z - H / 2 + .05))]
+    return b,
 # ---------- robot ----------
 def robot():
     b=B(); g=B(); c,c2,cl,no='#3f9bec','#2c78c6','#f3f7fc','#1d2a44'

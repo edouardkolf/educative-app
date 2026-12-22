@@ -14,11 +14,12 @@ Un décor vide (`decor.webp`) et des objets détachés posés dessus. Un jeu gar
 | `est` | labyrinthe de haies | morpion de pierre |
 | `ouest` | chevalet : coloriage | fleur en pot : pendu |
 | `centre` | robot | robot |
+| `est2` | feuille pendue à un fil : dessin libre | la même, si le parent ajoute le jeu |
 | `sudouest` | nappe et cartes : memory | coffre à cadenas : code secret |
 | `sudest` | trois lapins : ranger | hibou : devine le nombre |
 
 - Jeu masqué par le parent : un buisson ou des fleurs prennent sa place.
-- Plus de six jeux affichés : le hub revient aux tuiles.
+- Plus de six jeux affichés, dessin non compté : le hub revient aux tuiles. `est2` est trop étroite pour un autre jeu.
 
 ## 2. Ce que le jardin garde
 
@@ -27,6 +28,7 @@ Un décor vide (`decor.webp`) et des objets détachés posés dessus. Un jeu gar
   plante. Maternelle : une fleur par niveau de lecture gagné (les 40 premiers) ;
   le niveau en cours est une pousse, puis un bouton dès qu'il a été essayé.
 - **Chevalet** : le dernier coloriage terminé.
+- **Fil à linge** : le dernier dessin libre, cadré sur ce qui est dessiné ; un exemple s'il n'y en a aucun.
 - Une plante qui a grandi depuis la dernière visite pousse à l'arrivée, avec un tintement. Le hub n'écrit rien en base ; ce que
   l'enfant avait vu est noté en `localStorage` (`jardin-vu:<profil>`).
 

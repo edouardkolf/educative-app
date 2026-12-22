@@ -61,7 +61,7 @@
 /* Chacun son tour, un objet se tasse et se redresse : « tu peux me toucher », sans rien écrire. */
 .garden-hop,
 .garden-place > .garden-img:not(.garden-img--still) {
-  animation: garden-hop 9.8s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
+  animation: garden-hop 11.2s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
 }
 
 .garden-place:active .garden-hop,

@@ -19,6 +19,12 @@ export type IconName =
   | 'speaker-off'
   | 'check'
   | 'back'
+  // Dessin libre
+  | 'undo'
+  | 'eraser'
+  | 'stamp'
+  | 'sheet'
+  | 'gallery'
   // Espace parent
   | 'children'
   | 'folder'

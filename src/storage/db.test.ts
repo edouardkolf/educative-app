@@ -117,11 +117,28 @@ describe('db : mises à niveau v1 → v4 (docs/specs/HUB.md §8.1, MORPION-PENDU
     v4.close();
 
     const v5 = await getDB();
-    expect(v5.version).toBe(5);
     expect(v5.objectStoreNames.contains('readings')).toBe(true);
     expect(await v5.get('puzzles', 'z1')).toMatchObject({ id: 'z1' });
     expect(await v5.getAll('readings')).toEqual([]);
     expect(await v5.getAllFromIndex('readings', 'profileId', 'p1')).toEqual([]);
+  });
+
+  it('une base v5 avec une séance de lecture, ouverte en v6, la garde et gagne le store des dessins', async () => {
+    const v5 = await openDB(DB_NAME, 5, {
+      upgrade(db) {
+        db.createObjectStore('profiles', { keyPath: 'id' });
+        db.createObjectStore('settings');
+        db.createObjectStore('readings', { keyPath: 'id' }).createIndex('profileId', 'profileId');
+      },
+    });
+    await v5.put('readings', { id: 'r1', profileId: 'p1' });
+    v5.close();
+
+    const v6 = await getDB();
+    expect(v6.version).toBe(6);
+    expect(await v6.get('readings', 'r1')).toMatchObject({ id: 'r1' });
+    expect(await v6.getAll('sketches')).toEqual([]);
+    expect([...v6.transaction('sketches').store.indexNames]).toEqual(['byDate', 'profileId']);
   });
 
   it('une promesse échouée n\'est jamais mise en cache : un nouvel essai reste possible', async () => {

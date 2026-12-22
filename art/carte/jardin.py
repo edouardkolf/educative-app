@@ -10,11 +10,11 @@ def spline(P,n=60):
         t=np.linspace(0,1,n,endpoint=False)[:,None]; a,b,c,d=Q[i-1:i+3]; o.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t**2+(3*b-a-3*c+d)*t**3))
     return np.concatenate(o)
 M.S=spline(K)
-LIEUX=dict(cabane=(104,290),enseigne=(74,358),carte=(332,222),est=(318,408),ouest=(88,500),centre=(214,540),sudouest=(92,628),sudest=(322,642))
+LIEUX=dict(cabane=(104,290),enseigne=(74,358),carte=(332,222),est=(318,408),ouest=(88,500),centre=(214,540),sudouest=(92,628),sudest=(322,642),est2=(314,542))   # est2 : juste devant le robot, dont l'ombre passe derrière la feuille
 POT=dict(x0=30,x1=382,y0=704,y1=806,cols=10,rangs=4)
 TROUS=[(POT['x0']+20+(POT['x1']-POT['x0']-40)*((k//5%2)*5+k%5)/9,POT['y0']+17+(POT['y1']-POT['y0']-37)*(k//10)/3) for k in range(40)]   # 8 séries de 5, deux par rang
 OBJ={
- 'cabane':(house,'cabane',1.10),'carte':(J.carte,'carte',1.06),'maze':(J.labyrinthe,'est',.88),'tictactoe':(J.morpion,'est',.92),'coloring':(J.chevalet,'ouest',1.12),'hangman':(J.pendu,'ouest',1.12),'robot':(J.robot,'centre',1.15),
+ 'cabane':(house,'cabane',1.10),'carte':(J.carte,'carte',1.06),'maze':(J.labyrinthe,'est',.88),'tictactoe':(J.morpion,'est',.92),'coloring':(J.chevalet,'ouest',1.12),'drawing':(J.dessin,'est2',.98),'hangman':(J.pendu,'ouest',1.12),'robot':(J.robot,'centre',1.15),
  'memory':(J.memory,'sudouest',1.02),'code-breaker':(J.coffre,'sudouest',1.05),'order':(J.ranger,'sudest',1.08),'guess-number':(J.devine,'sudest',1.08),'words':(J.ardoise,'enseigne',.95),'reading':(J.livre,'enseigne',.92)}
 seul=opt('seul',''); seul=seul.split(',') if seul else None; veut=lambda n:seul is None or n in seul
 SOL=[]
@@ -41,7 +41,7 @@ def decor():
     for y in(a[1]+.1,c[1]-.1): b.box(((a[0]+c[0])/2,y,.08),(Lx+.42,.16,.26),'#c58a50',r=.05,jit=.14)
     for x in(a[0]-.1,c[0]+.1): b.box((x,(a[1]+c[1])/2,.08),(.16,Ly+.2,.26),'#b97b45',r=.05,jit=.14)
     put(b.mesh('cadre',M.MAT))
-    pris.clear(); pris.extend([(x,y-18,64) for k,(x,y) in LIEUX.items() if k!='centre']); pris.extend([(104,220,74),(104,150,80),(214,525,46)]); pris.extend([(x,755,62) for x in range(40,400,45)])
+    pris.clear(); pris.extend([(x,y-18,64) for k,(x,y) in LIEUX.items() if k not in('centre','est2')]); pris.extend([(104,220,74),(104,150,80),(214,525,46)]); pris.extend([(x,755,62) for x in range(40,400,45)])
     def seme(L,n,rad,s0,s1,cond,rz=6.28):
         c=0
         for _ in range(n*80):
@@ -73,7 +73,7 @@ def detache(nom,parts,x,y,s,g=(95,185,125,45),rz=0):
 for n,(fn,l,s) in OBJ.items():
     if not veut(n): continue
     p=fn(); x,y=(140,500); detache(n,p,x,y,s,(139,260,265,95))
-    if n=='coloring':
+    if n in('coloring','drawing'):
         c=[np.array(q)*s for q in p[0].toile]; px=[(q[0]*U,-(q[1]*SE+q[2]*CE)*U) for q in c]; info['objets'][n]['toile']=[round(v,1) for v in(px[0][0],px[0][1],px[1][0]-px[0][0],px[3][1]-px[0][1])]
 FL=[J.plante(k) for k in range(8)]
 for n,p in [(f'fleur-{i}',q) for i,q in enumerate(FL)]+[('pousse',J.pousse()),('refermee',J.refermee())]+[(f'bouton-{i}',J.bouton(i)) for i in range(8)]:

@@ -297,6 +297,9 @@ export function ChildStats(props: { profileId: string }) {
     .flat()
     .reduce((sum, r) => sum + r.activeMs, 0);
 
+  // Le dessin libre n'a pas de parties : son temps vient de l'usage par activité.
+  const drawingMs = usageDays.reduce((sum, day) => sum + (day.activitySeconds?.drawing ?? 0), 0) * 1000;
+
   const activityTime = summarizeActivityTime(usageDays, dayKey());
   const visibleGames = new Set(visibleGameIds(profile));
   // Lignes du tableau : la carte, puis les jeux visibles ou joués cette semaine, l'accueil, le total.
@@ -305,8 +308,9 @@ export function ChildStats(props: { profileId: string }) {
   ).map((game) => game.id);
   const activityRowIds = ['map', ...activityGameIds, 'hub', 'total'];
 
-  // Une section par jeu visible ou ayant au moins une partie (arbitrage A7/A8, HUB.md §6.4).
+  // Une section par jeu visible ou ayant au moins une partie, s'il en enregistre (arbitrage A7/A8, HUB.md §6.4).
   const gameSections = GAMES.flatMap((game) => {
+    if (!game.store) return [];
     const records: readonly GameRecordBase[] = recordsByGame[game.id] ?? [];
     if (!visibleGames.has(game.id) && records.length === 0) return [];
     return [{ game, records }];
@@ -335,7 +339,7 @@ export function ChildStats(props: { profileId: string }) {
           <span className="pa-stat__label">Réussite au 1er coup</span>
         </div>
         <div className="pa-stat">
-          <span className="pa-stat__value">{formatDuration(summary.playTimeMs + freeGamesActiveMs)}</span>
+          <span className="pa-stat__value">{formatDuration(summary.playTimeMs + freeGamesActiveMs + drawingMs)}</span>
           <span className="pa-stat__label">Temps de jeu total</span>
         </div>
       </section>

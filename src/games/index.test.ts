@@ -5,7 +5,7 @@ import type { GameDefinition } from './index';
 
 describe('defaultGameIds', () => {
   it("'ms' donne le coloriage, la lecture (juste après) et les jeux de logique", () => {
-    expect(defaultGameIds('ms')).toEqual(['coloring', 'reading', 'robot', 'memory', 'order', 'maze']);
+    expect(defaultGameIds('ms')).toEqual(['coloring', 'drawing', 'reading', 'robot', 'memory', 'order', 'maze']);
   });
 
   it("'ce1' donne les mots invariables, le morpion, le pendu et les jeux de logique", () => {
@@ -13,7 +13,7 @@ describe('defaultGameIds', () => {
   });
 
   it('un parcours inconnu se replie sur le premier parcours (ms)', () => {
-    expect(defaultGameIds('inconnu')).toEqual(['coloring', 'reading', 'robot', 'memory', 'order', 'maze']);
+    expect(defaultGameIds('inconnu')).toEqual(['coloring', 'drawing', 'reading', 'robot', 'memory', 'order', 'maze']);
   });
 });
 
@@ -29,6 +29,7 @@ describe('visibleGameIds', () => {
     ]);
     expect(visibleGameIds({ trackId: 'ms', games: undefined })).toEqual([
       'coloring',
+      'drawing',
       'reading',
       'robot',
       'memory',

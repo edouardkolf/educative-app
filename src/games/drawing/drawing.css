@@ -1,0 +1,262 @@
+/* Dessin libre (docs/specs/DESSIN.md §2). Sans texte ni défilement : la feuille prend toute la place restante. */
+
+.screen.drw-screen {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px)
+    calc(env(safe-area-inset-bottom, 0px) + 18px) calc(env(safe-area-inset-left, 0px) + 12px);
+}
+
+.drw-bar,
+.drw-tools {
+  display: flex;
+  align-items: center;
+}
+
+.drw-bar {
+  flex: none;
+  justify-content: space-between;
+}
+
+.drw-tools {
+  gap: 10px;
+}
+
+.drw-round {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drw-round:disabled {
+  opacity: 0.4;
+}
+
+/* Le dessin vient d'y être rangé : le bouton le dit. */
+.drw-round[data-bump='1'] {
+  animation: drw-bump-a 520ms ease-out 120ms;
+}
+.drw-round[data-bump='0'] {
+  animation: drw-bump-b 520ms ease-out 120ms;
+}
+@keyframes drw-bump-a {
+  35% {
+    transform: scale(1.28);
+  }
+}
+@keyframes drw-bump-b {
+  35% {
+    transform: scale(1.28);
+  }
+}
+
+/* Sous la galerie, la feuille garde sa taille : son canvas n'est ni vidé ni redimensionné. */
+.drw-sheet[hidden],
+.drw-tray[hidden] {
+  visibility: hidden;
+}
+.drw-sheet[hidden] {
+  display: block;
+}
+
+/* ---------- La galerie ---------- */
+
+.drw-gallery {
+  position: absolute;
+  z-index: 1;
+  inset: calc(env(safe-area-inset-top, 0px) + 82px) calc(env(safe-area-inset-right, 0px) + 14px)
+    calc(env(safe-area-inset-bottom, 0px) + 18px) calc(env(safe-area-inset-left, 0px) + 14px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drw-ropes {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Un rang : le fil passe d'un bord à l'autre de l'écran, les feuilles y pendent. */
+.drw-rope {
+  position: relative;
+  display: flex;
+  gap: 14px;
+}
+
+.drw-rope::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: -14px;
+  right: -14px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(#fff8e4, #dcc594);
+  box-shadow: 0 3px 4px rgba(52, 36, 10, 0.32);
+}
+
+.drw-slot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 14px;
+}
+
+.drw-hung {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: #fffefb;
+  box-shadow:
+    0 3px 0 #d6c097,
+    0 8px 11px rgba(52, 36, 10, 0.34);
+  rotate: -1.5deg;
+  transform-origin: 50% 0;
+  transition: transform 110ms ease;
+}
+
+.drw-slot:nth-child(2) .drw-hung {
+  rotate: 1deg;
+}
+.drw-slot:nth-child(3) .drw-hung {
+  rotate: -0.5deg;
+}
+
+.drw-hung:active {
+  transform: scale(0.95);
+}
+
+/* Les deux pinces à linge. */
+.drw-hung::before,
+.drw-hung::after {
+  --pin: #3f8fe0;
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: 14%;
+  width: 9px;
+  height: 21px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pin) 55%, #fff), var(--pin) 60%);
+  box-shadow: 0 2px 3px rgba(52, 36, 10, 0.35);
+}
+.drw-hung::after {
+  --pin: #46b35a;
+  left: auto;
+  right: 14%;
+}
+
+.drw-pages {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 6px;
+}
+
+.drw-pages .icon-button:last-child .icon {
+  rotate: 180deg;
+}
+
+/* ---------- La feuille ---------- */
+
+.drw-sheet {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 14px;
+  background: #fffefb;
+  box-shadow:
+    0 4px 0 #d6c097,
+    0 9px 13px rgba(52, 36, 10, 0.36);
+}
+
+/* Feuille neuve : elle arrive par le haut. Deux noms pour que l'animation rejoue à chaque fois. */
+.drw-sheet[data-fresh='1'] {
+  animation: drw-fresh-a 320ms ease-out;
+}
+.drw-sheet[data-fresh='0'] {
+  animation: drw-fresh-b 320ms ease-out;
+}
+
+@keyframes drw-fresh-a {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-2deg);
+  }
+}
+@keyframes drw-fresh-b {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-2deg);
+  }
+}
+
+.drw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  touch-action: none;
+}
+
+.drw-held {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ---------- Le plateau : 5 × 2 ---------- */
+
+.drw-tray {
+  flex: none;
+  align-self: center;
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px 10px;
+  padding: 12px 12px 18px;
+}
+
+.drw-cell {
+  --d: 5px;
+  height: clamp(54px, 8.4dvh, 72px);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+}
+
+.drw-cell--flip {
+  --c: #d9ccff;
+}
+
+/* Choisi : enfoncé et cerclé. */
+.drw-cell[aria-pressed='true'],
+.drw-round[aria-pressed='true'] {
+  --d: 2px;
+  transform: translateY(3px);
+  outline: 5px solid #fff;
+  outline-offset: 0;
+}
+
+/* Sur un bouton clair, un cercle blanc ne se verrait pas. */
+.drw-cell:not(.drw-cell--ink)[aria-pressed='true'],
+.drw-round[aria-pressed='true'] {
+  --c: #ffe08a;
+  outline-color: #ff9d1e;
+}

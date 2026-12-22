@@ -64,7 +64,7 @@ async function longPressClock(page: Page, locator: ReturnType<Page['getByTestId'
 
 // ==================== 1. Hub d'une enfant MS : carte, coloriage, lecture, robot, memory, ranger, labyrinthe ====================
 
-test('hub MS : carte, coloriage, lecture, robot, memory, ranger et labyrinthe (pas de code secret), sans texte visible, sans cadenas', async ({ page }) => {
+test('hub MS : carte, coloriage, dessin, lecture, robot, memory, ranger et labyrinthe (pas de code secret), sans texte visible, sans cadenas', async ({ page }) => {
   await onboardWithChild(page, 'Alice');
   await chooseProfile(page, 'Alice');
 
@@ -74,8 +74,8 @@ test('hub MS : carte, coloriage, lecture, robot, memory, ranger et labyrinthe (p
   await expect(hub.getByTestId('hub-tile-coloring')).toBeVisible();
   await expect(hub.getByTestId('hub-tile-words')).toHaveCount(0);
   await expect(hub.getByTestId('hub-tile-code-breaker')).toHaveCount(0);
-  for (const id of ['reading', 'robot', 'memory', 'order', 'maze']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
-  await expect(hub.locator('.garden-place')).toHaveCount(7);
+  for (const id of ['drawing', 'reading', 'robot', 'memory', 'order', 'maze']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
+  await expect(hub.locator('.garden-place')).toHaveCount(8);
   await expect(hub.getByTestId('hub-tile-reading')).toHaveAttribute('data-place', 'enseigne'); // à la cabane
   await expect(page.getByTestId('parent-access')).toHaveCount(0);
   await expect(hub).toHaveText(''); // aucun texte visible (règle 2, HUB.md §3)

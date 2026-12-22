@@ -35,6 +35,7 @@ src/
   games/                     ← jeux libres hors parcours : registre (index.ts), fin douce partagée (useSoftEnd)
     dictation/               ← dictée quotidienne (CE1) : séries, tirage, machine d'état, clavier, écran, stats
     coloring/                ← coloriage magique (MS) : catalogue de dessins, récipient, paliers, écran, stats
+    drawing/                 ← dessin libre (MS) : gestes, peinture sur canvas, écran, galerie (docs/specs/DESSIN.md)
     tictactoe/               ← morpion (CE1) : contre le téléphone ou à deux (docs/specs/MORPION-PENDU.md)
     hangman/                 ← pendu (CE1) : 114 mots avec indice, fleur à pétales (docs/specs/MORPION-PENDU.md)
     reading/                 ← « J'apprends à lire » (MS) : parcours de niveaux (levels.ts), 8 jeux, logique pure, écran, stats (docs/specs/LECTURE.md)
@@ -112,6 +113,7 @@ Le conteneur de manche porte `data-answer` (utile aux tests e2e, invisible pour 
 | `dictations` | `id` (index `profileId`) | une dictée : série, graine du tirage, mots prévus, un item par mot validé (saisie, juste du premier coup, réécoutes, durées) |
 | `colorings` | `id` (index `profileId`) | une séance sur un dessin : dessin, palier, couleurs et légende figées, essais de peinture ; `resumedFrom` relie la reprise d'un dessin à la séance précédente |
 | `readings` | `id` (index `profileId`) | une séance de lecture : étape, questions prévues, item nouveau, démonstrations vues, une ligne par première tentative (jeu, cible, juste, choix faux, relance) |
+| `sketches` | `id` (index `profileId`, `[profileId, updatedAt]`) | un dessin libre : ses gestes, la hauteur de sa feuille, sa date |
 
 - Base en **version 2** (`src/storage/db.ts`) : la montée v1 → v2 crée les deux stores de jeu, vides ; rien n'est migré.
 - Les parties de jeu partagent un socle (`GameRecordBase`, `src/storage/game-records.ts`) : même statut et même raison
@@ -125,6 +127,8 @@ Le conteneur de manche porte `data-answer` (utile aux tests e2e, invisible pour 
 - **IndexedDB v5 / export v5** : store `readings` (« J'apprends à lire », docs/specs/LECTURE.md §7), créé par
   `if (oldVersion < 5)`. L'import accepte v1 à v5 (`readings` absent avant v5 = vide). Réglage parent :
   `gameSettings.reading = { startStage? }`.
+- **IndexedDB v6 / export v6** : store `sketches`, les dessins de l'enfant (docs/specs/DESSIN.md §4), créé par
+  `if (oldVersion < 6)`. Ce n'est pas un store de parties. L'import accepte v1 à v6.
 
 ### Le jeu `reading`
 
