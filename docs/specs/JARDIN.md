@@ -36,5 +36,12 @@ Un décor vide (`decor.webp`) et des objets détachés posés dessus. Un jeu gar
 
 ## 4. Refaire les images
 
-`cd art/carte && python3 jardin.py --sortie=/tmp/jardin && python3 jardin_images.py /tmp/jardin ../../src/screens/hub/jardin`
-(environ 8 minutes ; `--seul=robot,fleurs` pour une partie). Essai seul : `npm run preview:hub -- /tmp/essai`.
+```bash
+pip install bpy opencv-python-headless pillow numpy fonttools brotli skia-pathops
+cd art/carte && python3 police.py /tmp/fredoka.ttf      # les lettres en relief, dans la police de l'app
+python3 jardin.py --sortie=/tmp/jardin [--pct=50 --spp=12] [--seul=robot,fleurs]   # pleine qualité : environ 20 min
+python3 jardin_images.py /tmp/jardin ../../src/screens/hub/jardin
+```
+
+Les objets sont dans `objets_jardin.py`, les formes de base soignées (arrondis, bois, pétales) dans `formes.py`.
+Essai seul : `npm run preview:hub -- /tmp/essai`.
