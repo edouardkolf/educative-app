@@ -91,7 +91,7 @@ export function CodeMark({ zoneId, target, tier, symbol, xPct, yPct, visualPx, h
       style={{ left: `${xPct}%`, top: `${yPct}%`, width: `${HIT_PX}px`, height: `${HIT_PX}px` }}
       onClick={onTap}
     >
-      <span class="clr-code__visual" style={{ width: `${visualPx}px`, height: `${visualPx}px` }} aria-hidden="true">
+      <span class="clr-code__visual" style={{ width: `${visualPx}px`, height: `${visualPx}px`, fontSize: `${visualPx * 0.95}px` }} aria-hidden="true">
         {tier === 1 && <TargetDrop color={COLOR_HEX[target]} />}
         {tier === 2 && (
           <Emoji char={OBJECT_FOR_COLOR[target]} class={hinted ? undefined : 'clr-code__gray'} />

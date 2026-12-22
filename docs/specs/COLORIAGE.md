@@ -21,8 +21,7 @@ et « elle adore aussi les formes qui assemblées font la fusée, le château, e
 1. Le petit récipient est l'Erlenmeyer du labo, avec les trois mêmes fioles : le geste appris au labo sert tel quel.
    La peinture reste dans le récipient. Une 3e fiole le rince et recommence ; taper le récipient le rince aussi.
 2. Le code magique a 4 paliers, franchis automatiquement : goutte, objet gris, formes avec légende, dé avec légende.
-   Le nombre de cases à lire augmente en même temps : environ 6, puis 10, puis 14. Le dessin, lui, est complet à tous
-   les niveaux (§3.7).
+   Le dessin est le même à tous les paliers, avec toutes ses cases (§3.7).
 3. 18 dessins depuis la refonte du 22/12/2026 (12 en V1), et 3 anciennes scènes archivées. Les couleurs des cases sont
    tirées par variante, et la légende change à chaque dessin.
 4. Un dessin peut s'étaler sur plusieurs séances : interrompu par la lune, il est repris tel quel, dans une nouvelle
@@ -43,8 +42,9 @@ Le picto coloriage du hub ouvre `#/coloring`. L'écran lit les coloriages de l'e
 
 ### 2.2 Écran de choix
 Barre du haut : un bouton maison (56 px, `data-testid="to-hub"`) vers le hub, un bouton frigo (56 px,
-`data-testid="coloring-fridge"`). Au centre, trois cartes d'au moins 128 px montrent la vignette du dessin au trait,
-sans codes, au niveau de détail du palier (`data-choice="pick-<id>"`). La carte de reprise montre ses cases peintes
+`data-testid="coloring-fridge"`). Trois feuilles encadrées de couleur remplissent l'écran (`sheet-sizes.ts`,
+128 px au moins) : la première en grand (reprise, sinon dessin préféré), les deux autres dessous ; en paysage, trois
+feuilles égales. Elles montrent le dessin au trait, sans codes, au niveau de détail du palier (`data-choice="pick-<id>"`). La carte de reprise montre ses cases peintes
 (`pick-resume`). Au tap, la carte grandit jusqu'à la place du dessin (300 ms, `playTap`), puis l'écran de peinture
 s'affiche. Aucun enregistrement n'est créé avant la première peinture posée.
 
@@ -100,7 +100,7 @@ chaque dessin :
 
 ### 2.5 Le frigo
 Le frigo s'ouvre par son bouton (picto dessiné `FridgeIcon`), depuis l'écran de choix ou de peinture. Il remplace
-l'écran : une porte de frigo, en grille 3 × 4 sans défilement, montre les 12 derniers dessins terminés, en couleurs,
+l'écran : une porte de frigo, en grille 3 × 4 de feuilles carrées sans défilement, montre les 12 derniers dessins terminés, en couleurs,
 chacun tenu par un aimant (`data-testid="fridge-item"`). Un tap sur un dessin l'agrandit et rejoue sa prise de vie
 (étape 2) ; un nouveau tap, ou le bouton frigo, ramène à l'écran précédent. Il n'y a ni texte ni nombre.
 Les dessins plus anciens restent dans les statistiques.
@@ -167,10 +167,10 @@ recette reste très pratiquée : 4 à 6 mélanges par dessin, 25 à 40 par séan
 
 | Palier | Code dans la case | Légende | Détail | Cases | Couleurs : min. distinctes / min. secondaires |
 |---|---|---|---|---|---|
-| 1 Goutte | goutte de la couleur cible (`TargetDrop`) | non | 1 | 6 à 9 | 3 / 1 |
-| 2 Objet | objet du labo en gris (🍎 🍌 🫐 🥕 🐸 🍇, `grayscale(1)`) : se souvenir de sa couleur | non | 2 | 9 à 13 | 4 / 2 |
-| 3 Formes | forme au trait parmi `SHAPES` : rond, carré, triangle, étoile, cœur, losange | symbole → goutte | 2 | 9 à 13 | 4 / 2 |
-| 4 Dé | constellation 1 à 6 (`dotPositions`, `count/generate.ts`) | constellation → goutte | 3 | 12 à 17 | 5 / 3 |
+| 1 Goutte | goutte de la couleur cible (`TargetDrop`) | non | 1 | 11 à 17 | 3 / 1 |
+| 2 Objet | objet du labo en gris (🍎 🍌 🫐 🥕 🐸 🍇, `grayscale(1)`) : se souvenir de sa couleur | non | 2 | 11 à 17 | 4 / 2 |
+| 3 Formes | forme au trait parmi `SHAPES` : rond, carré, triangle, étoile, cœur, losange | symbole → goutte | 2 | 11 à 17 | 4 / 2 |
+| 4 Dé | constellation 1 à 6 (`dotPositions`, `count/generate.ts`) | constellation → goutte | 3 | 11 à 17 | 5 / 3 |
 
 - Justification :
   - le palier 1 reprend exactement le labo, où la couleur à obtenir est montrée ;
@@ -223,17 +223,16 @@ recette reste très pratiquée : 4 à 6 mélanges par dessin, 25 à 40 par séan
 - Une **chaîne** est la suite des parties d'un même dessin, reliées par `resumedFrom`. Les indicateurs « par dessin »
   se calculent sur les chaînes (§5.4).
 
-### 3.7 Cases rattachées (refonte du 22/12/2026, `layers.ts`)
-Décision du PM : le dessin est le même à tous les niveaux ; seul change le nombre de codes à lire.
-- Une case a un niveau `detail` à partir duquel elle porte son propre code, et une case mère `with`. Sous ce niveau, elle
-  reste dessinée, sans code, et se peint avec sa mère : au niveau 1, peindre le cœur de la coquille révèle tout l'arc-en-ciel.
-- `detail: 4` : jamais de code (bec, pattes, tige). On les écrit avec `deco`.
-- Sa couleur est **déduite** (`colorsAt`) : celle de sa jumelle (`pair`), sinon la première de sa `palette` qu'aucune
-  voisine (`differentFrom`, dans les deux sens) ne porte. Rien n'est enregistré : les mêmes cibles donnent les mêmes couleurs.
-- Un tap sur une case rattachée vaut un tap sur sa mère (`ownersAt`, passé à `resolveTap`).
-- Limite connue : au niveau 1, l'enfant voit apparaître des couleurs qu'elle n'a pas mélangées.
-- **Anciens enregistrements** : une case du catalogue absente des `zones` d'un dessin terminé paraît peinte (`paintedAt`).
-  Un dessin du frigo fini avant une refonte n'a donc jamais de trou blanc.
+### 3.7 Un tap, une case, la couleur posée (décision du PM, 22/12/2026)
+Toute case dessinée porte son code, **à tous les niveaux**, et prend la couleur que l'enfant vient de préparer. Un essai du
+22/12 où les cases sans code se peignaient avec une voisine, dans une autre couleur, a été retiré : taper du rouge peignait
+trois cases, dont deux pas en rouge.
+- Le palier ne change donc plus que la lecture du code (goutte, objet, forme, dé). Un dessin a 11 à 17 cases dès le palier 1.
+- Seule exception, `deco` (`detail: 4`, `with`) : un morceau trop petit pour un code (bec, pattes, oreilles) se peint avec sa
+  case mère, **de la même couleur**. Un tap dessus vaut un tap sur la mère (`ownersAt`).
+- **Anciens enregistrements** : une case absente des `zones` d'un dessin terminé paraît peinte (`paintedAt`), d'une couleur
+  déduite (`colorsAt`). Un dessin du frigo fini avant une refonte n'a donc jamais de trou blanc.
+- `detail` 1 à 3 ne sert plus qu'aux dessins archivés.
 
 ## 4. Données et contenu
 
@@ -243,7 +242,7 @@ Le fichier fait foi. L'essentiel :
 export interface ZoneLayer {
   kind: 'zone'; id: string; // stable : clé des enregistrements
   shape: Primitive[]; clip?: Primitive[]; // découpe : rayure d'un poisson, étage d'une voile
-  detail: 1 | 2 | 3 | 4; with?: string; // cases rattachées (§3.7)
+  detail: 1 | 2 | 3 | 4; with?: string; // §3.7
   anchor: { x: number; y: number }; palette: Color[]; pair?: string; differentFrom?: string[];
   motif?: Motif[]; flat?: true; life?: LifeAnimation; // flat : grand fond, sans ombre
 }
@@ -262,13 +261,12 @@ Pourquoi des primitives plutôt que des chemins SVG libres : le test « point da
    calque plus haut ne le recouvre : le code est visible, et un tap sur le code touche la case.
 3. Deux ancres sont toujours à au moins `MIN_ANCHOR_GAP` unités l'une de l'autre. Ainsi, le disque tapable d'une case
    ne contient jamais le code d'une autre (cf. le test du constructeur où « la porte volait les taps »).
-4. Le nombre de cases est dans l'intervalle `ZONES_PER_DETAIL` du niveau.
+4. Un dessin proposé a 11 à 17 cases, à tous les niveaux (archivés : l'intervalle `ZONES_PER_DETAIL`).
 5. La `palette` est non vide, sans doublon et incluse dans `COLORS`. Les cases d'une même `pair` ont la même palette.
    `differentFrom` ne cite que des ids du dessin, et les couleurs naturelles le respectent.
 6. Pour chacun des 4 paliers et 40 graines, `assignColors` respecte le §3.5. Il produit au moins 6 affectations
    distinctes au niveau 1, et au moins 12 aux niveaux 2 et 3.
-7. Toute case rattachée remonte à une case qui porte un code dès le niveau 1 ; un dessin proposé n'a aucun calque absent
-   au niveau 1.
+7. Dans un dessin proposé, toute case porte un code dès le niveau 1, ou prend exactement la couleur de sa case mère (§3.7).
 8. En couleurs naturelles, couleurs déduites comprises, deux voisines de `differentFrom` ne se confondent jamais.
 
 La règle « chaque pièce du sujet est un rectangle, un rond ou un triangle du constructeur » est **abandonnée** (décision du
@@ -312,13 +310,13 @@ Modèle d'estimation, pour une enfant de 4 ans : 5 s par case, 3 s par mélange,
 
 | Palier | Cases | Mélanges | Durée d'un dessin | Dessins en 15 min |
 |---|---|---|---|---|
-| 1 | 6 à 9 | 3-4 | environ 1 min | environ 12 (mais le palier dure 3 dessins) |
-| 2 | 9 à 13 | 4-5 | environ 1,5 min | environ 9 |
-| 3 | 9 à 13 | 4-6 | environ 2 min | environ 7 |
+| 1 | 11 à 17 | 4-6 | environ 1,5 min | environ 9 |
+| 2 | 11 à 17 | 4-6 | environ 1,5 min | environ 9 |
+| 3 | 11 à 17 | 4-6 | environ 2 min | environ 7 |
 | 4 | 12 à 17 | 5-6 | 2,5 à 3 min | 5 ou 6 |
 
 Une enfant qui connaît ses recettes atteint le palier 4 vers la 2e séance : c'est là qu'elle joue longtemps. Le
-catalogue compte 18 dessins × 3 niveaux, soit 54 pages à colorier. Chaque page a au moins 12 variantes de
+catalogue compte 18 dessins. Chaque page a au moins 12 variantes de
 couleurs, sans répétition sur ses 5 derniers passages, et sa légende change à chaque fois. Au palier 4, avec 25
 dessins par semaine, un même dessin revient tous les 2 ou 3 jours, avec d'autres couleurs et une autre légende. Il
 faut environ 5 semaines pour épuiser 5 variantes par dessin. Le risque de lassitude vient des silhouettes, qui se

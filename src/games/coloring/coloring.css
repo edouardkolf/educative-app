@@ -79,7 +79,10 @@
 }
 
 .clr-code__visual {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1; /* l'objet gris du palier 2 prend toute la taille du code */
 }
 
 .clr-code__visual svg {

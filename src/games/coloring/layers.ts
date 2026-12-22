@@ -46,8 +46,8 @@ export function neighbours(zones: readonly ZoneLayer[], zone: ZoneLayer): string
 }
 
 /**
- * Couleur de chaque case dessinée : la cible enregistrée, sinon une couleur déduite, toujours la même pour
- * les mêmes cibles (celle de sa jumelle, ou la première de sa palette que ses voisines n'ont pas).
+ * Couleur de chaque case dessinée : la cible enregistrée ; pour une case rattachée, celle de sa mère ; pour une
+ * case sans cible (dessin fini avant une refonte), une couleur déduite, toujours la même (celle de sa jumelle, ou la première de sa palette que ses voisines n'ont pas).
  */
 export function colorsAt(
   drawing: Drawing,
@@ -61,8 +61,9 @@ export function colorsAt(
     const target = known.get(zone.id);
     if (target) colors.set(zone.id, target);
   }
+  const owners = ownersAt(drawing, detail);
   for (const zone of zones) {
-    if (colors.has(zone.id)) continue;
+    if (colors.has(zone.id) || owners.get(zone.id) !== zone.id) continue;
     const twin = zone.pair ? zones.find((z) => z.pair === zone.pair && colors.has(z.id)) : undefined;
     const taken = new Set(neighbours(zones, zone).map((id) => colors.get(id)));
     const color =
@@ -70,6 +71,11 @@ export function colorsAt(
       zone.palette.find((c) => !taken.has(c)) ??
       (zone.palette[0] as Color);
     colors.set(zone.id, color);
+  }
+  // Une case rattachée est un morceau de sa case mère : jamais une couleur que l'enfant n'a pas posée.
+  for (const zone of zones) {
+    const color = colors.get(owners.get(zone.id) ?? zone.id);
+    if (color) colors.set(zone.id, color);
   }
   return colors;
 }

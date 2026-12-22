@@ -88,16 +88,15 @@ export function zone(
   return { kind: 'zone', id, shape, anchor, detail, palette, ...options };
 }
 
-/** Détail coloré sans code (bec, pattes, tige) : il se peint toujours avec la case `mother`. */
+/** Morceau d'une case trop petit pour un code (bec, pattes, oreilles) : peint avec `mother`, de la même couleur. */
 export function deco(
   id: string,
   shape: Primitive[],
   mother: string,
-  color: Color,
   anchor: { x: number; y: number },
-  options: Omit<ZoneOptions, 'with'> = {},
+  options: Pick<ZoneOptions, 'life' | 'motif' | 'clip'> = {},
 ): ZoneLayer {
-  return { kind: 'zone', id, shape, anchor, detail: 4, palette: [color], with: mother, ...options };
+  return { kind: 'zone', id, shape, anchor, detail: 4, palette: [], with: mother, ...options };
 }
 
 /** Toutes les couleurs, la naturelle d'abord, sauf celles citées ensuite. */

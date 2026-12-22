@@ -28,24 +28,24 @@ export const tree: Drawing = {
           differentFrom: ['hill', 'foliage'], motif: [stripes(45, 84, 57, 98, 4, 0.9)],
         }),
         zone('foliage', [TREE], { x: 50, y: 34 }, 1, ['green', 'blue', 'red'], { differentFrom: ['hill', 'night-sky'], motif: [scales(8, 20, 92, 86, 6)] }),
-        zone('garland-top', [path('M14 40 C35 50 60 48 86 35 V48 C62 61 36 63 14 53 Z')], { x: 50, y: 52.7 }, 2, any('yellow', 'green'), {
-          clip: [TREE], with: 'foliage', differentFrom: ['foliage'], motif: [polka(28, 46, 74, 60, 6, 1.2, 'light')],
+        zone('garland-top', [path('M14 40 C35 50 60 48 86 35 V48 C62 61 36 63 14 53 Z')], { x: 50, y: 52.7 }, 1, any('yellow', 'green'), {
+          clip: [TREE], differentFrom: ['foliage'], motif: [polka(28, 46, 74, 60, 6, 1.2, 'light')],
         }),
-        zone('garland-low', [path('M4 62 C30 74 65 72 96 58 V72 C65 87 30 88 4 76 Z')], { x: 50, y: 76.3 }, 2, any('orange', 'green'), {
-          clip: [TREE], with: 'foliage', differentFrom: ['foliage', 'garland-top'], motif: [stripes(10, 60, 96, 90, 6, 1.6, 'light', -6)],
+        zone('garland-low', [path('M4 62 C30 74 65 72 96 58 V72 C65 87 30 88 4 76 Z')], { x: 50, y: 76.3 }, 1, any('orange', 'green'), {
+          clip: [TREE], differentFrom: ['foliage', 'garland-top'], motif: [stripes(10, 60, 96, 90, 6, 1.6, 'light', -6)],
         }),
         ink(TREE.kind === 'path' ? TREE.d : '', 1),
-        zone('bauble-l', [circle(33, 67, 7)], { x: 33, y: 67 }, 3, any('red', 'green'), { with: 'foliage', pair: 'baubles', differentFrom: ['foliage', 'garland-low'], motif: [line('M29 65q1-3 4-3.5', 1.1, 'light')] }),
-        zone('bauble-r', [circle(67, 65.5, 7)], { x: 67, y: 65.5 }, 3, any('red', 'green'), { with: 'foliage', pair: 'baubles', differentFrom: ['foliage', 'garland-low'], motif: [line('M63 63.500q1-3 4-3.5', 1.1, 'light')] }),
+        zone('bauble-l', [circle(33, 67, 7)], { x: 33, y: 67 }, 1, any('red', 'green'), { pair: 'baubles', differentFrom: ['foliage', 'garland-low'], motif: [line('M29 65q1-3 4-3.5', 1.1, 'light')] }),
+        zone('bauble-r', [circle(67, 65.5, 7)], { x: 67, y: 65.5 }, 1, any('red', 'green'), { pair: 'baubles', differentFrom: ['foliage', 'garland-low'], motif: [line('M63 63.500q1-3 4-3.5', 1.1, 'light')] }),
         ink('M31.5 60.3h3M65.5 58.8h3', 1),
         zone('star', [star(50, 11.5, 11, 6)], { x: 50, y: 12 }, 1, ['yellow', 'orange', 'red'], { life: 'twinkle', differentFrom: ['foliage', 'night-sky'], motif: [line('M50 4v4M43 9l3 1.500M57 9l-3 1.5', 0.9, 'light')] }),
       ],
     },
   ],
   foreground: [
-    zone('gift-l', [rect(10, 83, 21, 15, 1.5), rect(8.5, 79, 24, 6, 1.5)], { x: 20.5, y: 90 }, 2, any('red', 'blue'), { with: 'hill', differentFrom: ['hill'], motif: [line('M20.5 79V98', 3.4, 'light')] }),
+    zone('gift-l', [rect(10, 83, 21, 15, 1.5), rect(8.5, 79, 24, 6, 1.5)], { x: 20.5, y: 90 }, 1, any('red', 'blue'), { differentFrom: ['hill'], motif: [line('M20.5 79V98', 3.4, 'light')] }),
     ink('M20.5 79 C15 71 11 77 20.5 79 C30 77 26 71 20.5 79', 1),
-    zone('gift-r', [rect(66, 86, 17, 13, 1.5), rect(64.5, 82.5, 20, 5.5, 1.5)], { x: 74.5, y: 92.7 }, 2, any('purple', 'blue'), { with: 'hill', differentFrom: ['hill', 'gift-l'], motif: [polka(66, 85, 84, 99, 5, 1.1, 'light')] }),
+    zone('gift-r', [rect(66, 86, 17, 13, 1.5), rect(64.5, 82.5, 20, 5.5, 1.5)], { x: 74.5, y: 92.7 }, 1, any('purple', 'blue'), { differentFrom: ['hill', 'gift-l'], motif: [polka(66, 85, 84, 99, 5, 1.1, 'light')] }),
     ink('M74.5 82.5 C69.5 75.5 66 81 74.5 82.5 C83 81 79.5 75.5 74.5 82.5', 1),
     blank([circle(4, 97, 3), circle(38, 98, 2.2)], 1, { thin: true }),
   ],

@@ -39,11 +39,11 @@ export interface ZoneLayer extends LayerBase {
   kind: 'zone';
   /** Stable : clé des enregistrements. Ne jamais renommer une case publiée. */
   id: string;
-  /** À partir de ce niveau de détail, la case porte son propre code. 4 : jamais (bec, pattes, tige). */
+  /** À partir de ce niveau de détail, la case porte son propre code. 4 : jamais (bec, pattes : voir `deco`). */
   detail: Detail | 4;
   /**
-   * Case mère : sous le niveau `detail`, la case reste dessinée et se peint avec elle. Le dessin est ainsi
-   * complet à tous les niveaux, seul le nombre de codes change. Sans `with`, elle est absente sous `detail`.
+   * Case mère : sous le niveau `detail`, la case se peint avec elle et de la même couleur. Réservé aux morceaux
+   * trop petits pour un code. Sans `with`, la case est absente sous `detail` (dessins archivés).
    */
   with?: string;
   /** Centre du code magique. */

@@ -1,9 +1,11 @@
-// Écran de choix (docs/specs/COLORIAGE.md §2.2) : jusqu'à 3 cartes montrant la vignette du dessin au
-// trait, sans codes. La carte de reprise montre ses cases déjà peintes.
+// Écran de choix (docs/specs/COLORIAGE.md §2.2) : jusqu'à 3 feuilles posées sur la table, au trait et
+// sans codes, la première en grand (reprise ou dessin préféré). La carte de reprise montre ses cases déjà peintes.
 import { DrawingView } from './DrawingView';
 import type { Detail, Drawing } from './model';
 import type { Color } from '../../engine/types';
 import type { ColoringTier } from '../../storage/colorings';
+import { choiceSizes } from './sheet-sizes';
+import { useBox } from './useBox';
 import './coloring-screen.css';
 
 export interface ChoiceCard {
@@ -16,7 +18,8 @@ export interface ChoiceCard {
   isResume: boolean;
 }
 
-const CARD_PX = 128;
+/** Cadre de couleur autour de la feuille (coloring-screen.css). */
+const FRAME_PX = 8;
 
 export interface ChoiceBoardProps {
   cards: readonly ChoiceCard[];
@@ -24,9 +27,11 @@ export interface ChoiceBoardProps {
 }
 
 export function ChoiceBoard({ cards, onPick }: ChoiceBoardProps) {
+  const { ref, box } = useBox();
+  const sizes = box && choiceSizes(box);
   return (
-    <div class="clr-choice-board">
-      {cards.map((card, index) => (
+    <div class={`clr-choice-board${sizes?.wide ? ' clr-choice-board--wide' : ''}`} ref={ref}>
+      {sizes && cards.map((card, index) => (
         <button
           key={card.drawing.id}
           type="button"
@@ -45,7 +50,7 @@ export function ChoiceBoard({ cards, onPick }: ChoiceBoardProps) {
             transient={null}
             celebrating={false}
             reducedMotion={false}
-            sizePx={CARD_PX}
+            sizePx={(index === 0 ? sizes.big : sizes.small) - 2 * FRAME_PX}
             interactive={false}
             onZoneTap={() => {}}
             showCodes={false}
