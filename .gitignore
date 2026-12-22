@@ -11,3 +11,4 @@ test-results-*
 .claude/worktrees/
 map-preview-out/
 __pycache__/
+hub-preview-out/
