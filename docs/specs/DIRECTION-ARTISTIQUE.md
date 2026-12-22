@@ -46,3 +46,17 @@ Chaque forme du SVG devient un volume posé sur les précédentes. `art/icones/t
 
 `node scripts/screens-preview.mjs <dossier> --only=<jeu> [--width=360 --height=640]` photographie les écrans. À regarder en
 412 × 860 **et** 360 × 640 : rien ne déborde, rien ne défile, cibles d'au moins 56 px (48 px pour un clavier).
+
+## Consignes pour reprendre un jeu (un agent par jeu)
+
+- Tu ne touches qu'aux fichiers de ton jeu (`src/mechanics/<jeu>/`, `src/games/<jeu>/`). Pas aux fichiers communs
+  (`relief.css`, `global.css`, `puzzle.css`, `Shape`, `Emoji`, `LevelPlayer`…) : si un manque t'y bloque, dis-le dans ton compte rendu.
+- `.relief`, `.plateau`, `.creux`, `.plaque` se posent dans le JSX, à côté de la classe existante ; retire du CSS du jeu les
+  `background`, `border` et `box-shadow` qui feraient double emploi. `--c` et `--d` se règlent dans la règle du jeu.
+- États : *bonne réponse* → `--c: #a9e59a` (et l'animation existante) ; *mauvaise* → l'objet se grise et s'aplatit
+  (`--d: 2px`, opacité ≥ .5) ; *choisi* → `--c: #fff0b8` + `outline: 5px solid #ffb52e`. Garde ceux qui existent déjà, change leur matière.
+- Compose l'écran entier : le jeu occupe la place utile (pas un petit bloc perdu au milieu), les réponses sont groupées et à portée
+  de pouce, l'objet principal est le plus gros. Aère, aligne. Une idée simple et juste vaut mieux que des ornements.
+- Garde tous les `data-*`, `aria-*`, rôles, noms de classe lus par les tests, et `prefers-reduced-motion`.
+- N'ajoute ni dépendance, ni image matricielle hors gonfleur. Commentaires en français, rares.
+- Ne fais ni commit, ni changement de branche, ni `npm install`.

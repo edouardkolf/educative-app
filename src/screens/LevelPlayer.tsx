@@ -460,7 +460,7 @@ export function LevelPlayer({ levelId }: { levelId: string }) {
         <IconButton size={56} onClick={quit} aria-label="Quitter" data-testid="quit">
           <Icon name="home" size={36} />
         </IconButton>
-        <div class="play-progress">
+        <div class={`play-progress${rounds.length > 6 ? ' play-progress--long' : ''}`}>
           {rounds.map((_, i) => (
             <span
               key={i}
@@ -468,7 +468,7 @@ export function LevelPlayer({ levelId }: { levelId: string }) {
             />
           ))}
         </div>
-        <div class="play-lives" data-testid="lives" data-lives={lives} aria-label={`${lives} vies`}>
+        <div class={`play-lives${maxLives > 3 ? ' play-lives--many' : ''}`} data-testid="lives" data-lives={lives} aria-label={`${lives} vies`}>
           {Array.from({ length: maxLives }, (_, i) => (
             <span key={i} class={`play-lives__heart${i < lives ? '' : ' is-lost'}`} aria-hidden="true">
               <Icon name={i < lives ? 'heart' : 'heart-empty'} />

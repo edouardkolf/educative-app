@@ -17,6 +17,7 @@ import {
   type PuzzlePreset,
 } from '../../storage/puzzles';
 import type { GameEndReason } from '../../storage/types';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { GameIcon } from '../../ui/icons/GameIcon';
 import { Icon } from '../../ui/icons/Icon';
 import { IconButton } from '../../ui/IconButton';
@@ -196,11 +197,12 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
   if (phase === 'choose') {
     return (
       <div class="screen screen--puzzle" data-testid="puzzle" data-game={game} data-phase="choose" data-preset={preset}>
+        <GameBackdrop veil="soft" />
         <div class="puzzle-topbar">{homeButton}</div>
         <div class="puzzle-choose">
           <button
             type="button"
-            class={`puzzle-play puzzle-play--${game}`}
+            class={`relief puzzle-play puzzle-play--${game}`}
             data-testid="puzzle-play"
             aria-label="Jouer"
             onClick={() => {
@@ -215,7 +217,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
               <button
                 key={p}
                 type="button"
-                class={`puzzle-preset${preset === p ? ' puzzle-preset--on' : ''}`}
+                class={`relief puzzle-preset${preset === p ? ' puzzle-preset--on' : ''}`}
                 aria-pressed={preset === p}
                 aria-label={`${STAR_COUNT[p]} étoile${STAR_COUNT[p] > 1 ? 's' : ''}`}
                 data-testid={`puzzle-preset-${p}`}
@@ -236,6 +238,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
 
   return (
     <div class="screen screen--puzzle" data-testid="puzzle" data-game={game} data-phase="play" data-preset={preset}>
+      <GameBackdrop />
       <div class="puzzle-topbar">
         {homeButton}
         <div class="puzzle-dots" data-testid="puzzle-solved" data-count={solvedCount}>
@@ -245,7 +248,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
         </div>
         <button
           type="button"
-          class="puzzle-level"
+          class="relief puzzle-level"
           aria-label="Changer de difficulté"
           data-testid="puzzle-level"
           onClick={() => {

@@ -62,7 +62,7 @@ export function WorldBanner({ world, onDone }: Props) {
       </div>
       <div class="world-banner__sign" aria-hidden="true">
         <div class="world-banner__rays" />
-        <div class="world-banner__board">
+        <div class="plateau world-banner__board">
           <span class="world-banner__icon">
             <Emoji char={meta.icon} />
           </span>

@@ -16,6 +16,8 @@ mkdirSync(outDir, { recursive: true });
 /** [nom, parcours, route] ; le nom commence par le jeu, pour --only. */
 const SCREENS = [
   ['profils', 'ms', '#/profiles'], ['hub-ms', 'ms', '#/hub'], ['hub-ce1', 'ce1', '#/hub'], ['carte', 'ms', '#/map'],
+  // Écrans de passage, montés seuls (route « composant:Nom ») : on ne les atteint qu'en jouant.
+  ...['LevelEnd', 'LevelFailed', 'LockScreen', 'map/WorldBanner'].map((c) => [`fin-${c.replace('map/', '')}`, 'ms', `composant:${c}`]),
   ...[['sequence', 'ms-suite-01', 'ms-suite-nature-04'], ['count', 'ms-compte-01', 'ms-compte-08'], ['odd-one-out', 'ms-intrus-01', 'ms-intrus-09'],
     ['color-mix', 'ms-couleurs-01', 'ms-couleurs-04'], ['robot', 'ms-robot-01', 'ms-robot-05'], ['builder', 'ms-formes-01', 'ms-formes-04'], ['sort', 'ms-tri-01', 'ms-tri-04'],
     ['tictactoe', 'ms-morpion-01'], ['memory', 'ms-memoire-01', 'ms-memoire-07'], ['order', 'ms-ranger-01', 'ms-ranger-07'], ['maze', 'ms-labyrinthe-01', 'ms-labyrinthe-06'],
@@ -72,11 +74,22 @@ try {
     let opened = false;
     for (const [name, , route] of list) {
       if (!opened && !['profils', 'hub-ms', 'hub-ce1', 'carte'].includes(name)) { await seed(track, 80); opened = true; }
-      await page.evaluate(() => { location.hash = '#/hub'; });
+      await page.evaluate(() => { document.getElementById('seul')?.remove(); location.hash = '#/hub'; });
       await page.waitForTimeout(150);
       // Un rechargement (Vite) fait perdre le profil choisi : on le reprend.
       if (await page.getByRole('button', { name: /Lou/ }).isVisible().catch(() => false)) { await page.getByRole('button', { name: /Lou/ }).click(); await page.getByTestId('hub').waitFor(); }
-      await page.evaluate((h) => { location.hash = h; }, route);
+      if (route.startsWith('composant:')) {
+        await page.evaluate(async (path) => {
+          const [{ render, h }, mod] = await Promise.all([import('/scripts/preact.js'), import(`/src/screens/${path}.tsx`)]);
+          document.getElementById('seul')?.remove();
+          const root = Object.assign(document.createElement('div'), { id: 'seul' });
+          root.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff';
+          document.body.append(root);
+          const noop = () => {};
+          render(h(Object.values(mod).find((v) => typeof v === 'function'), { stars: 3, world: 'sea', hasNext: true, onNext: noop, onReplay: noop, onToMap: noop, onDone: noop }), root);
+        }, route.slice(10));
+        await page.waitForTimeout(2200);
+      } else await page.evaluate((h) => { location.hash = h; }, route);
       await page.waitForTimeout(900);
       const file = resolve(outDir, `${name}.png`);
       await page.screenshot({ path: file });

@@ -10,6 +10,7 @@ import { getProfile, getSettings, getUsage, grantExtraMinutes, updateSettings, d
 import type { AppSettings, Profile, SessionState } from '../storage';
 import { LongPressButton } from '../ui/LongPressButton';
 import { Icon } from '../ui/icons/Icon';
+import { WorldBackdrop } from './map/WorldBackdrop';
 import { Emoji } from '../ui/Emoji';
 import { PinGate } from '../parent/PinGate';
 import '../parent/parent.css';
@@ -188,6 +189,7 @@ export function LockScreen() {
 
   return (
     <div class="screen screen--locked">
+      <WorldBackdrop world="clouds" />
       <LongPressButton
         class="lock-screen__unlock"
         durationMs={2000}
@@ -206,7 +208,7 @@ export function LockScreen() {
           <Emoji char="🌙" />
         </span>
       </div>
-      <div class="lock-screen__avatar" aria-hidden="true">
+      <div class="relief lock-screen__avatar" aria-hidden="true">
         <span class="lock-screen__avatar-emoji">
           <Emoji char={lockedProfile?.avatar ?? '🦊'} />
         </span>
@@ -214,7 +216,7 @@ export function LockScreen() {
           <Emoji char="💤" />
         </span>
       </div>
-      <div class="lock-screen__message" data-testid="lock-message">
+      <div class="plaque lock-screen__message" data-testid="lock-message">
         <p class="lock-screen__title">Tu as utilisé tout le temps disponible.</p>
         <p class="lock-screen__ask">Demande à un adulte pour ajouter du temps.</p>
         <p class="lock-screen__hint" data-testid="lock-hint">

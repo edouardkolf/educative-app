@@ -17,6 +17,20 @@
   --clay-green: #96da82;
 }
 
+/* Couleur et épaisseur par défaut, sans poids (:where) : la règle d'un composant les remplace toujours. */
+:where(.relief, .icon-button, .hub-avatar, .hub-tile, .profile-card, .long-press-button, .map-traveller, .map-node__avatar, .welcome-button) {
+  --c: var(--cream);
+  --d: 6px;
+}
+
+:where(.creux) {
+  --c: #e9dcc2;
+}
+
+:where(.plateau) {
+  --d: 8px;
+}
+
 /* Un objet épais : bouton, carte, jeton, tuile. */
 .relief,
 .icon-button,
@@ -27,8 +41,6 @@
 .map-traveller,
 .map-node__avatar,
 .welcome-button {
-  --c: var(--cream);
-  --d: 6px;
   --edge: color-mix(in srgb, var(--c) 66%, #6e4514);
   border: none;
   background:
@@ -62,7 +74,6 @@ button.relief:active:not(:disabled),
 
 /* Un creux : case vide, emplacement qui attend une réponse, fond d'une barre. */
 .creux {
-  --c: #e9dcc2;
   border: none;
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 84%, #5a3a12), var(--c) 55%);
   box-shadow:
@@ -73,7 +84,6 @@ button.relief:active:not(:disabled),
 
 /* Un plateau de bois : support d'un jeu (grille, étagère, rangée de réponses). */
 .plateau {
-  --d: 8px;
   border: none;
   border-radius: 26px;
   background:
@@ -99,6 +109,8 @@ button.relief:active:not(:disabled),
 /* Pastille d'état (progression, vies, étoiles). */
 .play-progress,
 .play-lives,
+.puzzle-dots,
+.time-ring,
 .star-row--pill,
 .map-node .star-row {
   background: linear-gradient(175deg, #fffefa, var(--cream));
