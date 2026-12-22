@@ -135,6 +135,12 @@ def panneau(motif,pied='#7fbf4a'):
     """Pancarte arrondie inclinée vers la caméra ; motif(m) dessine dans un cadre de ±.30 × ±.20 (x, z), le relief vers -y."""
     b=B(); [b.tube([(x,.03,-.05),(x,.03,.66)],[.050,.042],'#8a5832',10,ridge=.05) for x in(-.24,.24)]; p=B(); p.box((0,0,0),(1.0,.09,.62),'#a8703c',r=.045,jit=.12); p.box((0,-.035,0),(.86,.06,.48),'#f3d7a2',r=.028,jit=.05); [p.ball((x,-.05,z),.022,'#6b4429',2) for x in(-.455,.455) for z in(-.265,.265)]
     m=B(); motif(m); p.joint(m,(0,-.075,0)); b.joint(p,(0,-.02,.66),1.0,rotm(-.42,0,0)); [b.ball((x,.0,.0),(.09,.07,.06),pied,2) for x in(-.27,.21)]; return b
+# ---------- vivants ----------
+VIVANTS=[]
+def pix(p): return p[0]*U+W/2,M.YR-(p[1]*SE+p[2]*CE)*U
+def vivant(k,x,y,s=1.0,flip=False,**plus):
+    """Un animal ou un objet qu'on peut toucher : absent du décor, posé par l'app (calques de vivants.py). s = échelle, 1 = celle du calque."""
+    VIVANTS.append(dict(k=k,x=round(float(x),1),y=round(float(y),1),s=round(float(s),3),**(dict(f=1) if flip else {}),**plus))
 # ---------- rendu ----------
 def rendu(jour=True,sun=3.1,amb=.72,surfond=None):
     light(sc:=M.sc,sun,amb); c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.sensor_fit='VERTICAL'; c.ortho_scale=M.HPX/U; c.clip_end=900; o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); o.rotation_euler=(math.pi/2-E,0,0); o.location=w(W/2,M.YR)+150*np.array([0,-CE,SE]); sc.camera=o
@@ -144,4 +150,4 @@ def rendu(jour=True,sun=3.1,amb=.72,surfond=None):
         y0=max(0,int(k*st)-(ov if k else 0)); y1=int((k+1)*st) if k<n-1 else int(M.HPX); inf.append((y0,y1))
         if only is not None and str(k) not in only.split(','): continue
         sc.render.border_max_y=1-y0/int(M.HPX); sc.render.border_min_y=1-y1/int(M.HPX); f=f'{SORTIE}/{APP}/{nom}-{k}.png' if pct==100 else f'{SORTIE}/{APP}/{nom}-apercu.png'; sc.render.filepath=f; t0=time.time(); bpy.ops.render.render(write_still=True); print(nom,k,round(time.time()-t0),'s',flush=True)
-    json.dump(dict(top=M.TOP,bot=M.BOT,bande=[M.top,M.bot],tranches=inf,ov=ov),open(f'{SORTIE}/{APP}/{nom}.json','w'))
+    json.dump(dict(top=M.TOP,bot=M.BOT,bande=[M.top,M.bot],tranches=inf,ov=ov,vivants=VIVANTS),open(f'{SORTIE}/{APP}/{nom}.json','w'))

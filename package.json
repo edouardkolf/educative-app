@@ -14,6 +14,7 @@
     "icons": "pwa-assets-generator",
     "preview:coloring": "node scripts/coloring-preview.mjs",
     "preview:map": "node scripts/map-preview.mjs",
+    "preview:critters": "node scripts/critters-preview.mjs",
     "preview:hub": "node scripts/hub-preview.mjs"
   },
   "dependencies": {

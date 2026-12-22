@@ -24,4 +24,5 @@ for k,(a,b) in enumerate(zip(cuts,cuts[1:])):
     t=bande.crop((0,a*2,W*2,b*2)); f=f'carte-{k+1:02d}.webp'; t.save(f'{dest}/{f}',quality=78,method=6); poids+=os.path.getsize(f'{dest}/{f}'); q=np.asarray(t.resize((8,16),Image.BOX)).astype(float); tiles.append(dict(src=f,top=a,height=b-a,**{'from':hx(q[:4].mean((0,1))),'to':hx(q[-4:].mean((0,1)))}))
 nodes={}; [nodes.__setitem__(q['i'],[round(q['x'],1),round(q['y'],1)]) for w in D['worlds'] for q in w['nodes']]
 json.dump(dict(count=len(nodes),height=H,nodes=[nodes[k] for k in sorted(nodes)],tiles=tiles),open(f'{dest}/decor.json','w'),separators=(',',':')); print(app,len(tiles),'tranches',poids//1024,'Ko')
+V=[v for n in NOMS for v in json.load(open(f'{src}/{n}.json')).get('vivants',[])]; json.dump(V,open(f'{dest}/vivants.json','w'),separators=(',',':')); print(len(V),'vivants')
 bande.resize((W//2,H//2)).save(f'/tmp/carte/{app}/bande.png')

@@ -43,26 +43,28 @@ def planet():
     b=B(); v,f=ico(4); t=np.sin(v[:,2]*9+.4*v[:,0])[:,None]*.5+.5; b.add(v*.42,f,lin('#ff9f6b')*(1-t)+lin('#ffd0a0')*t); R=rotm(.38,.42,0)
     for q,c in((.62,'#ffe39a'),(.72,'#ffc4d8'),(.80,'#c9b6ff')): b.tube([R@np.array([math.cos(a)*q,math.sin(a)*q,0]) for a in np.linspace(0,2*math.pi,64)],[.05]*64,c,6)
     return b
-def kite():
-    b=B(); cs=['#ff5a5f','#ffd23a','#46b3ff','#5fd068']; p=[(0,0,.55),(.36,0,.1),(0,0,-.5),(-.36,0,.1),(0,-.06,.1)]; [b.add([p[i],p[(i+1)%4],p[4]],[(0,1,2)],lin(cs[i])) for i in range(4)]
+def kite(parts=('voile','queue')):
+    b=B(); cs=['#ff5a5f','#ffd23a','#46b3ff','#5fd068']; p=[(0,0,.55),(.36,0,.1),(0,0,-.5),(-.36,0,.1),(0,-.06,.1)]; 'voile' in parts and [b.add([p[i],p[(i+1)%4],p[4]],[(0,1,2)],lin(cs[i])) for i in range(4)]
+    if 'queue' not in parts: return b
     P=[(.06*math.sin(k*1.2)+.05*k,0,-.5-.13*k) for k in range(9)]; b.tube(P,.012,'#ffffff',5); [b.ball(P[k],(.08,.02,.04),cs[k%4],2) for k in(2,4,6,8)]; return b
-def balloon(cols=('#ff5a5f','#ffd23a','#ff8a3d','#ffffff'),passager=None):
+def balloon(cols=('#ff5a5f','#ffd23a','#ff8a3d','#ffffff'),passager=None,tour=0):
     """Montgolfière : fuseaux bombés, jupe, nacelle tressée — et un passager."""
     b=B(); n=96; m=30; V=[];C=[]; N=16
     for j in range(m+1):
         e=j/m*math.pi; rr=.64*math.sin(e)**.85 if 0<j<m else .02; z=1.80+.72*math.cos(e)*(1 if e<math.pi/2 else 1.10)
         if e>2.65: rr=max(rr,.17)
-        for i in range(n): a=i/n*2*math.pi; q=1+.045*abs(math.sin(a*N/2)); V.append((math.cos(a)*rr*q,math.sin(a)*rr*q,z)); C.append(lin(cols[(i*N//n)%len(cols)]))
+        for i in range(n): a=i/n*2*math.pi; q=1+.045*abs(math.sin(a*N/2)); V.append((math.cos(a)*rr*q,math.sin(a)*rr*q,z)); C.append(lin(cols[(i*N//n+tour)%len(cols)]))
     b.add(V,[(j*n+i,(j+1)*n+i,(j+1)*n+(i+1)%n,j*n+(i+1)%n) for j in range(m) for i in range(n)],np.array(C)); b.ball((0,0,2.53),(.07,.07,.035),cols[0],2)
     for i in range(12): a=i/12*2*math.pi; b.ball((math.cos(a)*.44,math.sin(a)*.44,1.29),(.055,.055,.065),cols[i%2],2)
     for a in(.7,2.4,3.9,5.5): b.tube([(math.cos(a)*.19,math.sin(a)*.19,1.06),(math.cos(a)*.21,math.sin(a)*.21,.40)],.011,'#8a5832',5)
     b.tube([(0,0,.02),(0,0,.06),(0,0,.40)],[.17,.20,.245],'#c98a4a',26,ridge=.035); [b.tube([(math.cos(t)*q,math.sin(t)*q,z) for t in np.linspace(0,6.29,30)],e_,c,7) for q,z,e_,c in((.250,.40,.030,'#8a5832'),(.222,.22,.014,'#a8713f'))]
     if passager: b.joint(passager(),(0,-.02,.20),.52)
     return b
-def moon():
+def moon(ouvert=False):
     """Croissant endormi, paupière close et petit sourire."""
     b=B(); a=np.linspace(-1.95,1.95,44); b.tube([(-math.cos(t)*.72,0,math.sin(t)*.72) for t in a],[max(.02,.31*math.cos(t/1.95*math.pi/2)**.8) for t in a],'#ffe89a',26); k='#7a6428'
-    b.tube([(-.80+.17*u,-.300-.012*(1-u*u),.13-.055*(1-u*u)) for u in np.linspace(-.1,1,9)],.017,k,7); [b.tube([(-.80+.17*u,-.310,.13-.055*(1-u*u)),(-.80+.17*u+.02*(u-.3),-.315,.085-.055*(1-u*u))],[.012,.005],k,5) for u in(.18,.5,.82)]
+    if ouvert: b.ball((-.715,-.300,.115),(.070,.040,.082),'#4a3a10',3,vernis=1); b.ball((-.735,-.338,.145),(.024,.010,.028),'#ffffff',2)
+    else: b.tube([(-.80+.17*u,-.300-.012*(1-u*u),.13-.055*(1-u*u)) for u in np.linspace(-.1,1,9)],.017,k,7); [b.tube([(-.80+.17*u,-.310,.13-.055*(1-u*u)),(-.80+.17*u+.02*(u-.3),-.315,.085-.055*(1-u*u))],[.012,.005],k,5) for u in(.18,.5,.82)]
     b.tube([(-.74+.15*u,-.302+.02*u*u,-.13-.045*math.sin(math.pi*u)) for u in np.linspace(0,1,9)],.016,k,7); b.ball((-.60,-.275,-.045),(.060,.028,.042),'#ffb48a',3)
     for x,z,r in((-.60,.40,.055),(-.86,-.24,.045),(-.52,-.50,.045)): b.ball((x,-.225,z),(r,.03,r),'#f3d680',2)
     return b
@@ -73,3 +75,8 @@ def plane():
     [b.tube([(x,y,.21),(x,y,.61)],.014,'#8a5832',5) for x in(-.32,-.16) for y in(-.46,.46)]; b.ball((.68,0,.44),(.11,.28,.022),w,3); b.ball((.74,0,.56),(.10,.022,.15),'#ffd23a',3)
     for s in(-1,1): b.tube([(-.30,s*.10,.18),(-.32,s*.20,.03)],.016,'#8a5832',5); b.ball((-.32,s*.21,.0),(.075,.028,.075),'#3a3f55',3); b.ball((-.32,s*.235,.0),(.032,.012,.032),'#ffd23a',2)
     b.ball((.13,0,.46),(.155,.125,.07),'#8a5832',3); b.joint(fox(),(.14,.0,.30),.40,rotm(0,0,-.75)); b.ball((-.765,0,.3),(.012,.34,.045),'#fff3c4',3,rotm(.6,0,0)); return b
+def sun():
+    """Soleil souriant (corps, rayons)."""
+    sb=B(); so=B(); sb.ball((0,0,0),1.0,'#ffd257',4,c2='#ffae3d'); [(sb.ball((s*.27,-.93,.27),(.080,.045,.115),'#5a2c0c',3,vernis=1),sb.ball((s*.27-.03,-.975,.315),(.030,.012,.036),'#ffffff',2),sb.ball((s*.27+.028,-.975,.225),(.015,.008,.018),'#ffffff',1)) for s in(-1,1)]; [sb.ball((s*.47,-.84,.10),(.12,.05,.075),'#ff8f5a',3) for s in(-1,1)]; sb.tube([(x_,-1.005*math.sqrt(1-x_*x_-z_*z_),z_) for x_,z_ in((math.sin(a)*.25,.18-.17*math.cos(a)) for a in np.linspace(-1.1,1.1,15))],.030,'#7a3a0e',7)
+    for i in range(14): a=i/14*2*math.pi+.1; d=np.array([math.cos(a),0,math.sin(a)]); L_=1.44 if i%2 else 1.33; so.tube([d*q_+[0,.3,0] for q_ in(1.10,1.13,(1.12+L_)/2,L_-.03,L_)],[.05,.085,.080,.070,.03],'#f7a01e',12)
+    return sb,so

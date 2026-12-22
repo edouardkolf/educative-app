@@ -11,7 +11,10 @@ mondes et aux deux apps.
 2. **De grands lieux** qui servent de repères, et **de petites découvertes** (renard, hérisson, poulpe, marmotte, licorne…).
    Les animaux sont sculptés d'un seul tenant (`art/carte/betes.py`) et toujours visibles en entier, face à l'enfant.
 3. **Rien ne masque le chemin ni un niveau.** Le chemin reste clair et net sur tous les sols.
-4. **Le niveau à jouer se voit en premier** : halo doré, alors que les niveaux verrouillés sont en pierre grise.
+4. **Des surprises à découvrir** (PM, 22/12/2026) : chaque animal et chaque objet (bateaux, portes, ballons…) joue au
+   hasard l'un de ses deux gestes quand on le touche. L'animal dit son nom, l'objet fait un bruit. **Rien ne le signale** :
+   ni scintillement, ni aide ; c'est à l'enfant de trouver.
+5. **Le niveau à jouer se voit en premier** : halo doré, alors que les niveaux verrouillés sont en pierre grise.
 
 ## Architecture
 
@@ -22,6 +25,10 @@ mondes et aux deux apps.
 - `MapScenery.tsx` : pose les tranches ; seules celles proches de l'écran sont chargées, décodées et animées.
 - `MapLife.tsx` : papillons, lucioles, reflets, flocons, étoiles (CSS, `transform` et `opacity` seulement) ; rien si
   « réduire les animations ».
+- `critters/` : les animaux et objets touchables. `decor/vivants.json` dit qui est où, `vivants/` contient leurs images
+  (calques, poses, ombres, accessoires), `acts.ts` leurs gestes (74), `stage.ts` les joue (Web Animations, `transform` et
+  `opacity`). Un seul geste à la fois par animal. Ils sont **sous** les médaillons : un niveau touché reste prioritaire.
+  « Réduire les animations » : l'animal dit seulement son nom.
 - `WorldBackdrop.tsx` + `fonds/` : fonds d'écran des mondes, sous un voile blanc.
 
 ## Conséquences à connaître
@@ -33,3 +40,4 @@ mondes et aux deux apps.
 
 - `npx vitest run src/screens/map`
 - `npm run preview:map -- <dossier> [--width=360]`
+- `npm run preview:critters -- <dossier> [--only=lapin,porte]` : chaque geste figé à huit instants
