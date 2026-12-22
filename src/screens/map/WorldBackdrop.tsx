@@ -1,7 +1,12 @@
-// Fond d'une partie : le monde en cours vu de près (dessiné par son module, scenery/*.tsx), sous
-// un voile blanc qui le laisse deviner sans voler l'attention à l'exercice. Purement décoratif.
-import { BACKDROP_HEIGHT, BACKDROP_WIDTH, type WorldId } from './layout';
-import { SCENES } from './scenery';
+// Fond d'écran d'un monde (hub, profils, parties, fin de niveau) : un paysage modelé en 3D (art/carte/fonds.py),
+// calme au centre, sous un voile blanc qui le laisse deviner sans voler l'attention à l'exercice.
+import type { WorldId } from './layout';
+import forest from './fonds/fond-foret.webp';
+import sea from './fonds/fond-mer.webp';
+import mountain from './fonds/fond-montagne.webp';
+import clouds from './fonds/fond-nuages.webp';
+
+const BACKDROPS: Record<WorldId, string> = { forest, sea, mountain, clouds };
 
 interface Props {
   world: WorldId;
@@ -10,7 +15,6 @@ interface Props {
 }
 
 export function WorldBackdrop({ world, veil = 'focus' }: Props) {
-  const { Backdrop } = SCENES[world];
   return (
     <div
       class={`world-backdrop world-backdrop--${veil}`}
@@ -18,13 +22,7 @@ export function WorldBackdrop({ world, veil = 'focus' }: Props) {
       data-testid="world-backdrop"
       aria-hidden="true"
     >
-      <svg
-        class="world-backdrop__scene"
-        viewBox={`0 0 ${BACKDROP_WIDTH} ${BACKDROP_HEIGHT}`}
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <Backdrop />
-      </svg>
+      <img class="world-backdrop__scene" src={BACKDROPS[world]} alt="" decoding="async" draggable={false} />
       <div class="world-backdrop__veil" />
     </div>
   );

@@ -426,36 +426,6 @@ svg {
   width: 100%;
 }
 
-.map-scenery {
-  position: absolute;
-  inset: 0;
-  display: block;
-  pointer-events: none;
-}
-
-.map-scenery__path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Milieu du sentier, tassé par les pas : plus clair, par plaques irrégulières. */
-.map-scenery__path--worn {
-  stroke-dasharray: 70 22 38 30 90 18;
-  opacity: 0.65;
-}
-
-/* Grains de terre, décalés des plaques claires. */
-.map-scenery__path--specks {
-  stroke-dasharray: 0.4 11 0.4 23;
-  stroke-dashoffset: 6;
-  opacity: 0.8;
-}
-
-.map-scenery__sign-icon {
-  font-family: var(--emoji-font);
-}
-
 .map-node {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -465,7 +435,13 @@ svg {
   gap: 4px;
 }
 
+/* Médaillon de relief, comme les objets du décor : tranche épaisse, bord bombé, reflet en haut. */
 .map-node__disc {
+  --disc: #fffdf7;
+  --disc-light: #ffffff;
+  --disc-dark: #e2d3b8;
+  --disc-edge: #b98a4a;
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -474,27 +450,41 @@ svg {
   justify-content: center;
   font-family: var(--emoji-font);
   font-size: 22px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  border: 4px solid var(--accent);
+  border: 5px solid var(--accent);
+  background: radial-gradient(circle at 36% 26%, var(--disc-light), var(--disc) 48%, var(--disc-dark));
+  box-shadow: 0 6px 0 var(--disc-edge), 0 13px 12px rgba(30, 25, 10, 0.38), inset 0 3px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -6px 9px rgba(90, 58, 18, 0.2);
+}
+
+.map-node__disc::after {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: 19%;
+  width: 42%;
+  height: 19%;
+  border-radius: 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  transform: rotate(-14deg);
+  pointer-events: none;
 }
 
 .map-node--completed .map-node__disc {
-  background: var(--accent);
-  border-color: var(--accent-ink);
+  --disc: #ffb52e;
+  --disc-light: #ffe08a;
+  --disc-dark: #f2932a;
+  --disc-edge: #a85a14;
+  border-color: #fff4d6;
 }
 
 .map-node--locked .map-node__disc {
-  background: var(--locked-bg);
-  border-color: var(--surface);
+  --disc: #d5d0c8;
+  --disc-light: #f1eee9;
+  --disc-dark: #b3aca1;
+  --disc-edge: #8b8378;
+  border-color: #ece8e1;
   color: var(--locked-ink);
-  box-shadow: inset 0 3px 0 rgba(61, 44, 30, 0.08);
   font-size: 34px;
-}
-
-/* Niveau terminé : le disque orange garde un reflet, comme un bonbon. */
-.map-node--completed .map-node__disc {
-  background: radial-gradient(circle at 35% 30%, #ffd08a, var(--accent) 60%);
 }
 
 /* Étoiles lisibles sur le chemin crème ; rien sous un niveau verrouillé (moins de bruit). */
@@ -510,7 +500,8 @@ svg {
 }
 
 .map-node.is-current .map-node__disc {
-  animation: pulse 1.8s ease-in-out infinite;
+  border-color: #ffb52e;
+  animation: map-node-current 1.6s ease-in-out infinite;
 }
 
 .map-node__avatar {
@@ -537,6 +528,21 @@ svg {
 /* « Suivant » : l'avatar vient d'atterrir sur le niveau, qui rebondit avant que la partie s'ouvre. */
 .map-node.is-arrived .map-node__disc {
   animation: map-node-arrive 480ms ease-out;
+}
+
+/* Le niveau à jouer se voit tout de suite, même au milieu d'un décor riche : il bat dans un halo doré. */
+@keyframes map-node-current {
+  0%,
+  100% {
+    transform: scale(1.04);
+    box-shadow: 0 6px 0 var(--disc-edge), 0 0 0 5px rgba(255, 236, 150, 0.95), 0 0 22px 12px rgba(255, 214, 74, 0.75),
+      inset 0 3px 3px rgba(255, 255, 255, 0.85), inset 0 -6px 9px rgba(90, 58, 18, 0.2);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 6px 0 var(--disc-edge), 0 0 0 9px rgba(255, 236, 150, 0.55), 0 0 34px 20px rgba(255, 214, 74, 0.45),
+      inset 0 3px 3px rgba(255, 255, 255, 0.85), inset 0 -6px 9px rgba(90, 58, 18, 0.2);
+  }
 }
 
 @keyframes map-node-arrive {
@@ -908,6 +914,9 @@ svg {
   display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 100%;
 }
 
 /* Voile blanc : le monde reste reconnaissable, l'exercice garde tout le contraste. */

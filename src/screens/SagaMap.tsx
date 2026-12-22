@@ -14,10 +14,13 @@ import { IconButton } from '../ui/IconButton';
 import { MechanicIcon } from '../ui/icons/MechanicIcon';
 import { TimeRing } from '../ui/TimeRing';
 import { MapScenery } from './map/MapScenery';
+import './map/map.css';
 import {
-  NODE_SIZE,
+  MAP_WIDTH,
   buildRoute,
+  mapScale,
   nodePosition,
+  nodeSizeAt,
   pointBetweenNodes,
   trackHeightFor,
   worldIdAt,
@@ -69,7 +72,7 @@ export function SagaMap() {
     typeof window === 'undefined' ? FALLBACK_WIDTH : window.innerWidth || FALLBACK_WIDTH,
   );
 
-  // Le décor et le chemin sont en pixels : on suit la largeur réelle de la carte.
+  // Le décor et les niveaux suivent ensemble la largeur réelle de la carte.
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return undefined;
@@ -151,18 +154,21 @@ export function SagaMap() {
       : hop
         ? { from: hop.from, delayMs: HOP_DELAY_MS, durationMs: HOP_MS, bounces: 2 }
         : null;
+  // Tout est calculé à la largeur de référence, puis mis à l'échelle de l'écran avec le décor.
+  const scale = mapScale(width);
   useEffect(() => {
     if (!journey || !states) return undefined;
     const { from, delayMs, durationMs, bounces } = journey;
     const count = states.length;
-    const route = buildRoute(count, width);
+    const route = buildRoute(count, MAP_WIDTH);
     let frame = 0;
     let start = 0;
     const step = (now: number) => {
       if (!start) start = now;
       const t = Math.min(1, (now - start) / durationMs);
       const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-      const point = pointBetweenNodes(route, from, eased);
+      const at = pointBetweenNodes(route, from, eased);
+      const point = { x: at.x * scale, y: at.y * scale };
       const lift = Math.abs(Math.sin(eased * Math.PI * bounces)) * 16;
       setTraveller({ x: point.x, y: point.y - lift });
       const scroller = scrollRef.current;
@@ -171,7 +177,8 @@ export function SagaMap() {
       else if (worldTravel !== null) setArrival((cur) => (cur ? { ...cur, phase: 'banner' } : cur));
       else setHop((cur) => (cur ? { ...cur, arrived: true } : cur));
     };
-    setTraveller(nodePosition(from, count, width));
+    const origin = nodePosition(from, count, MAP_WIDTH);
+    setTraveller({ x: origin.x * scale, y: origin.y * scale });
     const timer = window.setTimeout(() => {
       frame = requestAnimationFrame(step);
     }, delayMs);
@@ -180,7 +187,7 @@ export function SagaMap() {
       cancelAnimationFrame(frame);
       setTraveller(null);
     };
-  }, [journey?.from, worldTravel, states, width]);
+  }, [journey?.from, worldTravel, states, scale]);
 
   // Arrivé : le niveau rebondit sous l'avatar, puis la partie s'ouvre d'elle-même.
   useEffect(() => {
@@ -215,7 +222,8 @@ export function SagaMap() {
   };
 
   const count = states?.length ?? 0;
-  const height = trackHeightFor(count);
+  const height = trackHeightFor(count) * scale;
+  const nodeSize = nodeSizeAt(scale);
 
   return (
     <div class="screen screen--map">
@@ -245,7 +253,7 @@ export function SagaMap() {
             </span>
           )}
           {states?.map((state, i) => {
-            const pos = nodePosition(i, count, width);
+            const pos = nodePosition(i, count, MAP_WIDTH);
             const level = getLevel(state.levelId);
             return (
               <div
@@ -253,7 +261,7 @@ export function SagaMap() {
                 class={`map-node map-node--${state.status}${state.current ? ' is-current' : ''}${
                   shakeId === state.levelId ? ' is-shaking' : ''
                 }${hop?.arrived && hop.levelId === state.levelId ? ' is-arrived' : ''}`}
-                style={{ left: `${pos.x}px`, top: `${pos.y}px`, width: NODE_SIZE, height: NODE_SIZE }}
+                style={{ left: `${pos.x * scale}px`, top: `${pos.y * scale}px`, width: nodeSize, height: nodeSize }}
                 data-level={state.levelId}
                 data-world={worldIdAt(worldIndexForLevel(i))}
                 data-status={state.status}
