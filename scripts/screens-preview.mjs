@@ -29,7 +29,7 @@ const SCREENS = [
   ...['words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker'].map((g) => [`${g}-libre`, 'ce1', `#/${g}`]),
 ].filter(([n]) => !only.length || only.some((o) => n.startsWith(o)));
 
-const server = await createServer({ server: { port: Number(opt('port', 5600)), fs: { strict: false } }, logLevel: 'error' });
+const server = await createServer({ server: { port: Number(opt('port', 5600)), fs: { strict: false }, watch: null }, logLevel: 'error', optimizeDeps: { entries: ['index.html'] }, cacheDir: `node_modules/.vite-${opt('port', 5600)}` });
 await server.listen();
 const base = server.resolvedUrls.local[0];
 const chrome = '/usr/bin/google-chrome';
@@ -51,7 +51,7 @@ try {
       };
       Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     });
-    await page.goto(base);
+    await page.goto(base, { timeout: 90_000 });
     await page.getByText('Commencer : espace parent').click();
     for (const d of '12341234') await page.getByTestId(`pin-key-${d}`).click();
     await page.getByTestId('add-child').click();
