@@ -1,0 +1,128 @@
+/* Carte des mondes : décor en tranches d'images, vie par-dessus, niveaux en médaillons de relief. */
+
+.map-scenery {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.map-scenery__tile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  content-visibility: auto;
+}
+
+.map-scenery__tile > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.map-life {
+  position: absolute;
+  pointer-events: none;
+}
+
+.map-life--firefly {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fffbd0;
+  box-shadow: 0 0 8px 4px rgba(255, 233, 106, 0.6), 0 0 18px 8px rgba(255, 224, 74, 0.28);
+  animation: map-life-firefly calc(4.5s * var(--speed)) ease-in-out calc(1s * var(--late)) infinite alternate;
+}
+
+.map-life--butterfly {
+  width: 20px;
+  height: 16px;
+  animation: map-life-flutter calc(11s * var(--speed)) ease-in-out calc(1s * var(--late)) infinite alternate;
+}
+
+.map-life--butterfly i {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 15px;
+  background: var(--wing);
+  box-shadow: inset 0 -3px 3px rgba(61, 44, 30, 0.18);
+  animation: map-life-wing 280ms ease-in-out infinite alternate;
+}
+
+.map-life--butterfly i:first-child {
+  left: 0;
+  border-radius: 90% 20% 40% 90%;
+  transform-origin: 100% 50%;
+}
+
+.map-life--butterfly i:last-child {
+  right: 0;
+  border-radius: 20% 90% 90% 40%;
+  transform-origin: 0 50%;
+}
+
+.map-life--glint {
+  width: 26px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0));
+  opacity: 0;
+  animation: map-life-glint calc(4s * var(--speed)) ease-in-out calc(1s * var(--late)) infinite;
+}
+
+.map-life--flake {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 3px rgba(120, 150, 190, 0.6);
+  opacity: 0;
+  animation: map-life-flake calc(7s * var(--speed)) linear calc(1s * var(--late)) infinite;
+}
+
+.map-life--twinkle {
+  width: 9px;
+  height: 9px;
+  background: radial-gradient(closest-side, #fff, rgba(255, 246, 200, 0.7) 45%, rgba(255, 246, 200, 0));
+  animation: map-life-twinkle calc(2.6s * var(--speed)) ease-in-out calc(1s * var(--late)) infinite alternate;
+}
+
+@keyframes map-life-firefly {
+  0% { opacity: 0; transform: none; }
+  35% { opacity: 1; }
+  65% { opacity: 0.25; }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+}
+
+@keyframes map-life-wing {
+  to { transform: scaleX(0.5); }
+}
+
+@keyframes map-life-flutter {
+  0% { transform: rotate(-12deg); }
+  30% { transform: translate(38px, -34px) rotate(14deg); }
+  60% { transform: translate(64px, 8px) rotate(-6deg); }
+  100% { transform: translate(18px, 46px) rotate(10deg); }
+}
+
+@keyframes map-life-glint {
+  0%, 100% { opacity: 0; transform: scaleX(0.4); }
+  50% { opacity: 0.85; transform: scaleX(1.2); }
+}
+
+@keyframes map-life-flake {
+  0% { opacity: 0; transform: translateY(-60px); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 60px); }
+}
+
+@keyframes map-life-twinkle {
+  from { opacity: 0.1; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-life { display: none; }
+}
