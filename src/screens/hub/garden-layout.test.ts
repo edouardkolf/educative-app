@@ -12,6 +12,12 @@ describe('jardin du hub', () => {
   it('déplace un jeu dont la place est prise, sans en perdre', () => {
     expect(assignPlaces(['words', 'reading', 'robot'])).toEqual({ enseigne: 'words', centre: 'robot', est: 'reading' });
   });
+  it('garde le fil à linge pour le dessin : aucun autre jeu n’y déborde', () => {
+    const ce1 = defaultGameIds('ce1');
+    expect(assignPlaces([...ce1, 'drawing'])?.est2).toBe('drawing');
+    expect(assignPlaces([...ce1, 'maze'])).toBeNull();
+    expect(assignPlaces(ce1)?.est2).toBeUndefined();
+  });
   it('rend la main aux tuiles au-delà de six jeux', () => {
     expect(assignPlaces(GAMES.map((g) => g.id))).toBeNull();
   });

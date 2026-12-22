@@ -16,6 +16,7 @@ import {
   completeRun,
   exportAll,
   getSettings,
+  getSketch,
   getUsage,
   importAll,
   listColorings,
@@ -27,6 +28,7 @@ import {
   listProfiles,
   listReadings,
   listRuns,
+  putSketch,
   recordPaint,
   saveDictationItem,
   saveProfile,
@@ -130,12 +132,13 @@ async function seed() {
     review: false,
   });
   await completeReading(rd.id, [READING_ANSWER], ['letter-sound'], 5000);
+  await putSketch({ id: 's1', profileId: profile.id, createdAt: 1, updatedAt: 2, height: 1500, ops: [{ k: 'stamp', stamp: 'star', x: 1, y: 1 }] });
 
   return profile;
 }
 
 describe('export → import', () => {
-  it('aller-retour v5 : les données (dont les parties de jeu) reviennent identiques', async () => {
+  it('aller-retour v6 : les données (dont les parties de jeu) reviennent identiques', async () => {
     const profile = await seed();
     const bundle = await exportAll();
 
@@ -148,6 +151,7 @@ describe('export → import', () => {
     expect(bundle.hangmans).toHaveLength(1);
     expect(bundle.puzzles).toHaveLength(1);
     expect(bundle.readings).toHaveLength(1);
+    expect(bundle.sketches).toHaveLength(1);
 
     const before = {
       profiles: await listProfiles(),
@@ -175,6 +179,17 @@ describe('export → import', () => {
     expect(await listHangmans(profile.id)).toEqual(before.hangmans);
     expect(await listPuzzles(profile.id)).toEqual(before.puzzles);
     expect(await listReadings(profile.id)).toEqual(before.readings);
+    expect(await getSketch('s1')).toEqual(bundle.sketches[0]);
+  });
+
+  it('un fichier v5 (sans dessins) est accepté ; un v6 sans dessins ou avec un dessin abîmé est refusé', async () => {
+    await seed();
+    const { sketches, ...rest } = await exportAll();
+    expect(await importAll(rest)).toMatchObject({ ok: false });
+    expect(await importAll({ ...rest, sketches: [{ ...sketches[0], ops: 'oups' }] })).toMatchObject({ ok: false });
+    expect(await getSketch('s1')).toBeDefined();
+    expect(await importAll({ ...rest, version: 5 })).toMatchObject({ ok: true, gameRecords: 6 });
+    expect(await getSketch('s1')).toBeUndefined();
   });
 
   it('conserve le code parent et remet sessions/lock à vide/null', async () => {
@@ -354,7 +369,7 @@ describe('export → import', () => {
     await seed();
     const bundle = await exportAll();
 
-    expect(await importAll({ ...bundle, version: 6 })).toMatchObject({ ok: false });
+    expect(await importAll({ ...bundle, version: 7 })).toMatchObject({ ok: false });
   });
 });
 
@@ -527,7 +542,7 @@ describe('F2 : lignes orphelines (enfant absent de la sauvegarde)', () => {
       runs: 0,
       gameRecords: 0,
       skipped: bundle.runs.length + bundle.overrides.length + bundle.usage.length + bundle.dictations.length +
-        bundle.colorings.length + bundle.tictactoes.length + bundle.hangmans.length + bundle.puzzles.length + bundle.readings.length,
+        bundle.colorings.length + bundle.tictactoes.length + bundle.hangmans.length + bundle.puzzles.length + bundle.readings.length + bundle.sketches.length,
     });
     expect(await listProfiles()).toEqual([]);
     // Les anciennes données du profil (avant cet import) ont bien été remplacées, pas conservées.

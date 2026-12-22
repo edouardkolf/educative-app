@@ -6,6 +6,7 @@ import { isDictationRecord, type DictationRecord } from './dictations';
 import { isHangmanRecord, type HangmanRecord } from './hangmans';
 import { isPuzzleRecord, type PuzzleRecord } from './puzzles';
 import { isReadingRecord, isReadingSettings, type ReadingRecord } from './readings';
+import { isSketchRecord, type SketchRecord } from './sketches';
 import { isTicTacToeRecord, type TicTacToeRecord } from './tictactoes';
 import { DEFAULT_SETTINGS } from './settings';
 import {
@@ -38,6 +39,7 @@ export async function exportAll(): Promise<ExportBundle> {
     allHangmans,
     allPuzzles,
     allReadings,
+    allSketches,
     settings,
   ] = await Promise.all([
       db.getAll('profiles'),
@@ -50,6 +52,7 @@ export async function exportAll(): Promise<ExportBundle> {
       db.getAll('hangmans'),
       db.getAll('puzzles'),
       db.getAll('readings'),
+      db.getAll('sketches'),
       db.get('settings', 'app'),
     ]);
   // F2 : ne jamais exporter les lignes orphelines (parties/réglages/temps d'un enfant supprimé,
@@ -64,6 +67,7 @@ export async function exportAll(): Promise<ExportBundle> {
   const hangmans = allHangmans.filter((record) => profileIds.has(record.profileId));
   const puzzles = allPuzzles.filter((record) => profileIds.has(record.profileId));
   const readings = allReadings.filter((record) => profileIds.has(record.profileId));
+  const sketches = allSketches.filter((record) => profileIds.has(record.profileId));
   return {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
@@ -78,6 +82,7 @@ export async function exportAll(): Promise<ExportBundle> {
     hangmans,
     puzzles,
     readings,
+    sketches,
     settings: { soundOn: (settings ?? DEFAULT_SETTINGS).soundOn },
   };
 }
@@ -208,6 +213,7 @@ interface ValidatedBundle {
   hangmans: HangmanRecord[];
   puzzles: PuzzleRecord[];
   readings: ReadingRecord[];
+  sketches: SketchRecord[];
   soundOn: boolean;
   /** F2 : nombre de lignes ignorées parce qu'elles référencent un enfant absent de la sauvegarde. */
   skipped: number;
@@ -267,11 +273,19 @@ function validateImportData(data: unknown): { bundle: ValidatedBundle } | { erro
   }
   // v5 : lecture (tableau obligatoire) ; v1 à v4 : lu comme vide.
   let readings: ReadingRecord[] = [];
-  if (data.version === 5) {
+  if (data.version === 5 || data.version === 6) {
     const { readings: rawReadings } = data;
     if (!Array.isArray(rawReadings) || !rawReadings.every(isReadingRecord)) return { error: BAD_SHAPE };
     if (!hasUniqueIds(rawReadings, (r) => r.id)) return { error: BAD_SHAPE };
     readings = rawReadings;
+  }
+  // v6 : dessins (tableau obligatoire) ; v1 à v5 : lu comme vide.
+  let sketches: SketchRecord[] = [];
+  if (data.version === 6) {
+    const { sketches: rawSketches } = data;
+    if (!Array.isArray(rawSketches) || !rawSketches.every(isSketchRecord)) return { error: BAD_SHAPE };
+    if (!hasUniqueIds(rawSketches, (r) => r.id)) return { error: BAD_SHAPE };
+    sketches = rawSketches;
   }
 
   // F2 : une ligne dont l'enfant est absent de la sauvegarde (parties/réglages/temps écrits via un
@@ -286,6 +300,7 @@ function validateImportData(data: unknown): { bundle: ValidatedBundle } | { erro
   const keptHangmans = hangmans.filter((record) => profileIds.has(record.profileId));
   const keptPuzzles = puzzles.filter((record) => profileIds.has(record.profileId));
   const keptReadings = readings.filter((record) => profileIds.has(record.profileId));
+  const keptSketches = sketches.filter((record) => profileIds.has(record.profileId));
   const skipped =
     runs.length -
     keptRuns.length +
@@ -296,7 +311,8 @@ function validateImportData(data: unknown): { bundle: ValidatedBundle } | { erro
     (tictactoes.length - keptTicTacToes.length) +
     (hangmans.length - keptHangmans.length) +
     (puzzles.length - keptPuzzles.length) +
-    (readings.length - keptReadings.length);
+    (readings.length - keptReadings.length) +
+    (sketches.length - keptSketches.length);
 
   return {
     bundle: {
@@ -310,6 +326,7 @@ function validateImportData(data: unknown): { bundle: ValidatedBundle } | { erro
       hangmans: keptHangmans,
       puzzles: keptPuzzles,
       readings: keptReadings,
+      sketches: keptSketches,
       soundOn,
       skipped,
     },
@@ -331,7 +348,7 @@ export async function importAll(data: unknown): Promise<ImportResult> {
 
   const db = await getDB();
   const tx = db.transaction(
-    ['profiles', 'runs', 'overrides', 'usage', 'dictations', 'colorings', 'tictactoes', 'hangmans', 'puzzles', 'readings', 'settings'],
+    ['profiles', 'runs', 'overrides', 'usage', 'dictations', 'colorings', 'tictactoes', 'hangmans', 'puzzles', 'readings', 'sketches', 'settings'],
     'readwrite',
   );
   const profiles = tx.objectStore('profiles');
@@ -344,6 +361,7 @@ export async function importAll(data: unknown): Promise<ImportResult> {
   const hangmans = tx.objectStore('hangmans');
   const puzzles = tx.objectStore('puzzles');
   const readings = tx.objectStore('readings');
+  const sketches = tx.objectStore('sketches');
   const settings = tx.objectStore('settings');
 
   await Promise.all([
@@ -357,6 +375,7 @@ export async function importAll(data: unknown): Promise<ImportResult> {
     hangmans.clear(),
     puzzles.clear(),
     readings.clear(),
+    sketches.clear(),
   ]);
   await Promise.all([
     ...bundle.profiles.map((profile) => profiles.put(profile)),
@@ -369,6 +388,7 @@ export async function importAll(data: unknown): Promise<ImportResult> {
     ...bundle.hangmans.map((record) => hangmans.put(record)),
     ...bundle.puzzles.map((record) => puzzles.put(record)),
     ...bundle.readings.map((record) => readings.put(record)),
+    ...bundle.sketches.map((record) => sketches.put(record)),
   ]);
 
   const existingSettings = (await settings.get('app')) ?? DEFAULT_SETTINGS;

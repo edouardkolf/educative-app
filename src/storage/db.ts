@@ -1,4 +1,4 @@
-// Connexion IndexedDB : schéma typé (base "petits-malins", version 5), ouverture paresseuse,
+// Connexion IndexedDB : schéma typé (base "petits-malins", version 6), ouverture paresseuse,
 // connexion mise en cache. `__resetForTests` ferme et oublie cette connexion (utilisé par les tests).
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ColoringRecord } from './colorings';
@@ -6,6 +6,7 @@ import type { DictationRecord } from './dictations';
 import type { HangmanRecord } from './hangmans';
 import type { PuzzleRecord } from './puzzles';
 import type { ReadingRecord } from './readings';
+import type { SketchRecord } from './sketches';
 import type { TicTacToeRecord } from './tictactoes';
 import type { AppSettings, LevelOverride, Profile, Run, UsageDay } from './types';
 
@@ -13,8 +14,9 @@ export const DB_NAME = 'petits-malins';
 /** v2 : parties des jeux hors parcours (stores "dictations" et "colorings", docs/specs/HUB.md §5.1).
  * v3 : morpion et pendu (stores "tictactoes" et "hangmans", docs/specs/MORPION-PENDU.md §4).
  * v4 : jeux libres de logique (store "puzzles", docs/specs/JEUX-LOGIQUE.md §4).
- * v5 : « J'apprends à lire » (store "readings", docs/specs/LECTURE.md §7). */
-export const DB_VERSION = 5;
+ * v5 : « J'apprends à lire » (store "readings", docs/specs/LECTURE.md §7).
+ * v6 : galerie du dessin libre (store "sketches", docs/specs/DESSIN.md §4). */
+export const DB_VERSION = 6;
 
 export interface StorageSchema extends DBSchema {
   profiles: {
@@ -89,6 +91,14 @@ export interface StorageSchema extends DBSchema {
       profileId: string;
     };
   };
+  sketches: {
+    key: string; // SketchRecord['id']
+    value: SketchRecord;
+    indexes: {
+      profileId: string;
+      byDate: [string, number]; // [profileId, updatedAt]
+    };
+  };
 }
 
 let dbPromise: Promise<IDBPDatabase<StorageSchema>> | null = null;
@@ -130,6 +140,11 @@ export function getDB(): Promise<IDBPDatabase<StorageSchema>> {
         }
         if (oldVersion < 5) {
           db.createObjectStore('readings', { keyPath: 'id' }).createIndex('profileId', 'profileId');
+        }
+        if (oldVersion < 6) {
+          const sketches = db.createObjectStore('sketches', { keyPath: 'id' });
+          sketches.createIndex('profileId', 'profileId');
+          sketches.createIndex('byDate', ['profileId', 'updatedAt']);
         }
       },
       // F5 : cette connexion (plus ancienne) bloque la mise à niveau demandée par une autre fenêtre

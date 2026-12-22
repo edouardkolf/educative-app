@@ -36,7 +36,7 @@ export async function saveProfile(
 export async function deleteProfile(id: string): Promise<void> {
   const db = await getDB();
   const tx = db.transaction(
-    ['profiles' as const, 'runs' as const, 'overrides' as const, 'usage' as const, ...GAME_STORES, 'settings' as const],
+    ['profiles' as const, 'runs' as const, 'overrides' as const, 'usage' as const, ...GAME_STORES, 'sketches' as const, 'settings' as const],
     'readwrite',
   );
   const profiles = tx.objectStore('profiles');
@@ -56,7 +56,7 @@ export async function deleteProfile(id: string): Promise<void> {
   const usageKeys = await usage.index('profileId').getAllKeys(id);
   await Promise.all(usageKeys.map((key) => usage.delete(key)));
 
-  for (const store of GAME_STORES) {
+  for (const store of [...GAME_STORES, 'sketches' as const]) {
     const gameStore = tx.objectStore(store);
     const keys = await gameStore.index('profileId').getAllKeys(id);
     await Promise.all(keys.map((key) => gameStore.delete(key)));

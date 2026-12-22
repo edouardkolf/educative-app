@@ -19,8 +19,8 @@ export interface GameDefinition {
   tileLabel: string;
   /** Track.id où le jeu est visible si `Profile.games` est absent. */
   defaultTracks: readonly string[];
-  /** Store IndexedDB de ses parties. */
-  store: GameStoreName;
+  /** Store IndexedDB de ses parties ; absent si le jeu n'en enregistre pas (le dessin libre). */
+  store?: GameStoreName;
   /** Absent = toujours disponible. Ne rejette jamais (voir `resolveAvailability`). */
   checkAvailability?: () => Promise<Availability>;
 }
@@ -63,6 +63,14 @@ export const GAMES: readonly GameDefinition[] = [
     tileLabel: 'Coloriage',
     defaultTracks: ['ms'],
     store: 'colorings',
+  },
+  // Le parent peut aussi l'ajouter en CE1 (fiche enfant).
+  {
+    id: 'drawing',
+    route: { name: 'drawing' },
+    parentLabel: 'Dessin libre',
+    tileLabel: 'Dessin',
+    defaultTracks: ['ms'],
   },
   // « J'apprends à lire » : programme de lecture de zéro au CP (docs/specs/LECTURE.md). Premier jeu du hub MS après la carte.
   {

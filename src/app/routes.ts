@@ -6,6 +6,7 @@ export type Route =
   | { name: 'map' }
   | { name: 'play'; levelId: string }
   | { name: 'coloring' }
+  | { name: 'drawing' }
   | { name: 'tictactoe' }
   | { name: 'hangman' }
   | { name: 'reading' }
@@ -21,7 +22,7 @@ export type Route =
   | { name: 'parent'; path: string[] };
 
 /** Jeux hors parcours : une route du même nom par jeu (registre : src/games/index.ts). */
-export const GAME_ROUTES = ['coloring', 'tictactoe', 'hangman', 'reading', 'guess-number', 'code-breaker', 'robot', 'memory', 'order', 'maze', 'words'] as const;
+export const GAME_ROUTES = ['coloring', 'drawing', 'tictactoe', 'hangman', 'reading', 'guess-number', 'code-breaker', 'robot', 'memory', 'order', 'maze', 'words'] as const;
 export type GameRouteName = (typeof GAME_ROUTES)[number];
 
 export function isGameRoute(name: string): name is GameRouteName {
@@ -50,6 +51,8 @@ export function parseHash(hash: string): Route {
       return rest[0] ? { name: 'play', levelId: rest[0] } : { name: 'map' };
     case 'coloring':
       return { name: 'coloring' };
+    case 'drawing':
+      return { name: 'drawing' };
     case 'tictactoe':
       return { name: 'tictactoe' };
     case 'hangman':
@@ -91,6 +94,8 @@ export function toHash(route: Route): string {
       return `#/play/${encodeURIComponent(route.levelId)}`;
     case 'coloring':
       return '#/coloring';
+    case 'drawing':
+      return '#/drawing';
     case 'tictactoe':
       return '#/tictactoe';
     case 'hangman':

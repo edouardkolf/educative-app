@@ -5,6 +5,7 @@ import type { DictationRecord } from './dictations';
 import type { HangmanRecord } from './hangmans';
 import type { PuzzleRecord } from './puzzles';
 import type { ReadingRecord, ReadingSettingsValue } from './readings';
+import type { SketchRecord } from './sketches';
 import type { TicTacToeRecord } from './tictactoes';
 
 export type AvatarId = string; // un emoji d'animal, ex. "🦊" (liste dans src/ui/avatars.ts)
@@ -155,10 +156,10 @@ export interface AppSettings {
 }
 
 export const EXPORT_FORMAT = 'petits-malins-export';
-/** Version écrite par l'export. v2 : parties de jeu (dictations, colorings). v3 : morpion et pendu. v4 : jeux libres de logique (puzzles). v5 : lecture (readings). */
-export const EXPORT_VERSION = 5;
-/** Versions acceptées à l'import : v1 (sans parties de jeu), v2 (sans morpion ni pendu), v3 (sans puzzles), v4 (sans lecture) et v5 ; tableaux absents lus comme vides. */
-export const SUPPORTED_IMPORT_VERSIONS: readonly number[] = [1, 2, 3, 4, 5];
+/** Version écrite par l'export. v2 : parties de jeu (dictations, colorings). v3 : morpion et pendu. v4 : jeux libres de logique (puzzles). v5 : lecture (readings). v6 : dessins (sketches). */
+export const EXPORT_VERSION = 6;
+/** Versions acceptées à l'import : v1 (sans parties de jeu), v2 (sans morpion ni pendu), v3 (sans puzzles), v4 (sans lecture), v5 (sans dessins) et v6 ; tableaux absents lus comme vides. */
+export const SUPPORTED_IMPORT_VERSIONS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 /** Fichier d'export. Ne contient ni le code parent ni l'état de session. */
 export interface ExportBundle {
@@ -175,6 +176,7 @@ export interface ExportBundle {
   hangmans: HangmanRecord[];
   puzzles: PuzzleRecord[];
   readings: ReadingRecord[];
+  sketches: SketchRecord[];
   settings: { soundOn: boolean };
 }
 

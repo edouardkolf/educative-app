@@ -170,6 +170,10 @@
   --c: var(--clay-orange);
 }
 
+.hub-tile--drawing {
+  --c: var(--clay-yellow);
+}
+
 .hub-tile--reading {
   --c: var(--clay-mint);
 }

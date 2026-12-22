@@ -10,8 +10,8 @@ export const SCENE_H = scene.hauteur;
 export const SAFE_TOP = 92;
 export const SAFE_BOTTOM = 824;
 
-export type PlaceId = 'enseigne' | 'est' | 'ouest' | 'centre' | 'sudouest' | 'sudest';
-export const PLACES: readonly PlaceId[] = ['enseigne', 'est', 'ouest', 'centre', 'sudouest', 'sudest'];
+export type PlaceId = 'enseigne' | 'est' | 'ouest' | 'est2' | 'centre' | 'sudouest' | 'sudest';
+export const PLACES: readonly PlaceId[] = ['enseigne', 'est', 'ouest', 'centre', 'est2', 'sudouest', 'sudest'];
 
 /** Place attitrée de chaque jeu : un jeu ne change pas d'endroit, c'est ce qui permet de le retrouver. */
 const HOME: Record<GameId, PlaceId> = {
@@ -21,6 +21,7 @@ const HOME: Record<GameId, PlaceId> = {
   tictactoe: 'est',
   coloring: 'ouest',
   hangman: 'ouest',
+  drawing: 'est2',
   robot: 'centre',
   memory: 'sudouest',
   'code-breaker': 'sudouest',
@@ -30,14 +31,18 @@ const HOME: Record<GameId, PlaceId> = {
 
 /** Jeu posé à chaque place, ou null s'il y a plus de jeux que de places (le hub garde alors ses tuiles). */
 export function assignPlaces(games: readonly GameId[]): Partial<Record<PlaceId, GameId>> | null {
-  if (games.length > PLACES.length) return null;
   const out: Partial<Record<PlaceId, GameId>> = {};
   const waiting: GameId[] = [];
   for (const id of games) {
     if (out[HOME[id]]) waiting.push(id);
     else out[HOME[id]] = id;
   }
-  for (const id of waiting) out[PLACES.find((p) => !out[p])!] = id;
+  // Au fil à linge, entre le labyrinthe et les lapins, un objet plus grand déborderait : la place reste au dessin.
+  for (const id of waiting) {
+    const free = PLACES.find((p) => !out[p] && p !== 'est2');
+    if (!free) return null;
+    out[free] = id;
+  }
   return out;
 }
 
