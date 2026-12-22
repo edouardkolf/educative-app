@@ -28,7 +28,7 @@ describe('images', () => {
   });
 
   it('chaque émoji a son SVG embarqué', () => {
-    const missing = PICTURES.filter((p) => !existsSync(path.join(ROOT, 'public', 'emoji', `${notoFileName(p.emoji)}.svg`)));
+    const missing = PICTURES.filter((p) => !existsSync(path.join(ROOT, 'public', 'emoji', `${notoFileName(p.emoji)}.webp`)));
     expect(missing.map((p) => p.word)).toEqual([]);
   });
 

@@ -12,7 +12,8 @@ import { Icon } from '../ui/icons/Icon';
 import { GameIcon } from '../ui/icons/GameIcon';
 import { TimeRing } from '../ui/TimeRing';
 import { WorldBackdrop } from './map/WorldBackdrop';
-import { worldIdAt } from './map/layout';
+import { decorViewOf } from './map/decor';
+import { LEVELS_PER_WORLD, worldIdAt } from './map/layout';
 import { HubTile } from './hub/HubTile';
 import './hub/hub.css';
 
@@ -69,11 +70,13 @@ export function Hub() {
     navigate(route);
   };
 
-  const world = worldIdAt(profile.seenWorld ?? 0);
+  const worldIndex = profile.seenWorld ?? 0;
+  const world = worldIdAt(worldIndex);
   const count = 1 + gameIds.length;
 
   return (
     <div class="hub" data-testid="hub">
+      <WorldBackdrop world={world} veil="soft" />
       <button
         type="button"
         class="hub-avatar"
@@ -93,7 +96,7 @@ export function Hub() {
           style={{ '--enter-delay': '0ms' }}
         >
           <span class="hub-tile__backdrop" aria-hidden="true">
-            <WorldBackdrop world={world} veil="soft" />
+            <img src={decorViewOf(worldIndex, LEVELS_PER_WORLD)} alt="" draggable={false} />
           </span>
           <Icon name="map" size={112} class="hub-tile__icon" />
         </HubTile>

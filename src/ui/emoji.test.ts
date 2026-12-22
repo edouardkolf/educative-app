@@ -18,7 +18,7 @@ describe('notoFileName', () => {
 });
 
 describe('emojiUrl', () => {
-  it('préfixe avec BASE_URL et pointe vers public/emoji/<nom>.svg', () => {
-    expect(emojiUrl('🍎')).toBe(`${import.meta.env.BASE_URL}emoji/emoji_u1f34e.svg`);
+  it('préfixe avec BASE_URL et pointe vers public/emoji/<nom>.webp', () => {
+    expect(emojiUrl('🍎')).toBe(`${import.meta.env.BASE_URL}emoji/emoji_u1f34e.webp`);
   });
 });

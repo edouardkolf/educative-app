@@ -4,6 +4,7 @@ import { App } from './app/App';
 import { setPendingUpdate } from './app/updates';
 import './styles/fonts.css';
 import './styles/global.css';
+import './styles/relief.css';
 
 const rootElement = document.getElementById('app');
 if (rootElement) {

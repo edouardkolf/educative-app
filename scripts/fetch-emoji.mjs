@@ -2,13 +2,13 @@
 // Télécharge les SVG Noto (style « 2D », plat) des émojis de CONTENU utilisés par l'app, pour un
 // rendu strictement identique sur tous les appareils (Android, iOS, Windows…) — voir src/ui/emoji.ts.
 // Usage : node scripts/fetch-emoji.mjs
-// Aucune dépendance npm : fetch natif de Node ≥ 18, écrit directement dans public/emoji/.
+// Aucune dépendance npm : fetch natif de Node ≥ 18, écrit dans art/icones/noto/ ; lancer ensuite art/icones/tout.sh (mise en relief → public/emoji/).
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = path.join(__dirname, '..', 'public', 'emoji');
+const OUT_DIR = path.join(__dirname, '..', 'art', 'icones', 'noto');
 const BASE_URL = 'https://raw.githubusercontent.com/googlefonts/noto-emoji/main/2D/svg';
 
 // Émojis de CONTENU (objets, avatars, décor) embarqués par l'app. Tenu à jour manuellement : si tu

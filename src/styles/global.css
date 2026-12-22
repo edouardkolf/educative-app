@@ -216,15 +216,10 @@ svg {
   min-height: 56px;
   padding: 14px 28px;
   border-radius: var(--radius);
-  background: var(--accent);
   color: var(--accent-ink);
   font-size: 18px;
   font-weight: 600;
-  box-shadow: var(--shadow);
-}
-
-.welcome-button:active {
-  transform: scale(0.96);
+  --c: #ffb52e;
 }
 
 /* ---------- Profils ---------- */
@@ -264,9 +259,7 @@ svg {
   min-height: 168px;
   padding: 18px 8px 14px;
   border-radius: 28px;
-  background: var(--surface);
-  box-shadow: 0 6px 0 #eadfca, var(--shadow);
-  transition: opacity 200ms ease, transform 120ms ease, box-shadow 120ms ease;
+  --d: 8px;
 }
 
 /* Les cartes arrivent l'une après l'autre (délai posé en style inline). Animation portée par une
@@ -284,11 +277,6 @@ svg {
     opacity: 1;
     transform: none;
   }
-}
-
-.profile-card:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #eadfca, var(--shadow-sm);
 }
 
 .profile-card--exhausted {
@@ -337,8 +325,6 @@ svg {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .long-press-button.is-pressing {
@@ -389,19 +375,14 @@ svg {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   font-family: var(--emoji-font);
-  font-size: 30px;
+  font-size: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   animation: pop 360ms ease-out;
 }
 
-.hub-avatar:active {
-  transform: scale(0.94);
-}
 
 /* Maison de la carte (ramène au hub) : même emplacement que l'ancien avatar. */
 .map-home {
@@ -511,8 +492,6 @@ svg {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -737,19 +716,12 @@ svg {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
   font-family: var(--emoji-font);
 }
 
 .icon-button--primary {
-  background: var(--accent);
-  box-shadow: var(--shadow);
-}
-
-.icon-button:active {
-  transform: scale(0.94);
+  --c: #ffb52e;
 }
 
 .icon-button:disabled {
@@ -923,11 +895,11 @@ svg {
 .world-backdrop__veil {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 252, 244, 0.5);
 }
 
 .world-backdrop--soft .world-backdrop__veil {
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 252, 244, 0.16);
 }
 
 /* ---------- Écran de fin (minuteur / quota atteint) ---------- */
@@ -1072,8 +1044,6 @@ svg {
   height: 56px;
   margin: -28px 0 0 -28px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: center;

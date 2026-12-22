@@ -1,7 +1,7 @@
-// Rendu des émojis de CONTENU via des SVG Noto embarqués (public/emoji/), pour un rendu strictement
-// identique sur tous les appareils : sinon la police système diverge (Noto sur Android, Apple sur
-// iPad, Segoe sur Windows…), voir docs/ARCHITECTURE.md. Les fichiers sont produits hors ligne par
-// scripts/fetch-emoji.mjs (même convention de nommage, dupliquée ici et testée : voir emoji.test.ts).
+// Rendu des émojis de CONTENU via des images embarquées (public/emoji/), identiques sur tous les appareils (sinon la
+// police système diverge, voir docs/ARCHITECTURE.md). Ce sont les SVG Noto (art/icones/noto, téléchargés par
+// scripts/fetch-emoji.mjs) mis en relief par art/icones/tout.sh, dans la même matière que les mondes 3D.
+// Même convention de nommage, dupliquée dans le script et testée : voir emoji.test.ts.
 // N'utiliser ce module que pour le contenu que l'enfant manipule/regarde (objets, avatars, décor) —
 // jamais pour les pictos d'interface (dessinés en SVG par ailleurs, voir src/ui/icons/).
 
@@ -15,7 +15,7 @@ export function notoFileName(char: string): string {
   return `emoji_u${codepoints.join('_')}`;
 }
 
-/** URL publique du SVG d'un émoji de contenu, respectant le sous-chemin de déploiement (BASE_URL). */
+/** URL publique de l'image d'un émoji de contenu, respectant le sous-chemin de déploiement (BASE_URL). */
 export function emojiUrl(char: string): string {
-  return `${import.meta.env.BASE_URL}emoji/${notoFileName(char)}.svg`;
+  return `${import.meta.env.BASE_URL}emoji/${notoFileName(char)}.webp`;
 }

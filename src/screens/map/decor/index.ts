@@ -22,3 +22,9 @@ export const DECOR = {
   /** Haut de chaque monde, dans l'ordre du parcours. */
   tiles: data.tiles.map((t): DecorTile => ({ ...t, src: urls[`./${t.src}`] ?? '' })),
 };
+
+/** Vue du chemin dans un monde (tuile « carte » du hub) : la tranche où se trouve son 7e niveau. */
+export function decorViewOf(worldIndex: number, levelsPerWorld: number): string {
+  const y = DECOR.nodes[Math.min(DECOR.nodes.length - 1, worldIndex * levelsPerWorld + 6)]?.[1] ?? 0;
+  return DECOR.tiles.find((t) => y >= t.top && y < t.top + t.height)?.src ?? '';
+}
