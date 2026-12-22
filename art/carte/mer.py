@@ -6,8 +6,8 @@ terre=lambda P:np.maximum.reduce([isl(P)+3*nz(P,.05,7),plage(P),falaise(P)])
 P,F=grille(-33,W+33,M.TOP-10,M.BOT+10); dl=terre(P); mer(P,F,dl)
 z=lambda P:zmer(P,(d:=terre(P)))+.05*smooth(30,55,d)
 def csol(P):
-    d=terre(P); n=nz(P,.05,5,3); c=rampe(np.clip(d/26,0,1),[(0,'#edd09a'),(.35,'#f4dca4'),(1,'#fbeab9')])*(1+.07*n)[:,None]; g=smooth(33,42,d+9*nz(P,.04,12))[:,None]*(P[:,1]<M.bot-30)[:,None]; return np.clip(c*(1-g)+lin('#9ccf55')*(1+.12*n)[:,None]*g,0,1)
-nappe(P,F,z(P),csol(P),M.GR,'sable',garde=dl>-4)
+    d=terre(P); n=nz(P,.05,5,3); c=rampe(np.clip(d/26,0,1),[(0,'#edd09a'),(.35,'#f4dca4'),(1,'#fbeab9')])*(1+.07*n)[:,None]; g=smooth(33,42,d+9*nz(P,.04,12))[:,None]*(P[:,1]<M.bot-30)[:,None]; c=c*(1-(q:=smooth(4,26,-d)[:,None]))+lin('#b5efd9')*q; return np.clip(c*(1-g)+lin('#9ccf55')*(1+.12*n)[:,None]*g,0,1)
+nappe(P,F,z(P),csol(P),M.GR,'sable',garde=dl>-24)
 surterre=lambda P:terre(P)>4
 ruban(z,M.PA,'#f1d59b','#d9b06c',garde=lambda P:(terre(P)>8)&(P[:,1]>M.top+30),ep=.07)
 dk=np.array([[q['x'],q['y']] for q in LX['decks']])
@@ -64,7 +64,7 @@ p=place(Y(.10),M.bot-70,18,ok=eau(14),dy=0); p and objet(ring(),*p,-.02,1.2)
 GU=gull().mesh('g',M.MAT)
 for i in range(int(9*M.k)):
     p=place(M.top+60,M.bot-40,26,dy=0,n=300,ok=eau(10))
-    if p: objet(GU,*p,1.1,1.05,r.normal()*.4+(3.1 if i%2 else 0))
+    if p: objet(GU,*p,1.1,1.05,r.normal()*.35+(1.25 if i%2 else 1.9))
 RK=[rock(k,False,t).mesh('p',M.MAT) for k,t in((21,'#cfc6b4'),(22,'#bdb6a8'),(23,'#ddd2bb'))]
 for i in range(int(16*M.k)):
     x,y=r.uniform(0,W),r.uniform(M.top+60,M.bot-30); d=terre([[x,y]])[0]
