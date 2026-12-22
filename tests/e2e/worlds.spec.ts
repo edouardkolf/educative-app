@@ -5,7 +5,6 @@ import { test, expect, type Page } from '@playwright/test';
 import { backToHub, enterMap } from './nav';
 
 const PARENT_PIN = '1234';
-const SHOTS_DIR = '/tmp/claude-0/-home-user-educative-app/007564ed-74b0-55f0-83b0-41f952e2f0cb/scratchpad/shots';
 const LEVELS_PER_WORLD = 20; // src/screens/map/layout.ts
 const TRACK = JSON.parse(readFileSync('content/tracks/ms.json', 'utf-8')) as { id: string; levels: string[] };
 
@@ -104,8 +103,7 @@ test('arrivée dans la mer : trajet de l’avatar, panneau, puis plus jamais', a
   const banner = page.getByTestId('world-banner');
   await expect(banner).toBeVisible({ timeout: 5000 });
   await expect(banner).toHaveAttribute('data-world', 'sea');
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: `${SHOTS_DIR}/20-nouveau-monde-mer.png` });
+  // Pas de capture ici : sur une machine chargée elle dure plus longtemps que le panneau, qui se referme seul.
   await banner.click();
   await expect(banner).toHaveCount(0);
 

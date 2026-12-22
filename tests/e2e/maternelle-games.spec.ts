@@ -675,9 +675,12 @@ test('carte MS : 80 niveaux, alternance (45 à 80) et décors de la montagne et 
   expect(worlds.slice(20, 40).every((w) => w === 'sea')).toBe(true);
   expect(worlds.slice(40, 60).every((w) => w === 'mountain')).toBe(true);
   expect(worlds.slice(60).every((w) => w === 'clouds')).toBe(true);
-  // Le décor de la montagne est dessiné sous la carte.
-  await expect(page.locator('.screen--map g[data-world="mountain"]').first()).toBeAttached();
-  await expect(page.locator('.screen--map g[data-world="sea"]').first()).toBeAttached();
+  // Le décor 3D (tranches d'images) est posé sous la carte, et celle qu'on a sous les yeux est bien chargée.
+  const tiles = page.locator('.map-scenery__tile img');
+  expect(await tiles.count()).toBeGreaterThan(4);
+  await expect
+    .poll(() => tiles.evaluateAll((els) => els.filter((el) => (el as HTMLImageElement).naturalWidth > 0).length))
+    .toBeGreaterThan(0);
 });
 
 // ==================== 4. Statistiques parent du memory ====================
