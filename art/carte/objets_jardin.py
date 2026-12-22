@@ -260,7 +260,15 @@ def plante(k):
         for a,l,la,c,c2 in((math.pi/2+.5,.125,.062,'#7a3fd6','#b48af2'),(math.pi/2-.5,.125,.062,'#7a3fd6','#b48af2'),(math.pi+.12,.125,.058,'#ffd23a','#7a3fd6'),(-.12,.125,.058,'#ffd23a','#7a3fd6'),(-math.pi/2,.135,.078,'#ffd23a','#5c2bb0')): petale(b,o+R@np.array([0,0,.004*(c=='#ffd23a')]),R,a,l,la*1.08,c,c2,leve=.12,n=14,m=9,rond=True)
         b.ball(o+R@np.array([0,0,.018]),.017,'#ff9a1e',3)
     return b
-def bourgeon():
+COULEURS=['#ff62a0','#ee3a44','#ffffff','#3f86f0','#ffc21e','#ff8a2b','#7a3fd6','#a45cf0']   # une par série, comme plante(k)
+def bouton(k):
+    """Deuxième jour réussi : un bouton bien droit, qui laisse voir la couleur de la fleur à venir."""
+    b=B(); c=COULEURS[k]; b.tube(courbe([(0,0,-.03),(.008,0,.10),(0,-.01,.20)],10),.0165,'#4f9f3c',12)
+    for i in range(5): a=i/5*2*math.pi-math.pi/2; b.ball((math.cos(a)*.017,-.01+math.sin(a)*.017,.285),(.036,.032,.066),mix(c,'#ffffff',.22*(i%2)),4,rotm(0,0,a)@rotm(0,-.12,0))
+    for i in range(5): a=i/5*2*math.pi-math.pi/2+.63; b.ball((math.cos(a)*.030,-.01+math.sin(a)*.030,.243),(.017,.028,.056),['#6cbc4a','#58a83d'][i%2],3,rotm(0,0,a)@rotm(0,.22,0))
+    for s in(-1,1): feuille(b,(0,0,.04),rotm(.25,0,0)@rotm(0,-.55*s,0)@rotm(0,0,0 if s>0 else math.pi),.15,.045)
+    return b
+def refermee():
     b=B(); b.tube(courbe([(0,0,-.03),(.0,0,.13),(.035,-.01,.23),(.075,-.02,.255)],14),.0165,'#4f9f3c',12); R=rotm(0,.95,0)
     for i in range(5): a=i/5*2*math.pi; b.ball(np.array([.105,-.03,.262])+R@np.array([math.cos(a)*.018,math.sin(a)*.018,.035]),(.030,.026,.062),['#c79af7','#b07ef0'][i%2],4,R@rotm(0,0,a))
     for i in range(4): a=i/4*2*math.pi+.4; b.ball(np.array([.095,-.028,.260])+R@np.array([math.cos(a)*.026,math.sin(a)*.026,.004]),(.020,.013,.044),'#6cbc4a',3,R@rotm(0,0,a))

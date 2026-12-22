@@ -39,6 +39,13 @@ describe('computeProgress — états des mots', () => {
     expect(p2.days.get('2026-11-26')?.mastered).toEqual(['avec']);
   });
 
+  it('retient la meilleure suite de jours réussis, même après une erreur', () => {
+    expect(computeProgress([rec('avec', '2026-11-23'), rec('avec', '2026-11-23')]).bestDays.get('avec')).toBe(1);
+    const p = computeProgress([rec('avec', '2026-11-23'), rec('avec', '2026-11-24'), rec('avec', '2026-11-25', { misses: 1 })]);
+    expect(p.states.get('avec')).toBe('learning');
+    expect(p.bestDays.get('avec')).toBe(2);
+  });
+
   it('une erreur remet le compte de jours à zéro', () => {
     const p = computeProgress([
       rec('avec', '2026-11-23'),

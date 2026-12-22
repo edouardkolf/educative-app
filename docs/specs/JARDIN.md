@@ -22,11 +22,12 @@ Un décor vide (`decor.webp`) et des objets détachés posés dessus. Un jeu gar
 
 ## 2. Ce que le jardin garde
 
-- **Potager**, 40 trous, 8 séries de 5. CE1 : un trou par mot (`computeProgress`) ; pousse = j'apprends, fleur = je sais, fleur
-  refermée = à revoir. Une fleur ne disparaît jamais. Maternelle : une fleur par niveau de lecture gagné (les 40 premiers).
+- **Potager**, 40 trous, 8 séries de 5. CE1 : un trou par mot (`computeProgress`) ; pousse dès la première partie, **bouton** au
+  deuxième jour réussi, fleur au troisième (« je sais »), fleur refermée = à revoir. Une erreur ne fait jamais rapetisser une
+  plante. Maternelle : une fleur par niveau de lecture gagné (les 40 premiers).
 - **Chevalet** : le dernier coloriage terminé.
-- Une fleur éclose depuis la dernière visite pousse à l'arrivée, avec un tintement. Le hub n'écrit rien en base ; les fleurs déjà
-  vues sont notées en `localStorage` (`jardin-vu:<profil>`).
+- Une plante qui a grandi depuis la dernière visite pousse à l'arrivée, avec un tintement. Le hub n'écrit rien en base ; ce que
+  l'enfant avait vu est noté en `localStorage` (`jardin-vu:<profil>`).
 
 ## 3. Règles
 

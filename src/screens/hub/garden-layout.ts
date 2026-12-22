@@ -1,7 +1,7 @@
 // Le jardin du hub (docs/specs/JARDIN.md) : où se pose chaque jeu, et ce qui pousse dans le potager. Pur, sans DOM.
 // Les coordonnées viennent du rendu 3D (art/carte/jardin.py), dans un repère de 412 × 900.
 import type { GameId } from '../../games';
-import type { WordState } from '../../games/words/progress';
+import type { WordsProgress } from '../../games/words/progress';
 import scene from './jardin/jardin.json';
 
 export const SCENE_W = scene.largeur;
@@ -41,13 +41,27 @@ export function assignPlaces(games: readonly GameId[]): Partial<Record<PlaceId, 
   return out;
 }
 
-export type Plant = 'empty' | 'sprout' | 'bud' | 'bloom';
+/** Du plus petit au plus grand ; `closed` : une fleur refermée, le mot est à revoir. */
+export type Plant = 'empty' | 'sprout' | 'bud' | 'closed' | 'bloom';
+const GROWTH: readonly Plant[] = ['empty', 'sprout', 'bud', 'closed', 'bloom'];
 export const HOLES = scene.trous as [number, number][];
 
-/** Un trou par mot invariable : pousse = j'apprends, fleur = je sais, fleur refermée = à revoir. */
-const PLANT_OF: Record<WordState, Plant> = { new: 'empty', learning: 'sprout', mastered: 'bloom', review: 'bud' };
-export function plantsFromWords(states: Iterable<WordState>): Plant[] {
-  return [...states].slice(0, HOLES.length).map((s) => PLANT_OF[s]);
+/**
+ * Un trou par mot invariable : pousse dès la première partie, bouton au deuxième jour réussi, fleur au troisième (je sais).
+ * Une erreur ne fait jamais rapetisser une plante ; un mot su puis raté referme sa fleur.
+ */
+export function plantsFromWords(progress: Pick<WordsProgress, 'states' | 'bestDays'>): Plant[] {
+  return [...progress.states].slice(0, HOLES.length).map(([id, state]) => {
+    if (state === 'mastered') return 'bloom';
+    if (state === 'review') return 'closed';
+    if (state === 'new') return 'empty';
+    return (progress.bestDays.get(id) ?? 0) >= 2 ? 'bud' : 'sprout';
+  });
+}
+
+/** Trous où la plante a grandi depuis la dernière visite (`seen` : ce que l'enfant avait vu). */
+export function grownSince(seen: readonly string[], now: readonly Plant[]): Set<number> {
+  return new Set(now.flatMap((p, i) => (GROWTH.indexOf(p) > Math.max(0, GROWTH.indexOf(seen[i] as Plant)) ? [i] : [])));
 }
 
 /** Lecture : une fleur par niveau gagné, dans l'ordre du parcours, et une pousse pour le niveau en cours. */

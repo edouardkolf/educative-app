@@ -11,7 +11,7 @@ import type { ColoringRecord } from '../../storage/colorings';
 import { listColorings, listPuzzles, listReadings } from '../../storage';
 import type { Profile } from '../../storage/types';
 import { playStar } from '../../ui/sound';
-import { plantsFromLevels, plantsFromWords, type Plant } from './garden-layout';
+import { grownSince, plantsFromLevels, plantsFromWords, type Plant } from './garden-layout';
 
 export function Painting({ record, size }: { record: ColoringRecord; size: number }) {
   const drawing = findDrawing(record.drawingId);
@@ -23,14 +23,13 @@ export function Painting({ record, size }: { record: ColoringRecord; size: numbe
   );
 }
 
-/** Fleurs déjà vues sur ce téléphone : simple confort d'affichage, sans conséquence si l'on ne peut pas les lire. */
-function freshBlooms(profileId: string, plants: readonly Plant[]): Set<number> {
+/** Ce que l'enfant avait vu pousser sur ce téléphone : simple confort d'affichage, sans conséquence si on ne peut pas le lire. */
+function grownSinceLastVisit(profileId: string, plants: readonly Plant[]): Set<number> {
   const key = `jardin-vu:${profileId}`;
-  const blooms = plants.flatMap((p, i) => (p === 'bloom' ? [i] : []));
   try {
-    const seen = new Set<number>(JSON.parse(localStorage.getItem(key) ?? '[]') as number[]);
-    localStorage.setItem(key, JSON.stringify(blooms));
-    return new Set(blooms.filter((i) => !seen.has(i)));
+    const seen = JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
+    localStorage.setItem(key, JSON.stringify(plants));
+    return grownSince(seen, plants);
   } catch {
     return new Set();
   }
@@ -55,7 +54,7 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
     (async () => {
       let plants: Plant[] = [];
       if (games.includes('words')) {
-        plants = plantsFromWords(computeProgress(await listPuzzles(profile.id, 'words')).states.values());
+        plants = plantsFromWords(computeProgress(await listPuzzles(profile.id, 'words')));
       } else if (games.includes('reading')) {
         const { passed } = levelProgress(await listReadings(profile.id), profile.gameSettings?.reading);
         plants = plantsFromLevels(LEVELS.map((l) => passed.has(l.id)));
@@ -64,7 +63,7 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
         ? (await listColorings(profile.id)).filter((r) => r.status === 'completed' && findDrawing(r.drawingId)).at(-1)
         : undefined;
       if (cancelled) return;
-      const fresh = freshBlooms(profile.id, plants);
+      const fresh = grownSinceLastVisit(profile.id, plants);
       setMemory({ plants, fresh, painting: last && ((size) => <Painting record={last} size={size} />) });
       if (fresh.size > 0) chime = setTimeout(playStar, 700);
     })().catch((err) => console.warn('Jardin : historique illisible', err)); // le jardin reste jouable sans ses fleurs

@@ -76,7 +76,7 @@ for n,(fn,l,s) in OBJ.items():
     if n=='coloring':
         c=[np.array(q)*s for q in p[0].toile]; px=[(q[0]*U,-(q[1]*SE+q[2]*CE)*U) for q in c]; info['objets'][n]['toile']=[round(v,1) for v in(px[0][0],px[0][1],px[1][0]-px[0][0],px[3][1]-px[0][1])]
 FL=[J.plante(k) for k in range(8)]
-for n,p in [(f'fleur-{i}',q) for i,q in enumerate(FL)]+[('pousse',J.pousse()),('bouton',J.bourgeon())]:
+for n,p in [(f'fleur-{i}',q) for i,q in enumerate(FL)]+[('pousse',J.pousse()),('refermee',J.refermee())]+[(f'bouton-{i}',J.bouton(i)) for i in range(8)]:
     if veut(n) or veut('fleurs'): detache(n,p,206,450,2.15,(50,70,70,35))
 def tas(L):
     b=B()

@@ -77,7 +77,7 @@
   7% { transform: scale(1.02, 0.98); }
 }
 
-/* Une fleur éclose depuis la dernière visite pousse sous les yeux de l'enfant. */
+/* Une plante qui a grandi depuis la dernière visite pousse sous les yeux de l'enfant. */
 .garden-img--fresh {
   animation: garden-grow 1100ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms backwards;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAMES, defaultGameIds } from '../../games';
-import { HOLES, SAFE_BOTTOM, SAFE_TOP, SCENE_H, SCENE_W, assignPlaces, fitScene, plantsFromLevels, plantsFromWords } from './garden-layout';
+import { HOLES, SAFE_BOTTOM, SAFE_TOP, SCENE_H, SCENE_W, assignPlaces, fitScene, grownSince, plantsFromLevels, plantsFromWords } from './garden-layout';
 
 describe('jardin du hub', () => {
   it('pose tous les jeux par défaut de chaque parcours', () => {
@@ -17,7 +17,12 @@ describe('jardin du hub', () => {
   });
   it('fait pousser un trou par mot', () => {
     expect(HOLES).toHaveLength(40);
-    expect(plantsFromWords(['new', 'learning', 'mastered', 'review'])).toEqual(['empty', 'sprout', 'bloom', 'bud']);
+    const states = new Map([['a', 'new'], ['b', 'learning'], ['c', 'learning'], ['d', 'mastered'], ['e', 'review']]);
+    const bestDays = new Map([['a', 0], ['b', 1], ['c', 2], ['d', 3], ['e', 3]]);
+    expect(plantsFromWords({ states, bestDays } as unknown as Parameters<typeof plantsFromWords>[0])).toEqual(['empty', 'sprout', 'bud', 'bloom', 'closed']);
+  });
+  it('repère ce qui a grandi depuis la dernière visite, jamais ce qui se referme', () => {
+    expect([...grownSince(['sprout', 'sprout', 'bloom', 'closed'], ['sprout', 'bud', 'closed', 'bloom', 'sprout'])]).toEqual([1, 3, 4]);
   });
   it('fait pousser une fleur par niveau de lecture gagné', () => {
     expect(plantsFromLevels([true, true, false, false]).slice(0, 4)).toEqual(['bloom', 'bloom', 'sprout', 'empty']);

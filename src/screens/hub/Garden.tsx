@@ -65,7 +65,7 @@ export interface GardenProps {
   games: readonly GardenPlace[];
   map: { world: string; onOpen: () => void };
   plants: readonly Plant[];
-  /** Trous dont la fleur vient d'éclore depuis la dernière visite. */
+  /** Trous où la plante a grandi depuis la dernière visite. */
   fresh: ReadonlySet<number>;
   /** Le dernier coloriage terminé, à la taille de la toile du chevalet. */
   painting?: (sizePx: number) => ComponentChildren;
@@ -119,11 +119,11 @@ export function Garden({ games, map, plants, fresh, painting }: GardenProps) {
           })}
 
           <button type="button" class="garden-bed" data-testid="garden-bed" aria-label="Potager" disabled={!school} onClick={school?.onOpen}
-            data-blooms={plants.filter((p) => p === 'bloom').length}
+            data-blooms={plants.filter((p) => p === 'bloom').length} data-buds={plants.filter((p) => p === 'bud').length}
             style={{ left: scene.potager.x0 - 8, top: scene.potager.y0 - 8, width: scene.potager.x1 - scene.potager.x0 + 16, height: scene.potager.y1 - scene.potager.y0 + 18 }}>
             {plants.map((plant, i) => {
               if (plant === 'empty') return null;
-              const name = plant === 'bloom' ? `fleur-${Math.floor(i / 5) % 8}` : plant === 'bud' ? 'bouton' : 'pousse';
+              const name = plant === 'bloom' ? `fleur-${Math.floor(i / 5) % 8}` : plant === 'bud' ? `bouton-${Math.floor(i / 5) % 8}` : plant === 'closed' ? 'refermee' : 'pousse';
               return <Picture key={`${i}-${plant}`} name={name} at={HOLES[i]!} from={[scene.potager.x0 - 8, scene.potager.y0 - 8]} class={fresh.has(i) ? 'garden-img--fresh' : ''} />;
             })}
           </button>

@@ -11,7 +11,7 @@ import { assignColors } from '../../src/games/coloring/variants';
 import { defaultGameIds, getGame, type GameId } from '../../src/games';
 import { Garden } from '../../src/screens/hub/Garden';
 import { Painting } from '../../src/screens/hub/useGarden';
-import { plantsFromLevels, plantsFromWords } from '../../src/screens/hub/garden-layout';
+import { plantsFromLevels, type Plant } from '../../src/screens/hub/garden-layout';
 import type { ColoringRecord } from '../../src/storage/colorings';
 import { playStar, playTap } from '../../src/ui/sound';
 
@@ -33,7 +33,7 @@ function Essai() {
   const n = grown[track];
   const plants = useMemo(() => {
     if (track === 'ms') return plantsFromLevels(Array.from({ length: 104 }, (_, i) => i < n));
-    return plantsFromWords(Array.from({ length: 40 }, (_, i) => (i === 6 ? 'review' : i < n ? 'mastered' : i < Math.min(40, n + 7) ? 'learning' : 'new')));
+return Array.from({ length: 40 }, (_, i): Plant => (i === 6 ? 'closed' : i < n ? 'bloom' : i < n + 4 ? 'bud' : i < n + 11 ? 'sprout' : 'empty'));
   }, [track, n]);
   const drawing = DRAWINGS[sheet % DRAWINGS.length]!;
   const record = { drawingId: drawing.id, tier: 1, detail: 2, zones: assignColors(drawing, 2, 1, 7) } as unknown as ColoringRecord;

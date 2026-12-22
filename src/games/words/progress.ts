@@ -43,6 +43,8 @@ export interface DayProgress {
 
 export interface WordsProgress {
   states: Map<WordId, WordState>;
+  /** Plus longue suite de jours réussis atteinte par chaque mot (0 à MASTERY_DAYS) : elle ne redescend jamais. */
+  bestDays: Map<WordId, number>;
   days: Map<string, DayProgress>;
 }
 
@@ -52,6 +54,7 @@ interface WordTrack {
   state: WordState;
   /** Jours de réussite du premier coup depuis la dernière erreur. */
   goodDays: Set<string>;
+  bestDays: number;
 }
 
 /** Rejoue l'historique (manches du jeu « words » triées par `startedAt`). */
@@ -77,12 +80,13 @@ export function computeProgress(records: readonly PuzzleRecord[]): WordsProgress
     const right = !wrong && r.outcome === 'solved';
     if (!wrong && !right) continue; // quittée sans répondre : ne compte pas
 
-    const track = tracks.get(wordId) ?? { state: 'learning' as WordState, goodDays: new Set<string>() };
+    const track = tracks.get(wordId) ?? { state: 'learning' as WordState, goodDays: new Set<string>(), bestDays: 0 };
     if (wrong) {
       track.goodDays = new Set();
       track.state = track.state === 'mastered' || track.state === 'review' ? 'review' : 'learning';
     } else {
       track.goodDays.add(day);
+      track.bestDays = Math.min(MASTERY_DAYS, Math.max(track.bestDays, track.goodDays.size));
       if (track.state !== 'mastered' && track.goodDays.size >= MASTERY_DAYS) {
         track.state = 'mastered';
         dayOf(day).mastered.push(wordId);
@@ -92,8 +96,12 @@ export function computeProgress(records: readonly PuzzleRecord[]): WordsProgress
   }
 
   const states = new Map<WordId, WordState>();
-  for (const id of WORD_IDS) states.set(id, tracks.get(id)?.state ?? 'new');
-  return { states, days };
+  const bestDays = new Map<WordId, number>();
+  for (const id of WORD_IDS) {
+    states.set(id, tracks.get(id)?.state ?? 'new');
+    bestDays.set(id, tracks.get(id)?.bestDays ?? 0);
+  }
+  return { states, bestDays, days };
 }
 
 export function countStates(states: ReadonlyMap<WordId, WordState>): Record<WordState, number> {
