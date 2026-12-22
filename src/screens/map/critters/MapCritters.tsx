@@ -1,16 +1,13 @@
 // Les animaux et objets de la carte qu'on peut toucher : chacun joue au hasard l'une de ses deux surprises (acts.ts).
-// Rien ne le signale à l'écran : c'est à l'enfant de le découvrir. Un niveau touché reste toujours prioritaire
+// Sans aucun son (choix du PM). Rien ne le signale à l'écran : c'est à l'enfant de le découvrir. Un niveau touché reste toujours prioritaire
 // (les médaillons sont dessinés au-dessus).
-import { speak } from '../../../ui/voice';
 import { DECOR } from '../decor';
 import { trackHeightFor } from '../layout';
 import { ACTS } from './acts';
-import { CRITTERS, familyOf, hitOf, kidsOf, layersOf, shadowOf, wordOf, type Critter } from './cast';
+import { CRITTERS, familyOf, hitOf, kidsOf, layersOf, shadowOf, type Critter } from './cast';
 import { imageOf } from './images';
 import { Stage } from './stage';
 import './critters.css';
-
-const RATE = 0.85;
 
 function Sprite({ name, class: className = 'critter__img critter__layer' }: { name: string; class?: string }) {
   const { src, w, h, ax, ay } = imageOf(name);
@@ -32,13 +29,11 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 
 /** Joue un geste ; un animal déjà en mouvement finit d'abord le sien. */
 export async function play(root: HTMLElement, critter: Critter, index = Math.random() < 0.5 ? 0 : 1): Promise<void> {
-  if (root.dataset.act) return;
+  if (root.dataset.act || reducedMotion()) return;
   root.dataset.act = String(index);
-  const word = wordOf(critter.k);
-  if (word) void speak(word, { rate: RATE }); // dans le geste de l'enfant, sinon le téléphone refuse
   try {
     const act = ACTS[familyOf(critter.k)]?.[index];
-    if (!act || reducedMotion()) return;
+    if (!act) return;
     const stage = new Stage(critter.k, root);
     act(stage);
     await stage.run();

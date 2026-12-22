@@ -11,7 +11,6 @@ import type { Frame, Motion, Stage } from './stage';
 function rehearse(kind: string, act: (s: Stage) => void) {
   const images: string[] = [];
   const motions: Motion[] = [];
-  const sounds: number[] = [];
   const known: Record<string, unknown> = {
     kind, d: 0, foot: 0, kids: 3,
     move: (m: Motion) => { motions.push(m); return stage; },
@@ -20,12 +19,11 @@ function rehearse(kind: string, act: (s: Stage) => void) {
     kid: (_: number, m: Motion) => { motions.push(m); return stage; },
     pose: (name: string) => { images.push(`${kind}-${name}`); return stage; },
     prop: (image: string) => { images.push(image); return stage; },
-    sound: (at: number) => { sounds.push(at); return stage; },
     shape: () => stage, clipBelow: () => stage, roundShadow: () => stage,
   };
   const stage = known as unknown as Stage;
   act(stage);
-  return { images, motions, sounds, d: stage.d };
+  return { images, motions, d: stage.d };
 }
 
 const REST: Required<Omit<Frame, 'k' | 'hue'>> = { x: 0, y: 0, h: 0, r: 0, s: 1, sx: 1, sy: 1, o: 1 };
@@ -49,15 +47,13 @@ describe('animaux et objets de la carte', () => {
     }
   });
 
-  it('un geste dure de 1 à 4,5 secondes, fait du bruit, commence et finit au repos', () => {
+  it('un geste dure de 1 à 4,5 secondes, commence et finit au repos', () => {
     for (const kind of kinds) {
       ACTS[familyOf(kind)]!.forEach((act, i) => {
-        const { d, motions, sounds } = rehearse(kind, act);
+        const { d, motions } = rehearse(kind, act);
         const label = `${kind} ${i + 1}`;
         expect(d, label).toBeGreaterThanOrEqual(1);
         expect(d, label).toBeLessThanOrEqual(4.5);
-        expect(sounds.length, label).toBeGreaterThan(0);
-        for (const at of sounds) expect(at, label).toBeLessThan(d);
         for (const motion of motions) {
           for (const t of [0, d]) {
             const frame = motion(t);

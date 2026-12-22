@@ -2,7 +2,6 @@
 // Un geste décrit chaque pièce comme une fonction du temps (en secondes) ; la scène en tire des images clés
 // (transform et opacity seulement, jouées par le navigateur), puis remet tout en place.
 // Unités : pixels de la carte à sa largeur de référence. L'origine est le point posé au sol, y vers le bas.
-import { playCritterSound, type CritterSound } from '../../../ui/sound';
 import { imageOf } from './images';
 
 /** État d'une pièce à un instant : décalage, hauteur au-dessus du sol, rotation (degrés), échelles, opacité, teinte. */
@@ -64,8 +63,6 @@ export class Stage {
   private readonly restore: (() => void)[] = [];
   private readonly poses: { on: (t: number) => boolean; only?: string }[] = [];
   private readonly layerMotions = new Map<string, Motion>();
-  private readonly timers: ReturnType<typeof setTimeout>[] = [];
-  private readonly cues: { at: number; sound: CritterSound }[] = [];
   private sunk = false;
   private moved: Motion = () => ({});
   /** Sens de la lumière dans le repère de l'animal : à l'envers s'il est retourné. */
@@ -235,11 +232,6 @@ export class Stage {
     return this;
   }
 
-  sound(at: number, sound: CritterSound): this {
-    this.cues.push({ at, sound });
-    return this;
-  }
-
   /** Dernière étape de la préparation : les pièces de base s'effacent quand une pose les remplace. */
   private settle(): void {
     this.settleShadow();
@@ -263,7 +255,6 @@ export class Stage {
       const images = this.added.flatMap((el) => (el instanceof HTMLImageElement ? [el] : [...el.querySelectorAll('img')]));
       await Promise.race([Promise.all(images.map((i) => i.decode().catch(() => undefined))), new Promise((r) => setTimeout(r, 400))]);
       this.animations.forEach((a) => a.play());
-      this.cues.forEach(({ at, sound }) => this.timers.push(setTimeout(() => playCritterSound(sound), at * 1000)));
       await Promise.all(this.animations.map((a) => a.finished.catch(() => undefined)));
     } finally {
       this.clear();
@@ -277,7 +268,6 @@ export class Stage {
   }
 
   clear(): void {
-    this.timers.forEach(clearTimeout);
     this.animations.forEach((a) => a.cancel());
     this.added.forEach((el) => el.remove());
     this.restore.forEach((f) => f());
