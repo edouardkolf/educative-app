@@ -1,12 +1,13 @@
 // Vue « builder » (le constructeur) : reconstituer une figure en posant les bonnes pièces sur leurs
-// emplacements. Silhouette grise en creux au centre, plateau de pièces en bas. Glisser-déposer OU
+// emplacements. Creux taillés dans un plateau de bois au centre, pièces de pâte en bas. Glisser-déposer OU
 // tap (sélectionner une pièce puis taper son emplacement) — les deux marchent, comme « sort ».
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { MechanicViewProps } from '../../engine/types';
-import { COLOR_HEX } from '../../ui/palette';
 import { playBoing, playDing } from '../../ui/sound';
 import { resolvePlacement, shapesMatch, type SlotTarget } from './snap';
 import type { BuilderRoundData } from './types';
+import { Block, Hole } from './Block';
+import { fitTrayScale, MIN_TARGET_PX, packedHeight, PIECE_PAD_PX, TRAY_GAP_PX } from './tray';
 import { FigureIllustration } from './Illustration';
 import './builder.css';
 
@@ -14,13 +15,10 @@ import './builder.css';
 const TOLERANCE_RATIO = 0.15;
 /** Rebond avant de pouvoir réessayer (jamais punitif, comme sort). */
 const FAIL_MS = 420;
-/** Cible tactile minimale (§9 ARCHITECTURE.md) : un emplacement peut être visuellement plus petit
- * (la silhouette doit rester fidèle à la figure), sa zone tapable ne l'est jamais. */
-const MIN_HIT_PX = 72;
-/** Taille (en % de la case) de la plus grande pièce de la manche sur le plateau. Toutes les pièces
- * partagent la même échelle : un petit carré reste visiblement plus petit qu'un grand, sinon deux
- * pièces de même forme mais de tailles différentes seraient indiscernables (seule la taille compte). */
-const TRAY_LARGEST_PCT = 78;
+/** Marge intérieure du présentoir des pièces (builder.css). */
+const TRAY_PADDING_PX = 10;
+/** Tranche d'une pièce posée dans son creux : elle dépasse à peine du bois. */
+const SEATED_DEPTH_PX = 4;
 
 /** Figure complète : la dernière pièce s'emboîte, puis l'objet « devient vrai » (illustration),
  * vit un instant (fumée, flammes, clignotants…), puis part (décolle, prend le large…).
@@ -55,8 +53,11 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
   /** Largeur (px) du carré figure, mesurée : convertit le repère 100×100 des slots en pixels pour
    * séparer taille visuelle fidèle (la silhouette) et zone tapable agrandie (≥ 72 px, §9). */
   const [figurePx, setFigurePx] = useState(320);
+  /** Place disponible sous le plateau, pour choisir la taille des pièces. */
+  const [traySpace, setTraySpace] = useState({ width: 340, height: 220 });
 
   const figureRef = useRef<HTMLDivElement | null>(null);
+  const trayBoxRef = useRef<HTMLDivElement | null>(null);
   const slotRefs = useRef<Map<string, HTMLElement>>(new Map());
   const pieceRefs = useRef<Map<string, HTMLElement>>(new Map());
   const draggingIdRef = useRef<string | null>(null);
@@ -72,10 +73,12 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
     [],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const measure = () => {
       const width = figureRef.current?.getBoundingClientRect().width;
       if (width) setFigurePx(width);
+      const box = trayBoxRef.current;
+      if (box?.clientWidth) setTraySpace({ width: box.clientWidth, height: box.clientHeight });
     };
     measure();
     window.addEventListener('resize', measure);
@@ -225,10 +228,14 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
 
   const trayPieces = pieces.filter((p) => !placedPieceIds.has(p.id));
   // Échelle commune à toute la manche (toutes les pièces, posées ou non : elle ne change pas en cours de jeu).
-  const trayScale = TRAY_LARGEST_PCT / Math.max(1, ...pieces.map((p) => Math.max(p.w, p.h)));
+  const trayWidth = traySpace.width - 2 * TRAY_PADDING_PX;
+  // 8 px de plus en bas pour la tranche et l'ombre du présentoir.
+  const trayScale = fitTrayScale(pieces, trayWidth, traySpace.height - 2 * TRAY_PADDING_PX - 8, figurePx / 100);
+  const trayHeight = packedHeight(pieces, trayScale, trayWidth) + 2 * TRAY_PADDING_PX;
 
   return (
     <div class="bld-view">
+      <div class="bld-board plateau">
       <div
         ref={figureRef}
         class={`bld-figure${stage !== 'building' ? ' bld-figure--real' : ''}${
@@ -237,14 +244,13 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
       >
         {slots.map((slot) => {
           const isFilled = Boolean(filled[slot.id]);
-          const color = isFilled ? COLOR_HEX[slot.color] : undefined;
           const scale = figurePx / 100;
           const shapePxW = slot.w * scale;
           const shapePxH = slot.h * scale;
           // La zone tapable est toujours ≥ 72 px (§9), même quand la silhouette (fidèle à la figure)
           // est plus petite : la forme visuelle reste centrée, plus petite, à l'intérieur.
-          const hitW = Math.max(MIN_HIT_PX, shapePxW);
-          const hitH = Math.max(MIN_HIT_PX, shapePxH);
+          const hitW = Math.max(MIN_TARGET_PX, shapePxW);
+          const hitH = Math.max(MIN_TARGET_PX, shapePxH);
           const from = snapFrom[slot.id];
           return (
             <button
@@ -265,13 +271,18 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
                 style={{
                   width: `${shapePxW}px`,
                   height: `${shapePxH}px`,
-                  background: color,
                   ...(isFilled && from
                     ? { '--snap-x': `${from.x}px`, '--snap-y': `${from.y}px`, '--snap-s': String(from.scale) }
                     : {}),
                 }}
                 aria-hidden="true"
-              />
+              >
+                {isFilled ? (
+                  <Block shape={slot.shape} w={shapePxW} h={shapePxH} color={slot.color} depth={SEATED_DEPTH_PX} />
+                ) : (
+                  <Hole shape={slot.shape} w={shapePxW} h={shapePxH} />
+                )}
+              </span>
             </button>
           );
         })}
@@ -286,11 +297,18 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
           </>
         )}
       </div>
+      </div>
 
-      <div class={`bld-tray${stage !== 'building' ? ' bld-tray--done' : ''}`}>
+      <div ref={trayBoxRef} class="bld-traybox">
+      <div
+        class={`bld-tray plaque${stage !== 'building' ? ' bld-tray--done' : ''}`}
+        style={{ minHeight: `${trayHeight}px`, gap: `${TRAY_GAP_PX}px`, padding: `${TRAY_PADDING_PX}px` }}
+      >
         {trayPieces.map((piece) => {
           const offset = offsets[piece.id] ?? { x: 0, y: 0 };
-          const scale = trayScale;
+          const width = piece.w * trayScale;
+          const height = piece.h * trayScale;
+          const depth = Math.min(10, Math.max(5, Math.min(width, height) * 0.16));
           const classes = [
             'bld-piece',
             dragging === piece.id ? 'bld-piece--dragging' : '',
@@ -310,7 +328,11 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
               data-w={piece.w}
               data-h={piece.h}
               class={classes}
-              style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+              style={{
+                transform: `translate(${offset.x}px, ${offset.y}px)`,
+                width: `${Math.max(MIN_TARGET_PX, width + PIECE_PAD_PX)}px`,
+                height: `${Math.max(MIN_TARGET_PX, height + PIECE_PAD_PX)}px`,
+              }}
               onPointerDown={handlePointerDown(piece.id)}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
@@ -319,12 +341,15 @@ export function BuilderView({ round, solved, onChoose }: MechanicViewProps<Build
             >
               <span
                 class={`bld-shape--${piece.shape} bld-piece__shape`}
-                style={{ width: `${piece.w * scale}%`, height: `${piece.h * scale}%`, background: COLOR_HEX[piece.color] }}
+                style={{ width: `${width}px`, height: `${height}px` }}
                 aria-hidden="true"
-              />
+              >
+                <Block shape={piece.shape} w={width} h={height} color={piece.color} depth={depth} />
+              </span>
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

@@ -6,62 +6,83 @@
   justify-content: center;
   height: 100%;
   width: 100%;
-  padding: 12px;
+  padding: 8px 0;
   box-sizing: border-box;
 }
 
+/* Plateau de bois : la dernière rangée, incomplète, reste centrée. */
 .ooo-grid {
-  display: grid;
-  gap: 12px;
+  --gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--gap) + 4px) var(--gap);
   width: 100%;
-  max-width: 380px;
-}
-
-.ooo-grid--cols-2 {
-  grid-template-columns: repeat(2, 1fr);
-  max-width: 280px;
+  max-width: 400px;
+  padding: 18px 16px 26px;
+  box-sizing: border-box;
 }
 
 .ooo-grid--cols-3 {
-  grid-template-columns: repeat(3, 1fr);
+  --gap: 12px;
 }
 
+/* Toutes les cartes sont identiques : rien dans la matière ne doit désigner l'intrus. */
 .ooo-choice {
-  width: 100%;
+  --d: 8px;
+  width: calc((100% - var(--gap)) / 2);
   aspect-ratio: 1;
-  min-width: 96px;
-  min-height: 96px;
   padding: 0;
-  border: none;
-  border-radius: var(--radius, 20px);
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  border-radius: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease,
-    box-shadow 150ms ease;
 }
 
+.ooo-grid--cols-3 .ooo-choice {
+  width: calc((100% - 2 * var(--gap)) / 3);
+  border-radius: 22px;
+}
+
+/* Les dessins ont leur propre marge : 74 % de l'image ≈ 65 % de la carte à l'œil. */
+.ooo-choice .shape,
 .ooo-emoji {
-  font-family: var(--emoji-font);
-  font-size: 60px;
+  width: 74%;
+  height: 74%;
+}
+
+/* La police sert au repli texte de <Emoji> quand le dessin manque. */
+.ooo-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
   line-height: 1;
 }
 
-.ooo-choice:active:not(:disabled) {
-  transform: scale(0.94);
+.ooo-emoji .emoji {
+  width: 100%;
+  height: 100%;
 }
 
 .ooo-choice:disabled {
   cursor: default;
 }
 
+/* Erreur : la carte se grise et s'enfonce dans le plateau. */
 .ooo-choice--wrong {
-  opacity: 0.35;
+  --c: #d9d3c7;
+  --d: 2px;
+  --sink: 6px;
+  transform: translateY(var(--sink));
+  opacity: 0.8;
+}
+
+/* Deux classes : passe devant l'ombre portée de `.shape` (relief.css). */
+.ooo-choice.ooo-choice--wrong > * {
+  filter: grayscale(1);
+  opacity: 0.7;
 }
 
 .ooo-choice--shake {
@@ -69,50 +90,49 @@
 }
 
 .ooo-choice--dim {
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .ooo-choice--solved {
+  --c: #a9e59a;
+  --d: 12px;
   position: relative;
   z-index: 1;
-  transform: scale(1.16);
-  animation: ooo-bounce 550ms ease;
-  box-shadow:
-    0 0 0 6px rgba(255, 195, 0, 0.55),
-    0 6px 18px rgba(0, 0, 0, 0.2);
+  transform: translateY(-6px) scale(1.08);
+  animation: ooo-jump 550ms ease;
 }
 
 @keyframes ooo-shake {
   0%,
   100% {
-    transform: translateX(0);
+    transform: translate(0, var(--sink, 0));
   }
   20% {
-    transform: translateX(-6px);
+    transform: translate(-6px, var(--sink, 0));
   }
   40% {
-    transform: translateX(6px);
+    transform: translate(6px, var(--sink, 0));
   }
   60% {
-    transform: translateX(-4px);
+    transform: translate(-4px, var(--sink, 0));
   }
   80% {
-    transform: translateX(4px);
+    transform: translate(4px, var(--sink, 0));
   }
 }
 
-@keyframes ooo-bounce {
+@keyframes ooo-jump {
   0% {
-    transform: scale(1);
+    transform: none;
   }
   45% {
-    transform: scale(1.32);
+    transform: translateY(-28px) scale(1.16);
   }
-  70% {
-    transform: scale(1.05);
+  75% {
+    transform: translateY(0) scale(1.04);
   }
   100% {
-    transform: scale(1.16);
+    transform: translateY(-6px) scale(1.08);
   }
 }
 

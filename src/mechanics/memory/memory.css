@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px 8px;
+  padding: 4px;
   min-height: 0;
 }
 
@@ -20,20 +20,24 @@
   justify-content: center;
 }
 
-/* Taille d'une carte : la plus grande qui tienne en largeur et en hauteur (plafonnée). */
+/* Taille d'une carte : la plus grande qui tienne avec le plateau, en largeur et en hauteur (plafonnée).
+   L'écart entre rangées est plus grand que entre colonnes : il loge la tranche des tuiles. */
 .memory-grid {
-  --gap: 10px;
+  --gap: 8px;
+  --row-gap: 16px;
+  --pad: 10px;
   --size: min(
-    calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)),
-    calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows)),
-    150px
+    calc((100cqw - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+    calc((100cqh - 2 * var(--pad) - 18px - (var(--rows) - 1) * var(--row-gap)) / var(--rows)),
+    148px
   );
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--size));
   grid-auto-rows: var(--size);
-  gap: var(--gap);
-  justify-content: center;
-  align-content: center;
+  gap: var(--row-gap) var(--gap);
+  padding: var(--pad) var(--pad) calc(var(--pad) + 6px);
+  /* La place de la tranche et de l'ombre du plateau. */
+  margin-bottom: 12px;
 }
 
 .memory-card {
@@ -53,46 +57,66 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 300ms ease;
+  transition: transform 380ms cubic-bezier(0.4, 0.1, 0.3, 1.25);
 }
 .memory-card--up .memory-card-inner {
   transform: rotateY(180deg);
 }
 
+/* Les deux faces ont la même épaisseur et la même lumière (.relief). */
 .memory-face {
+  --d: 8px;
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16%;
+  border-radius: 22%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: var(--shadow-sm, 0 3px 8px rgba(61, 44, 30, 0.14));
 }
 
-/* Dos : violet doux, pois clairs et étoile au centre. */
 .memory-face--back {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.35) 0 9%, transparent 10%) 0 0 / 25% 25%,
-    linear-gradient(145deg, #9d8cf0, #6f8fe8);
-  border: 3px solid #fff;
-}
-.memory-back-star {
-  width: 52%;
-  height: 52%;
+  --c: var(--clay-lilac);
 }
 
+/* Empreinte ronde pressée dans la pâte, où repose l'étoile. */
+.memory-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--clay-lilac) 82%, #4b2f9e);
+  box-shadow:
+    inset 0 3px 5px rgba(52, 28, 110, 0.35),
+    0 2px 1px rgba(255, 255, 255, 0.55);
+}
 .memory-face--front {
-  background: #fffdf7;
-  border: 3px solid #e6dcc4;
   transform: rotateY(180deg);
-  font-size: calc(var(--size) * 0.6);
+  font-size: calc(var(--size) * 0.76);
 }
 
+/* Une tuile qui attend d'être touchée s'enfonce sous le doigt. */
+.memory-card:not(.memory-card--up):active {
+  transform: translateY(4px);
+}
+.memory-card:not(.memory-card--up):active .memory-face {
+  --d: 4px;
+}
+
+/* Paire trouvée : vert doux, la tuile reste posée (moins épaisse : elle ne se tape plus). */
+.memory-card--found {
+  --rest: 4px;
+  transform: translateY(var(--rest));
+  cursor: default;
+}
+.memory-card--found .memory-face {
+  --d: 4px;
+}
 .memory-card--found .memory-face--front {
-  border-color: #7bc67e;
-  background: #f3fbef;
+  --c: #a9e59a;
 }
 .memory-card--just {
   animation: memory-bounce 450ms ease-out 300ms both;
@@ -108,13 +132,13 @@
 @keyframes memory-bounce {
   0%,
   100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(var(--rest, 0)) scale(1);
   }
   40% {
-    transform: translateY(-10%) scale(1.12);
+    transform: translateY(-12%) scale(1.12);
   }
   70% {
-    transform: translateY(0) scale(0.97);
+    transform: translateY(var(--rest, 0)) scale(0.97);
   }
 }
 

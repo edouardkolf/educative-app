@@ -1,4 +1,4 @@
-// Vue « sort » (le trieur magique). Aucun texte : paniers à émoji, objet géant, glisser-déposer OU
+// Vue « sort » (le trieur magique). Aucun texte : objet géant sur son socle, caisses de bois à émoji, glisser-déposer OU
 // tap sur le panier (les deux marchent, §9 « tap uniquement » assoupli pour cette mécanique — voir
 // docs/ARCHITECTURE.md). Hitbox très tolérante (voir ./hitbox.ts).
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -58,7 +58,7 @@ export function SortView({ round, solved, onChoose }: MechanicViewProps<SortRoun
       const basketEl = basketRefs.current.get(groupId);
       if (wrap && basketEl) {
         const objectRect = wrap.getBoundingClientRect();
-        const basketRect = basketEl.getBoundingClientRect();
+        const basketRect = (basketEl.querySelector('.srt-crate__hole') ?? basketEl).getBoundingClientRect();
         setAnimateOffset(true);
         setOffset({
           x: basketRect.left + basketRect.width / 2 - (objectRect.left + objectRect.width / 2),
@@ -140,23 +140,8 @@ export function SortView({ round, solved, onChoose }: MechanicViewProps<SortRoun
 
   return (
     <div class="srt-view">
-      <div class="srt-baskets">
-        {baskets.map((basket) => (
-          <button
-            key={basket.id}
-            type="button"
-            ref={registerBasket(basket.id)}
-            class="srt-basket"
-            data-choice={basket.id}
-            onClick={() => handleBasketTap(basket.id)}
-          >
-            <span class="srt-basket__symbol" aria-hidden="true">
-              <Emoji char={basket.symbol} />
-            </span>
-          </button>
-        ))}
-      </div>
       <div class="srt-stage">
+        <span class="srt-socle relief" aria-hidden="true" />
         <div
           ref={wrapRef}
           class={wrapClasses}
@@ -170,6 +155,27 @@ export function SortView({ round, solved, onChoose }: MechanicViewProps<SortRoun
             {emoji && <Emoji char={emoji} />}
           </span>
         </div>
+      </div>
+      <div class={`srt-baskets srt-baskets--${baskets.length}`}>
+        {baskets.map((basket) => (
+          <button
+            key={basket.id}
+            type="button"
+            ref={registerBasket(basket.id)}
+            class="srt-basket"
+            data-choice={basket.id}
+            onClick={() => handleBasketTap(basket.id)}
+          >
+            <span class="srt-crate__mouth" aria-hidden="true">
+              <span class="srt-crate__hole" />
+            </span>
+            <span class="srt-crate__front plateau" aria-hidden="true">
+              <span class="srt-basket__symbol relief">
+                <Emoji char={basket.symbol} />
+              </span>
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );

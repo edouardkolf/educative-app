@@ -12,24 +12,21 @@ interface Cell {
   index: number;
 }
 
-/** Rendu d'un élément de suite : forme SVG (token), émoji géant (object) ou nombre, même gabarit de case. */
-function ItemView({ item, size }: { item: SequenceItem; size: number }) {
+/** Rendu d'un élément de suite : forme, objet illustré ou nombre ; sa taille suit sa case ou sa carte (CSS). */
+function ItemView({ item }: { item: SequenceItem }) {
   if (item.kind === 'token') {
-    return <Shape shape={item.token.shape} color={item.token.color} size={size} />;
+    return <Shape shape={item.token.shape} color={item.token.color} />;
   }
   if (item.kind === 'number') {
-    const digits = String(item.value).length;
-    // La taille suit la case ; trois chiffres doivent tenir dans une case de 52 px.
-    const fontSize = Math.round(size * (digits >= 3 ? 0.42 : digits === 2 ? 0.55 : 0.65));
     return (
-      <span class="seq-number" style={{ fontSize }}>
+      <span class="seq-number" data-digits={Math.min(String(item.value).length, 3)}>
         {item.value}
       </span>
     );
   }
   const emoji = getObject(item.objectId)?.emoji;
   return (
-    <span class="seq-emoji" style={{ fontSize: size }} aria-hidden="true">
+    <span class="seq-emoji" aria-hidden="true">
       {emoji && <Emoji char={emoji} />}
     </span>
   );
@@ -74,25 +71,27 @@ export function SequenceView({ round, wrongChoices, solved, onChoose }: Mechanic
 
   return (
     <div class="seq-view" data-answer={round.answer}>
-      <div class={twoLines ? 'seq-strip seq-strip--wrap' : 'seq-strip'}>
+      <div
+        class={twoLines ? 'plateau seq-strip seq-strip--wrap' : 'plateau seq-strip'}
+        style={{ '--seq-columns': rows[0]?.length }}
+      >
         {rows.map((row) => (
           <div class="seq-row" key={row[0]?.index ?? 0}>
             {row.map(({ item, index }) => {
               const isBlank = index === blankIndex;
+              const shown = item ?? (solved ? correctItem : null);
+              // La case à trouver est un trou ; une fois trouvée, le jeton vient s'y loger.
+              const classes = [
+                shown ? 'relief' : 'creux',
+                'seq-cell',
+                isBlank ? 'seq-cell--blank' : '',
+                isBlank && solved ? 'seq-cell--pop' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
               return (
-                <div
-                  key={index}
-                  class={
-                    isBlank
-                      ? `seq-cell seq-cell--blank${solved ? ' seq-cell--pop' : ''}`
-                      : 'seq-cell'
-                  }
-                >
-                  {item ? (
-                    <ItemView item={item} size={48} />
-                  ) : solved && correctItem ? (
-                    <ItemView item={correctItem} size={48} />
-                  ) : null}
+                <div key={index} class={classes}>
+                  {shown && <ItemView item={shown} />}
                 </div>
               );
             })}
@@ -100,11 +99,12 @@ export function SequenceView({ round, wrongChoices, solved, onChoose }: Mechanic
         ))}
       </div>
 
-      <div class="seq-choices">
+      <div class={`seq-choices seq-choices--${choices.length}`}>
         {choices.map(({ id, item }) => {
           const isWrong = wrongChoices.has(id);
           const isCorrectAndSolved = solved && id === round.answer;
           const classes = [
+            'relief',
             'seq-choice',
             isWrong ? 'seq-choice--wrong' : '',
             shaking === id ? 'seq-choice--shake' : '',
@@ -121,7 +121,7 @@ export function SequenceView({ round, wrongChoices, solved, onChoose }: Mechanic
               disabled={isWrong || solved}
               onClick={() => handleChoose(id)}
             >
-              <ItemView item={item} size={60} />
+              <ItemView item={item} />
             </button>
           );
         })}

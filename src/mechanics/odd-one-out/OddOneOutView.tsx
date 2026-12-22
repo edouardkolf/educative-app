@@ -7,9 +7,9 @@ import { getObject } from '../../ui/objects';
 import type { OddOneOutRoundData } from './types';
 import './odd-one-out.css';
 
-/** 3 → une ligne ; 4 → 2×2 ; 5-6 → 3 colonnes. */
+/** 3 → triangle ; 4 → 2×2 ; 5 → 3 + 2 ; 6 → 3 + 3 (la dernière rangée est centrée). */
 function gridColumns(count: number): 2 | 3 {
-  return count === 4 ? 2 : 3;
+  return count <= 4 ? 2 : 3;
 }
 
 export function OddOneOutView({ round, wrongChoices, solved, onChoose }: MechanicViewProps<OddOneOutRoundData>) {
@@ -42,12 +42,13 @@ export function OddOneOutView({ round, wrongChoices, solved, onChoose }: Mechani
 
   return (
     <div class="ooo-view" data-answer={round.answer}>
-      <div class={`ooo-grid ooo-grid--cols-${columns}`}>
+      <div class={`ooo-grid ooo-grid--cols-${columns} plateau`}>
         {items.map((item) => {
           const isWrong = wrongChoices.has(item.id);
           const isAnswer = item.id === round.answer;
           const classes = [
             'ooo-choice',
+            'relief',
             isWrong ? 'ooo-choice--wrong' : '',
             shaking === item.id ? 'ooo-choice--shake' : '',
             solved && isAnswer ? 'ooo-choice--solved' : '',
@@ -66,7 +67,7 @@ export function OddOneOutView({ round, wrongChoices, solved, onChoose }: Mechani
               onClick={() => handleChoose(item.id)}
             >
               {item.kind === 'token' ? (
-                <Shape shape={item.token.shape} color={item.token.color} size={64} />
+                <Shape shape={item.token.shape} color={item.token.color} />
               ) : (
                 <span class="ooo-emoji" aria-hidden="true">
                   {emoji && <Emoji char={emoji} />}

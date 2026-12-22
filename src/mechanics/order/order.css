@@ -1,42 +1,140 @@
-/* Vue « ranger » — classes préfixées order-, aucun texte. */
+/* Vue « ranger » — classes préfixées order- : une étagère à niches en haut, de grosses cartes de pâte en bas. */
 
 .order-view {
-  --box: 76px;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-around;
-  height: 100%;
+  justify-content: center;
+  gap: clamp(24px, 6vh, 64px);
   width: 100%;
-  padding: 12px 16px;
+  padding: 0 0 12px;
   box-sizing: border-box;
-  overflow: hidden;
+  --gap: 14px;
+  --card: min(150px, (100vw - 56px) / 3, 19dvh);
 }
 
+.order-view[data-count='4'] {
+  --card: min(164px, (100vw - 44px) / 2, 21dvh);
+}
+
+/* Au-dessus des cartes : l'objet qui glisse vers sa niche passe par-dessus. */
+.order-shelf {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  padding: 14px 10px 10px;
+  box-sizing: border-box;
+}
+
+.order-slots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+}
+
+/* Niches toutes pareilles : seuls les objets disent qui est petit ou grand. */
+.order-slot {
+  --c: #f3d9ae;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 112px;
+  aspect-ratio: 4 / 5;
+  container-type: inline-size;
+  border-radius: 44% 44% 12px 12px / 30% 30% 12px 12px;
+}
+
+.order-slot__item {
+  position: absolute;
+  inset: auto 0 5px;
+  height: 100cqw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  --box: 100cqw;
+  animation: order-glide 300ms ease-out;
+}
+
+.order-slot__item.relief {
+  --d: 4px;
+  inset: auto 4% 9px;
+  height: 92cqw;
+  border-radius: 24%;
+  align-items: center;
+}
+
+.order-scale {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 6px 0;
+}
+
+.order-mark {
+  display: flex;
+  line-height: 1;
+}
+.order-mark--small {
+  font-size: 22px;
+}
+.order-mark--big {
+  font-size: 46px;
+}
+
+.order-wedge {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  margin-bottom: 4px;
+  overflow: visible;
+}
+
+.order-wedge path {
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.order-wedge__face {
+  fill: var(--cream);
+  stroke: var(--cream);
+}
+
+.order-wedge__edge {
+  fill: var(--wood-dark);
+  stroke: var(--wood-dark);
+}
+
+/* 3 cartes de front, 4 en carré, 5 en 3 + 2. Toutes les cartes d'une manche ont la même taille. */
 .order-pool {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  max-width: 330px;
+  gap: 20px var(--gap);
+  width: calc(var(--cols) * var(--card) + (var(--cols) - 1) * var(--gap));
 }
 
-/* Zone tapable fixe : seul le contenu change de taille. */
+/* Zone tapable fixe : seul le contenu change de taille. Les objets sont posés sur une même ligne de sol. */
 .order-item {
-  width: var(--box);
-  height: var(--box);
-  min-width: 72px;
-  min-height: 72px;
+  --d: 8px;
+  --box: calc(var(--card) * 0.85);
+  width: var(--card);
+  height: var(--card);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 3px 0 #eadfca, var(--shadow-sm);
+  padding: 0 0 calc(var(--card) * 0.07);
+  border-radius: 28px;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+[data-mode='quantity'] .order-item {
+  align-items: center;
+  padding: 0;
 }
 
 .order-item--gone {
@@ -51,77 +149,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--box) * 0.92 * var(--scale, 1));
+  font-size: calc(var(--box) * var(--scale, 1));
   line-height: 1;
+}
+
+.order-emoji .emoji {
+  display: block;
 }
 
 .order-dots {
   width: 100%;
   height: 100%;
-  padding: 6px;
+  padding: 7%;
   box-sizing: border-box;
-}
-
-.order-slots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.order-slot {
-  --box: 58px;
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 66px;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  border: 3px dashed #d9c9a8;
-  background: rgba(255, 253, 247, 0.6);
-  box-sizing: border-box;
-}
-
-.order-slot--filled {
-  border-style: solid;
-  border-color: transparent;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.order-slot__item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  animation: order-glide 300ms ease-out;
 }
 
 .order-slot .order-dots {
-  padding: 3px;
-}
-
-.order-mark {
-  color: #d9c9a8;
-}
-.order-mark--small {
-  width: 16px;
-  height: 16px;
-}
-.order-mark--big {
-  width: 34px;
-  height: 34px;
-}
-
-.order-wedge {
-  width: 100%;
-  max-width: 330px;
-  height: 14px;
-  color: #e8d9b8;
+  padding: 4%;
 }
 
 @keyframes order-glide {
@@ -144,6 +188,7 @@
 }
 
 .order-view--done .order-slot {
+  --c: #a9e59a;
   animation: order-party 520ms ease-in-out calc(var(--i) * 70ms) both;
 }
 

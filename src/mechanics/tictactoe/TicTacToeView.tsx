@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { createRng } from '../../engine/rng';
 import { MISS, type MechanicViewProps } from '../../engine/types';
 import { boardFromMoves, isLegalMove, winningLine } from '../../games/tictactoe/logic';
-import { MarkGlyph, PhoneGlyph } from '../../games/tictactoe/TicTacToeScreen';
+import { hopStyle, MarkGlyph, PhoneGlyph } from '../../games/tictactoe/TicTacToeScreen';
 import '../../games/tictactoe/tictactoe.css';
 import { childStartsGrid, gridResult, hintCells, isChildTurn, phoneMove, type GridResult } from './session';
 import type { TicTacToeRoundData } from './types';
@@ -113,22 +113,23 @@ export function TicTacToeView({ round, solved, onChoose }: MechanicViewProps<Tic
   return (
     <div class="tm-view" data-result={result ?? undefined} data-grid={gridIndex}>
       <div class="tm-players">
-        <span class={`ttt-player${childActive ? ' ttt-player--active' : ''}`}>
-          <MarkGlyph mark="x" size={34} />
+        <span class={`relief ttt-player${childActive ? ' ttt-player--active' : ''}`}>
+          <MarkGlyph mark="x" size={48} />
         </span>
         <span
-          class={`ttt-player${result === null && !childActive ? ' ttt-player--active' : ''}${thinking ? ' ttt-player--thinking' : ''}`}
+          class={`relief ttt-player${result === null && !childActive ? ' ttt-player--active' : ''}${thinking ? ' ttt-player--thinking' : ''}`}
         >
-          <PhoneGlyph size={34} level={level} />
-          <MarkGlyph mark="o" size={34} />
+          <PhoneGlyph size={54} level={level} />
+          <MarkGlyph mark="o" size={48} />
         </span>
       </div>
-      <div class={`ttt-board${result ? ' ttt-board--over' : ''}${lost ? ' tm-board--lost' : ''}`}>
+      <div class={`plateau ttt-board${result ? ' ttt-board--over' : ''}${lost ? ' tm-board--lost' : ''}`}>
         {board.map((cell, i) => (
           <button
             key={i}
             type="button"
-            class={`ttt-cell${line?.line.includes(i) ? ' ttt-cell--win' : ''}${danger.has(i) ? ' ttt-cell--danger' : ''}`}
+            class={`creux ttt-cell${line?.line.includes(i) ? ' ttt-cell--win' : ''}${danger.has(i) ? ' ttt-cell--danger' : ''}`}
+            style={hopStyle(line?.line, i)}
             data-choice={`cell-${i}`}
             data-mark={cell ?? undefined}
             aria-label={`Case ${i + 1}`}

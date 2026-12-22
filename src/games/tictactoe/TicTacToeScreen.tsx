@@ -12,6 +12,12 @@ import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons/Icon';
 import { playError, playFanfare, playTap } from '../../ui/sound';
 import { useSoftEnd } from '../useSoftEnd';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
+import crossUrl from '../../ui/icons/relief/ttt-croix.webp';
+import ringUrl from '../../ui/icons/relief/ttt-rond.webp';
+import phoneEasyUrl from '../../ui/icons/relief/ttt-telephone-easy.webp';
+import phoneHardUrl from '../../ui/icons/relief/ttt-telephone-hard.webp';
+import phoneMediumUrl from '../../ui/icons/relief/ttt-telephone-medium.webp';
 import {
   abandonTicTacToe,
   completeTicTacToe,
@@ -222,6 +228,7 @@ export function TicTacToeScreen() {
   if (mode === null) {
     return (
       <div class="screen screen--tictactoe" data-testid="tictactoe" data-phase="choose">
+        <GameBackdrop veil="soft" />
         <div class="ttt-topbar">
           <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
             <Icon name="home" size={36} />
@@ -229,10 +236,10 @@ export function TicTacToeScreen() {
         </div>
         <div class="ttt-modes">
           <div class="ttt-solo">
-            <button type="button" class="ttt-mode" data-testid="ttt-mode-solo" onClick={() => startGrid('solo', true)}>
+            <button type="button" class="relief ttt-mode ttt-mode--solo" data-testid="ttt-mode-solo" onClick={() => startGrid('solo', true)}>
               <span class="ttt-mode__players">
                 <Emoji char={profile.avatar} />
-                <PhoneGlyph size={56} level={level} />
+                <PhoneGlyph size={96} level={level} />
               </span>
               <span class="ttt-mode__label">Contre le téléphone</span>
             </button>
@@ -241,7 +248,7 @@ export function TicTacToeScreen() {
                 <button
                   key={l}
                   type="button"
-                  class={`ttt-level${level === l ? ' ttt-level--on' : ''}`}
+                  class={`relief ttt-level${level === l ? ' ttt-level--on' : ''}`}
                   aria-pressed={level === l}
                   data-testid={`ttt-level-${l}`}
                   onClick={() => {
@@ -250,16 +257,16 @@ export function TicTacToeScreen() {
                     setLevel(l);
                   }}
                 >
-                  <PhoneGlyph size={36} level={l} />
+                  <PhoneGlyph size={56} level={l} />
                   <span class="ttt-level__label">{LEVEL_LABELS[l]}</span>
                 </button>
               ))}
             </div>
           </div>
-          <button type="button" class="ttt-mode" data-testid="ttt-mode-duo" onClick={() => startGrid('duo', true)}>
+          <button type="button" class="relief ttt-mode ttt-mode--duo" data-testid="ttt-mode-duo" onClick={() => startGrid('duo', true)}>
             <span class="ttt-mode__players">
-              <MarkGlyph mark="x" size={52} />
-              <MarkGlyph mark="o" size={52} />
+              <MarkGlyph mark="x" size={80} />
+              <MarkGlyph mark="o" size={80} />
             </span>
             <span class="ttt-mode__label">À deux</span>
           </button>
@@ -280,13 +287,17 @@ export function TicTacToeScreen() {
       data-level={mode === 'solo' ? level : undefined}
       data-outcome={outcome ?? undefined}
     >
+      <GameBackdrop />
       <div class="ttt-topbar">
         <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
           <Icon name="home" size={36} />
         </IconButton>
+      </div>
+
+      <div class="ttt-stage">
         <div class="ttt-score" data-testid="ttt-score">
           <PlayerBadge mark="x" mode={mode} avatar={profile.avatar} active={outcome === null && turn === 'x'} />
-          <span class="ttt-score__value" data-testid="ttt-score-value">
+          <span class="plaque ttt-score__value" data-testid="ttt-score-value">
             {score.x} – {score.o}
           </span>
           <PlayerBadge
@@ -298,36 +309,37 @@ export function TicTacToeScreen() {
             level={level}
           />
         </div>
-      </div>
 
-      <div class={`ttt-board${outcome ? ' ttt-board--over' : ''}`} role="grid" aria-label="Grille du morpion">
-        {board.map((cell, i) => (
-          <button
-            key={i}
-            type="button"
-            class={`ttt-cell${win?.line.includes(i) ? ' ttt-cell--win' : ''}${danger.has(i) ? ' ttt-cell--danger' : ''}`}
-            data-testid={`ttt-cell-${i}`}
-            data-mark={cell ?? undefined}
-            aria-label={cell ? (cell === 'x' ? 'Croix' : 'Rond') : `Case ${i + 1}`}
-            disabled={cell !== null || outcome !== null}
-            onClick={() => onCell(i)}
-          >
-            {cell && <MarkGlyph mark={cell} size={72} />}
-          </button>
-        ))}
-      </div>
+        <div class={`plateau ttt-board${outcome ? ' ttt-board--over' : ''}`} role="grid" aria-label="Grille du morpion">
+          {board.map((cell, i) => (
+            <button
+              key={i}
+              type="button"
+              class={`creux ttt-cell${win?.line.includes(i) ? ' ttt-cell--win' : ''}${danger.has(i) ? ' ttt-cell--danger' : ''}`}
+              style={hopStyle(win?.line, i)}
+              data-testid={`ttt-cell-${i}`}
+              data-mark={cell ?? undefined}
+              aria-label={cell ? (cell === 'x' ? 'Croix' : 'Rond') : `Case ${i + 1}`}
+              disabled={cell !== null || outcome !== null}
+              onClick={() => onCell(i)}
+            >
+              {cell && <MarkGlyph mark={cell} size={72} />}
+            </button>
+          ))}
+        </div>
 
-      <div class="ttt-footer">
-        {outcome !== null && (
-          <p class="ttt-result" data-testid="ttt-result">
-            {resultText(outcome, mode)}
-          </p>
-        )}
-        {showAgain && (
-          <IconButton size={72} onClick={() => startGrid(mode, !xStarts)} aria-label="Encore une partie" data-testid="ttt-again">
-            <Icon name="replay" size={44} />
-          </IconButton>
-        )}
+        <div class="ttt-footer">
+          {outcome !== null && (
+            <p class="plaque ttt-result" data-testid="ttt-result">
+              {resultText(outcome, mode)}
+            </p>
+          )}
+          {showAgain && (
+            <IconButton size={72} onClick={() => startGrid(mode, !xStarts)} aria-label="Encore une partie" data-testid="ttt-again">
+              <Icon name="replay" size={54} />
+            </IconButton>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -355,57 +367,47 @@ function PlayerBadge({
   level?: Level;
 }) {
   return (
-    <span class={`ttt-player${active ? ' ttt-player--active' : ''}${thinking ? ' ttt-player--thinking' : ''}`} data-testid={`ttt-player-${mark}`}>
-      {mode === 'solo' && <span class="ttt-player__who">{mark === 'x' ? <Emoji char={avatar} /> : <PhoneGlyph size={30} level={level} />}</span>}
-      <MarkGlyph mark={mark} size={30} />
+    <span class={`relief ttt-player${active ? ' ttt-player--active' : ''}${thinking ? ' ttt-player--thinking' : ''}`} data-testid={`ttt-player-${mark}`}>
+      {mode === 'solo' && <span class="ttt-player__who">{mark === 'x' ? <Emoji char={avatar} /> : <PhoneGlyph size={46} level={level} />}</span>}
+      <MarkGlyph mark={mark} size={42} />
     </span>
   );
 }
 
-/** Croix rouge ou rond bleu, dessinés (pas de police) pour un rendu identique partout. */
+/** Décale le saut des jetons gagnants, l'un après l'autre. */
+export function hopStyle(line: readonly number[] | undefined, cell: number) {
+  const rank = line?.indexOf(cell) ?? -1;
+  return rank < 0 ? undefined : { '--hop': `${rank * 120}ms` };
+}
+
+/** Croix rouge ou rond bleu en pâte (art/icones/pictos/ttt-*.svg). */
 export function MarkGlyph({ mark, size }: { mark: Mark; size: number }) {
   return (
-    <svg class={`ttt-mark ttt-mark--${mark}`} viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false">
-      {mark === 'x' ? (
-        <path d="M12 12L36 36M36 12L12 36" stroke="#e63946" stroke-width="7" stroke-linecap="round" />
-      ) : (
-        <circle cx="24" cy="24" r="13" fill="none" stroke="#1d7fd8" stroke-width="7" />
-      )}
-    </svg>
+    <img
+      class={`ttt-mark ttt-mark--${mark}`}
+      src={mark === 'x' ? crossUrl : ringUrl}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+    />
   );
 }
 
+const PHONE_URLS: Record<Level, string> = { easy: phoneEasyUrl, medium: phoneMediumUrl, hard: phoneHardUrl };
+
 /** Le téléphone adversaire, avec une tête par niveau : endormi et souriant, souriant, lunettes noires. */
 export function PhoneGlyph({ size, level = 'medium' }: { size: number; level?: Level }) {
-  const body = level === 'easy' ? '#4fb3a9' : level === 'hard' ? '#3d2c6e' : '#6c63ff';
   return (
-    <svg class={`ttt-phone ttt-phone--${level}`} viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false">
-      <rect x="12" y="4" width="24" height="40" rx="6" fill={body} />
-      <rect x="15" y="9" width="18" height="27" rx="2.5" fill="#e9e7ff" />
-      {level === 'easy' && (
-        <>
-          <path d="M18 19.5Q20 17 22 19.5M26 19.5Q28 17 30 19.5" fill="none" stroke="#3d2c1e" stroke-width="1.8" stroke-linecap="round" />
-          <circle cx="18.5" cy="23.5" r="1.6" fill="#ffb3c6" />
-          <circle cx="29.5" cy="23.5" r="1.6" fill="#ffb3c6" />
-          <path d="M20 25.5Q24 29.5 28 25.5" fill="none" stroke="#3d2c1e" stroke-width="2" stroke-linecap="round" />
-        </>
-      )}
-      {level === 'medium' && (
-        <>
-          <circle cx="20" cy="19" r="2" fill="#3d2c1e" />
-          <circle cx="28" cy="19" r="2" fill="#3d2c1e" />
-          <path d="M19.5 25Q24 29.5 28.5 25" fill="none" stroke="#3d2c1e" stroke-width="2" stroke-linecap="round" />
-        </>
-      )}
-      {level === 'hard' && (
-        <>
-          <path d="M16.5 17H31.5" stroke="#3d2c1e" stroke-width="1.6" />
-          <rect x="16.8" y="16.5" width="6.4" height="4.6" rx="2" fill="#3d2c1e" />
-          <rect x="24.8" y="16.5" width="6.4" height="4.6" rx="2" fill="#3d2c1e" />
-          <path d="M20 26.5Q24 28 28.5 25" fill="none" stroke="#3d2c1e" stroke-width="2" stroke-linecap="round" />
-        </>
-      )}
-      <circle cx="24" cy="40" r="1.8" fill="#e9e7ff" />
-    </svg>
+    <img
+      class={`ttt-phone ttt-phone--${level}`}
+      src={PHONE_URLS[level]}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+    />
   );
 }

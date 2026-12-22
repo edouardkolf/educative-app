@@ -21,11 +21,35 @@
   justify-content: center;
 }
 
+/* La maquette : un jardin dans un cadre de bois, le plus grand carré possible (tranche et ombre comprises). */
+.robot-frame {
+  box-sizing: border-box;
+  --side: min(100cqw, 100cqh - 14px);
+  width: var(--side);
+  height: var(--side);
+  margin-bottom: 8px;
+  padding: 9px;
+  border-radius: 28px;
+}
+
 .robot-board {
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  width: 100%;
+  height: 100%;
   display: block;
-  filter: drop-shadow(var(--shadow-sm, 0 3px 8px rgba(61, 44, 30, 0.14)));
+  overflow: visible;
+}
+
+.robot-tile-edge--a {
+  fill: #7cb344;
+}
+.robot-tile-edge--b {
+  fill: #6da43a;
+}
+.robot-tile-shine {
+  fill: rgba(255, 255, 255, 0.28);
+}
+.robot-shadow {
+  fill: rgba(40, 62, 12, 0.3);
 }
 
 .robot-mover {
@@ -54,11 +78,13 @@
 }
 
 .robot-party {
+  /* Le robot reste au-dessus du coffre ouvert, même sans animation. */
+  transform: translateY(-22px);
   animation: robot-jump 600ms ease-in-out infinite;
 }
 @keyframes robot-jump {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-16px); }
+  0%, 100% { transform: translateY(-18px); }
+  50% { transform: translateY(-32px); }
 }
 
 .robot-treasure--open {
@@ -73,89 +99,158 @@
   to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
 }
 
-/* ---------- Bande de programme ---------- */
+/* ---------- Réglette du programme : des creux où se posent les jetons ---------- */
 
 .robot-strip {
-  display: flex;
-  flex-wrap: wrap;
+  --slot: 46px;
+  --d: 6px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--slot));
   justify-content: center;
-  gap: 4px;
-  max-width: 340px;
+  gap: 6px;
+  flex: none;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border-radius: 20px;
 }
 
 .robot-slot {
-  width: 44px;
-  height: 44px;
-  padding: 4px;
-  border-radius: 12px;
-  border: 3px dashed var(--ink-soft, #7a6a58);
-  background: var(--surface, #fffdf7);
+  --c: #c58d51;
+  width: var(--slot);
+  height: var(--slot);
+  padding: 3px;
+  border-radius: 14px;
   display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
 }
-.robot-slot.is-filled {
-  border-style: solid;
-  border-color: var(--accent, #ffb347);
+
+.robot-token {
+  --c: var(--clay-orange);
+  --d: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin-top: -2px;
+  padding: 3px;
+  border-radius: 11px;
+  display: flex;
+  animation: pop 260ms ease-out;
 }
-.robot-slot.is-active {
-  background: var(--accent, #ffb347);
-  transform: scale(1.15);
+
+/* Flèche en cours : le jeton se soulève, doré. */
+.robot-slot.is-active .robot-token {
+  --c: #fff0b8;
+  outline: 4px solid #ffb52e;
+  transform: scale(1.18);
 }
-.robot-slot .robot-arrow {
-  fill: var(--ink, #3d2c1e);
+.robot-slot.is-active .robot-arrow-face {
+  fill: #e8792a;
+  stroke: #e8792a;
+}
+.robot-slot.is-active .robot-arrow-edge {
+  fill: #a8521a;
+  stroke: #a8521a;
 }
 
 /* ---------- Croix de flèches ---------- */
 
 .robot-pad {
+  --key: 66px;
   display: grid;
-  grid-template-columns: repeat(3, 64px);
-  grid-template-rows: repeat(3, 64px);
-  gap: 4px;
+  grid-template-columns: repeat(3, var(--key));
+  grid-template-rows: repeat(3, var(--key));
+  gap: 5px;
   flex: none;
+  margin-bottom: 8px;
 }
 
 .robot-btn {
-  width: 64px;
-  height: 64px;
-  padding: 8px;
-  border: none;
-  border-radius: 18px;
-  background: var(--accent, #ffb347);
-  box-shadow: 0 4px 0 rgba(90, 58, 18, 0.35);
+  --c: #ffa647;
+  --d: 6px;
+  width: var(--key);
+  height: var(--key);
+  padding: 10px;
+  border-radius: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-.robot-btn:active:not(.is-locked) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgba(90, 58, 18, 0.35);
-}
-.robot-btn .robot-arrow {
-  width: 100%;
-  height: 100%;
-  fill: var(--accent-ink, #5a3a12);
+button.robot-btn.is-locked:active {
+  transform: none;
 }
 .robot-btn.is-locked {
-  opacity: 0.45;
+  --d: 3px;
+  opacity: 0.55;
+  filter: saturate(0.6);
 }
 .robot-btn--up { grid-area: 1 / 2; }
 .robot-btn--left { grid-area: 2 / 1; }
 .robot-btn--right { grid-area: 2 / 3; }
 .robot-btn--down { grid-area: 3 / 2; }
 .robot-btn--run {
+  --c: #62c95c;
   grid-area: 2 / 2;
-  background: #6cc070;
-  box-shadow: 0 4px 0 rgba(30, 90, 40, 0.4);
-}
-.robot-btn--run .robot-arrow {
-  fill: #fff;
 }
 .robot-view[data-mode='program'] .robot-btn--run:not(.is-locked) {
-  animation: pulse 1.6s ease-in-out infinite;
+  animation: robot-ready 1.6s ease-out infinite;
+}
+/* Halo et non grossissement : la cible ne bouge pas, et la tranche de la touche reste. */
+@keyframes robot-ready {
+  0% { outline: 0 solid rgba(98, 201, 92, 0.8); }
+  100% { outline: 12px solid rgba(98, 201, 92, 0); }
+}
+
+.robot-arrow {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+.robot-arrow-face {
+  fill: #fffaf0;
+  stroke: #fffaf0;
+}
+.robot-arrow-edge {
+  fill: #b65f16;
+  stroke: #b65f16;
+}
+.robot-btn--run .robot-arrow-edge {
+  fill: #2f7d32;
+  stroke: #2f7d32;
+}
+
+/* Petit écran : on resserre réglette et touches pour rendre la place au jardin. */
+@media (max-height: 700px) {
+  .robot-view {
+    gap: 2px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .robot-frame {
+    --side: min(100cqw, 100cqh - 10px);
+    padding: 7px;
+    margin-bottom: 6px;
+    border-radius: 22px;
+    --d: 6px;
+  }
+  .robot-strip {
+    --slot: 40px;
+    --d: 4px;
+    gap: 4px;
+    padding: 5px 9px;
+    margin-bottom: 5px;
+    border-radius: 16px;
+  }
+  .robot-pad {
+    --key: 56px;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+  .robot-btn {
+    --d: 5px;
+  }
 }
 
 /* ---------- Trajet prévu (★★) ---------- */
@@ -167,14 +262,20 @@
 .robot-trace.is-running {
   opacity: 0.55;
 }
+.robot-trace-halo,
 .robot-trace-line {
   fill: none;
-  stroke: #ff9a3c;
-  stroke-width: 8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 0.1 20;
-  opacity: 0.85;
+}
+.robot-trace-halo {
+  stroke: rgba(255, 250, 235, 0.85);
+  stroke-width: 18;
+}
+.robot-trace-line {
+  stroke: #f4791f;
+  stroke-width: 9;
+  stroke-dasharray: 0.1 19;
 }
 .robot-trace-dot {
   fill: #ffb347;
@@ -218,15 +319,19 @@
   0%, 100% { opacity: 0.35; }
   50% { opacity: 0.75; }
 }
-.robot-slot.is-blocked {
-  border-color: #e8574a;
+.robot-slot.is-blocked .robot-token {
+  --c: var(--clay-coral);
+  outline: 4px solid #e8574a;
 }
-.robot-slot.is-invalid {
-  opacity: 0.35;
+.robot-slot.is-invalid .robot-token {
+  --d: 2px;
+  opacity: 0.5;
   filter: grayscale(1);
-  border-style: dashed;
 }
 @media (prefers-reduced-motion: reduce) {
+  .robot-party,
+  .robot-token,
+  .robot-view[data-mode='program'] .robot-btn--run:not(.is-locked),
   .robot-trace-dot,
   .robot-trace-bump,
   .robot-treasure-glow {

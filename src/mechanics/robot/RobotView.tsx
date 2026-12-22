@@ -1,9 +1,14 @@
-// Vue de la mécanique « robot ». Aucun texte : grille SVG, flèches, bande de programme.
+// Vue de la mécanique « robot ». Aucun texte : jardin sur plateau de bois, flèches, réglette de programme.
+// Dessins : art/icones/pictos/robot-*.svg, mis en relief par le gonfleur.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MechanicViewProps } from '../../engine/types';
 import { MISS } from '../../engine/types';
 import { DELTA, DIRS, move, planPath, runProgram, samePos } from './logic';
 import type { Dir, Pos, RobotRoundData } from './types';
+import chestOpenUrl from '../../ui/icons/relief/robot-coffre-ouvert.webp';
+import chestUrl from '../../ui/icons/relief/robot-coffre.webp';
+import robotUrl from '../../ui/icons/relief/robot-perso.webp';
+import rockUrl from '../../ui/icons/relief/robot-rocher.webp';
 import './robot.css';
 
 const CELL = 100;
@@ -15,60 +20,83 @@ const RETURN_MS = 600;
 const ARROW_ROTATION: Record<Dir, number> = { up: 0, down: 180, left: -90, right: 90 };
 const ARROW_LABEL: Record<Dir, string> = { up: 'Haut', down: 'Bas', left: 'Gauche', right: 'Droite' };
 
-function Arrow({ dir }: { dir: Dir }) {
+const ARROW_POINTS = '50,13 87,50 66,50 66,85 34,85 34,50 13,50';
+const PLAY_POINTS = '30,18 82,50 30,82';
+
+/** Signe en relief : la tranche reste vers le bas quelle que soit la rotation (une seule lumière). */
+function Relief({ points, angle = 0 }: { points: string; angle?: number }) {
+  const turn = `rotate(${angle} 50 50)`;
   return (
     <svg class="robot-arrow" viewBox="0 0 100 100" aria-hidden="true">
-      <polygon
-        points="50,12 90,54 66,54 66,88 34,88 34,54 10,54"
-        transform={`rotate(${ARROW_ROTATION[dir]} 50 50)`}
-      />
+      <g transform="translate(0 7)">
+        <polygon class="robot-arrow-edge" points={points} transform={turn} />
+      </g>
+      <polygon class="robot-arrow-face" points={points} transform={turn} />
     </svg>
   );
+}
+
+function Arrow({ dir }: { dir: Dir }) {
+  return <Relief points={ARROW_POINTS} angle={ARROW_ROTATION[dir]} />;
+}
+
+/** Ombre au sol d'un objet posé sur une case. */
+function Shadow({ rx = 36 }: { rx?: number }) {
+  return <ellipse class="robot-shadow" cx="52" cy="85" rx={rx} ry="10" />;
 }
 
 function RobotSprite({ facing, bumpKey, bumpAxis, party }: { facing: Dir; bumpKey: number; bumpAxis: 'h' | 'v'; party: boolean }) {
   const d = DELTA[facing];
   const px = d.x * 4;
-  const py = d.y * 4;
+  const py = d.y * 3.5;
   return (
-    <g key={bumpKey} class={`${bumpKey > 0 ? `robot-bump robot-bump--${bumpAxis}` : ''}${party ? ' robot-party' : ''}`}>
-      <line x1="50" y1="22" x2="50" y2="10" stroke="#4a5a78" stroke-width="5" stroke-linecap="round" />
-      <circle cx="50" cy="9" r="6" fill="#ff7a59" />
-      <rect x="22" y="76" width="22" height="12" rx="6" fill="#4a5a78" />
-      <rect x="56" y="76" width="22" height="12" rx="6" fill="#4a5a78" />
-      <rect x="14" y="48" width="10" height="22" rx="5" fill="#4a5a78" />
-      <rect x="76" y="48" width="10" height="22" rx="5" fill="#4a5a78" />
-      <rect x="20" y="22" width="60" height="58" rx="18" fill="#5aa9e6" stroke="#3b78b0" stroke-width="3" />
-      <rect x="28" y="32" width="44" height="30" rx="12" fill="#fffdf7" />
-      <circle cx={39 + px} cy={46 + py} r="6.5" fill="#3d2c1e" />
-      <circle cx={61 + px} cy={46 + py} r="6.5" fill="#3d2c1e" />
-      <circle cx={41 + px} cy={44 + py} r="2" fill="#fff" />
-      <circle cx={63 + px} cy={44 + py} r="2" fill="#fff" />
-      <path d={party ? 'M40 69 Q50 79 60 69 Z' : 'M42 69 Q50 74 58 69'} fill={party ? '#ff7a59' : 'none'} stroke="#3d2c1e" stroke-width="3" stroke-linecap="round" />
-    </g>
+    <>
+      <Shadow />
+      <g key={bumpKey} class={`${bumpKey > 0 ? `robot-bump robot-bump--${bumpAxis}` : ''}${party ? ' robot-party' : ''}`}>
+        <image href={robotUrl} width="100" height="100" />
+        <circle cx={40 + px} cy={45 + py} r="6.5" fill="#33261c" />
+        <circle cx={60 + px} cy={45 + py} r="6.5" fill="#33261c" />
+        <circle cx={38 + px} cy={42.5 + py} r="2.3" fill="#fff" />
+        <circle cx={58 + px} cy={42.5 + py} r="2.3" fill="#fff" />
+        <path d={party ? 'M41 55 Q50 68 59 55 Z' : 'M43 56 Q50 62 57 56'} fill={party ? '#e8574a' : 'none'} stroke="#33261c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </>
   );
 }
 
 function Rock() {
   return (
-    <g>
-      <path d="M16 78 Q10 54 30 36 Q44 20 66 28 Q90 38 86 66 Q84 82 66 84 L30 84 Q18 84 16 78 Z" fill="#9a9aa8" stroke="#6e6e7c" stroke-width="3" />
-      <path d="M34 48 Q44 36 58 40" fill="none" stroke="#c6c6d2" stroke-width="5" stroke-linecap="round" />
-    </g>
+    <>
+      <Shadow rx={43} />
+      <image href={rockUrl} width="100" height="100" />
+    </>
   );
 }
 
 function Treasure({ open }: { open: boolean }) {
   return (
-    <g class={open ? 'robot-treasure robot-treasure--open' : 'robot-treasure'}>
-      <rect x="16" y="46" width="68" height="38" rx="8" fill="#b9772f" stroke="#7a4a14" stroke-width="3" />
-      <path d="M16 50 Q16 22 50 22 Q84 22 84 50 Z" fill="#d38b3a" stroke="#7a4a14" stroke-width="3" />
-      <rect x="16" y="44" width="68" height="9" fill="#ffd34d" stroke="#7a4a14" stroke-width="2" />
-      <rect x="42" y="42" width="16" height="20" rx="4" fill="#ffd34d" stroke="#7a4a14" stroke-width="2" />
-      <circle cx="50" cy="52" r="3" fill="#7a4a14" />
+    <>
+      <Shadow rx={42} />
+      <g class={open ? 'robot-treasure robot-treasure--open' : 'robot-treasure'}>
+        <image href={open ? chestOpenUrl : chestUrl} width="100" height="100" />
+      </g>
+    </>
+  );
+}
+
+/** Carré d'herbe légèrement bombé : la tranche d'abord, puis le dessus. */
+function Tile({ x, y }: { x: number; y: number }) {
+  const tone = (x + y) % 2 ? 'b' : 'a';
+  return (
+    <g transform={`translate(${x * CELL} ${y * CELL})`}>
+      <rect class={`robot-tile-edge robot-tile-edge--${tone}`} x="3" y="9" width="94" height="89" rx="19" />
+      <rect x="3" y="3" width="94" height="88" rx="19" fill={`url(#robot-grass-${tone})`} />
+      <rect class="robot-tile-shine" x="17" y="7" width="66" height="7" rx="3.5" />
     </g>
   );
 }
+
+const GRASS = { a: ['#c4ec8c', '#a3da68', '#90ca58'], b: ['#b2e27c', '#90cc58', '#7fbc4a'] };
 
 const SPARKS = Array.from({ length: 8 }, (_, i) => {
   const a = (i / 8) * Math.PI * 2;
@@ -101,6 +129,7 @@ function PlannedTrace({
       data-cells={cells.length - 1}
       data-blocked={blockedAt ?? ''}
     >
+      {cells.length > 1 && <polyline class="robot-trace-halo" points={line} />}
       {cells.length > 1 && <polyline class="robot-trace-line" points={line} />}
       {cells.slice(1, -1).map((p, i) => (
         <circle
@@ -256,59 +285,77 @@ function RobotBoard({ round, solved, onChoose }: BoardProps) {
       data-rocks={data.rocks.map((r) => `${r.x},${r.y}`).join(';')}
     >
       <div class="robot-board-wrap">
-        <svg class="robot-board" viewBox={`0 0 ${side} ${side}`} role="img" aria-label="Grille du robot">
-          <rect width={side} height={side} rx="24" fill="#bfe3a8" />
-          {Array.from({ length: data.size * data.size }, (_, i) => {
-            const x = i % data.size;
-            const y = Math.floor(i / data.size);
-            return (
-              <rect key={i} x={x * CELL + 3} y={y * CELL + 3} width={CELL - 6} height={CELL - 6} rx="14" fill={(x + y) % 2 ? '#d9f0c6' : '#cdeab6'} />
-            );
-          })}
-          {data.rocks.map((r) => (
-            <g key={`${r.x}-${r.y}`} transform={`translate(${r.x * CELL} ${r.y * CELL})`}>
-              <Rock />
-            </g>
-          ))}
-          {showTrace && planned && (
-            <PlannedTrace cells={planned.cells} program={program} blockedAt={planned.blockedAt} activeIdx={activeIdx} running={running} />
-          )}
-          <g transform={`translate(${data.goal.x * CELL} ${data.goal.y * CELL})`}>
-            {reachesGoal && <circle class="robot-treasure-glow" data-testid="robot-glow" cx="50" cy="52" r="46" />}
-            <Treasure open={celebrating} />
-            {celebrating &&
-              SPARKS.map((s, i) => (
-                <circle
-                  key={i}
-                  class="robot-spark"
-                  cx="50"
-                  cy="46"
-                  r="7"
-                  fill={i % 2 ? '#ffd34d' : '#ff7a59'}
-                  style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px` }}
-                />
+        <div class="robot-frame plateau">
+          <svg class="robot-board" viewBox={`0 0 ${side} ${side}`} role="img" aria-label="Grille du robot">
+            <defs>
+              {(['a', 'b'] as const).map((tone) => (
+                <radialGradient key={tone} id={`robot-grass-${tone}`} cx="0.38" cy="0.3" r="0.82">
+                  <stop offset="0" stop-color={GRASS[tone][0]} />
+                  <stop offset="0.65" stop-color={GRASS[tone][1]} />
+                  <stop offset="1" stop-color={GRASS[tone][2]} />
+                </radialGradient>
               ))}
-          </g>
-          <g class="robot-mover" style={{ transform: `translate(${pos.x * CELL}px, ${pos.y * CELL}px)` }}>
-            <RobotSprite facing={facing} bumpKey={bumpKey} bumpAxis={bumpAxis} party={celebrating} />
-          </g>
-        </svg>
+            </defs>
+            <rect width={side} height={side} rx="22" fill="#5f8f37" />
+            {Array.from({ length: data.size * data.size }, (_, i) => (
+              <Tile key={i} x={i % data.size} y={Math.floor(i / data.size)} />
+            ))}
+            {data.rocks.map((r) => (
+              <g key={`${r.x}-${r.y}`} transform={`translate(${r.x * CELL} ${r.y * CELL})`}>
+                <Rock />
+              </g>
+            ))}
+            {showTrace && planned && (
+              <PlannedTrace cells={planned.cells} program={program} blockedAt={planned.blockedAt} activeIdx={activeIdx} running={running} />
+            )}
+            <g transform={`translate(${data.goal.x * CELL} ${data.goal.y * CELL})`}>
+              {reachesGoal && <circle class="robot-treasure-glow" data-testid="robot-glow" cx="50" cy="52" r="46" />}
+              {!celebrating && <Treasure open={false} />}
+            </g>
+            <g class="robot-mover" style={{ transform: `translate(${pos.x * CELL}px, ${pos.y * CELL}px)` }}>
+              <RobotSprite facing={facing} bumpKey={bumpKey} bumpAxis={bumpAxis} party={celebrating} />
+            </g>
+            {/* Trouvé : le coffre ouvert passe devant le robot, qui saute derrière. */}
+            {celebrating && (
+              <g transform={`translate(${data.goal.x * CELL} ${data.goal.y * CELL})`}>
+                <g transform="translate(24 50) scale(0.52)">
+                  <Treasure open />
+                </g>
+                {SPARKS.map((s, i) => (
+                  <circle
+                    key={i}
+                    class="robot-spark"
+                    cx="50"
+                    cy="46"
+                    r="7"
+                    fill={i % 2 ? '#ffd34d' : '#ff7a59'}
+                    style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px` }}
+                  />
+                ))}
+              </g>
+            )}
+          </svg>
+        </div>
       </div>
 
       {isProgram && (
-        <div class="robot-strip">
+        <div class="robot-strip plateau" style={{ '--cols': slots.length > 6 ? Math.ceil(slots.length / 2) : slots.length }}>
           {slots.map((dir, i) => (
             <button
               key={i}
               type="button"
-              class={`robot-slot${dir ? ' is-filled' : ''}${i === activeIdx ? ' is-active' : ''}${
+              class={`robot-slot creux${dir ? ' is-filled' : ''}${i === activeIdx ? ' is-active' : ''}${
                 planned && planned.blockedAt !== null && i === planned.blockedAt ? ' is-blocked' : ''
               }${planned && planned.blockedAt !== null && i > planned.blockedAt && dir ? ' is-invalid' : ''}`}
               data-choice={`slot-${i}`}
               aria-label={dir ? `Retirer la flèche ${i + 1}` : `Case vide ${i + 1}`}
               onClick={() => removeSlot(i)}
             >
-              {dir && <Arrow dir={dir} />}
+              {dir && (
+                <span class="robot-token relief">
+                  <Arrow dir={dir} />
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -319,7 +366,7 @@ function RobotBoard({ round, solved, onChoose }: BoardProps) {
           <button
             key={dir}
             type="button"
-            class={`robot-btn robot-btn--${dir}${locked ? ' is-locked' : ''}`}
+            class={`relief robot-btn robot-btn--${dir}${locked ? ' is-locked' : ''}`}
             data-choice={`arrow-${dir}`}
             aria-label={ARROW_LABEL[dir]}
             onClick={() => onArrow(dir)}
@@ -330,14 +377,12 @@ function RobotBoard({ round, solved, onChoose }: BoardProps) {
         {isProgram && (
           <button
             type="button"
-            class={`robot-btn robot-btn--run${locked || program.length === 0 ? ' is-locked' : ''}`}
+            class={`relief robot-btn robot-btn--run${locked || program.length === 0 ? ' is-locked' : ''}`}
             data-choice="run"
             aria-label="Lancer le programme"
             onClick={run}
           >
-            <svg class="robot-arrow" viewBox="0 0 100 100" aria-hidden="true">
-              <polygon points="28,14 86,50 28,86" />
-            </svg>
+            <Relief points={PLAY_POINTS} />
           </button>
         )}
       </div>

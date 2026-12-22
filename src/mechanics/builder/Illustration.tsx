@@ -475,10 +475,34 @@ const DRAWINGS: Record<FigureId, () => JSX.Element> = {
   castle: Castle,
 };
 
+/** Volume de pâte : reflet en haut à gauche, tranche sombre en bas à droite (unités du repère 100 × 100). */
+function PuffFilter() {
+  return (
+    <defs>
+      <filter id="bld-puff" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feOffset in="SourceAlpha" dx="0.8" dy="1.1" result="down" />
+        <feComposite in="SourceAlpha" in2="down" operator="out" result="topRim" />
+        <feFlood flood-color="#ffffff" flood-opacity="0.6" />
+        <feComposite in2="topRim" operator="in" result="shine" />
+        <feOffset in="SourceAlpha" dx="-0.8" dy="-1.4" result="up" />
+        <feComposite in="SourceAlpha" in2="up" operator="out" result="bottomRim" />
+        <feFlood flood-color="#3a1c08" flood-opacity="0.35" />
+        <feComposite in2="bottomRim" operator="in" result="shade" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="shade" />
+          <feMergeNode in="shine" />
+        </feMerge>
+      </filter>
+    </defs>
+  );
+}
+
 export function FigureIllustration({ figureId }: { figureId: FigureId }) {
   const Draw = DRAWINGS[figureId];
   return (
     <svg class={`bld-real bld-real--${figureId}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <PuffFilter />
       <Draw />
     </svg>
   );

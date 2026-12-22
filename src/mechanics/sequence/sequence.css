@@ -1,107 +1,121 @@
-/* Vue « compléter une suite » — classes préfixées seq-, aucun texte. */
+/* Vue « compléter une suite » — classes préfixées seq- : des jetons de pâte sur une étagère, de grosses cartes. */
 
 .seq-view {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  height: 100%;
+  justify-content: space-evenly;
   width: 100%;
-  gap: clamp(24px, 6vh, 56px);
-  padding: 16px;
-  box-sizing: border-box;
+  gap: 24px;
+  padding: 0 0 12px;
 }
 
 .seq-strip {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
   width: 100%;
-  background: var(--seq-strip-bg, #fff7e8);
-  border-radius: var(--radius, 20px);
-  padding: 14px 18px;
-  box-sizing: border-box;
+  max-width: 460px;
+  padding: 18px 10px 22px;
 }
 
 .seq-row {
+  --seq-gap: clamp(6px, 2vw, 9px);
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--seq-gap);
   width: 100%;
 }
 
 .seq-cell {
-  flex: 0 0 auto;
-  width: 52px;
-  height: 52px;
-  min-width: 48px;
-  min-height: 48px;
-  max-width: 56px;
-  max-height: 56px;
+  --d: 4px;
+  flex: none;
+  /* Toutes les rangées ont la taille de jeton de la plus longue. */
+  width: min(72px, calc((100% - (var(--seq-columns) - 1) * var(--seq-gap)) / var(--seq-columns)));
+  aspect-ratio: 1;
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm, 14px);
-  background: #ffffff;
+  border-radius: 30%;
 }
 
-.seq-cell--blank {
-  background: transparent;
-  border: 3px dashed var(--color-primary, #ffb347);
+.seq-cell.creux {
+  --c: #c08a50;
+}
+
+.seq-cell.creux::before {
+  content: '?';
+  font: 700 52cqw/1 var(--font-display);
+  color: rgba(255, 248, 234, 0.92);
   animation: seq-pulse 1.6s ease-in-out infinite;
 }
 
 .seq-cell--pop {
+  --c: #a9e59a;
   animation: seq-pop 420ms ease-out;
-  border-style: solid;
+}
+
+.seq-view .shape {
+  width: 82%;
+  height: 82%;
 }
 
 .seq-emoji {
   font-family: var(--emoji-font);
+  font-size: 78cqw;
   line-height: 1;
+}
+
+.seq-emoji .emoji {
+  display: block;
+  margin: 0;
 }
 
 .seq-number {
   font-family: var(--font-display, inherit);
   font-weight: 700;
+  font-size: 66cqw;
   line-height: 1;
   color: var(--ink, #3d2c1e);
   font-variant-numeric: tabular-nums;
 }
 
+.seq-number[data-digits='2'] {
+  font-size: 56cqw;
+}
+
+.seq-number[data-digits='3'] {
+  font-size: 44cqw;
+}
+
+/* Réponses : deux ou trois de front, quatre en carré. */
 .seq-choices {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  --seq-columns: 2;
+  --seq-card: min(144px, 38vw);
+  display: grid;
+  grid-template-columns: repeat(var(--seq-columns), var(--seq-card));
+  grid-auto-rows: var(--seq-card);
   justify-content: center;
-  gap: 16px;
-  width: 100%;
+  gap: 18px 14px;
+}
+
+.seq-choices--3 {
+  --seq-columns: 3;
+  --seq-card: min(120px, calc((100vw - 68px) / 3));
 }
 
 .seq-choice {
-  width: 96px;
-  height: 96px;
-  min-width: 88px;
-  min-height: 88px;
+  --d: 8px;
   padding: 0;
-  border: none;
-  border-radius: var(--radius, 20px);
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  border-radius: 28px;
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease;
-}
-
-.seq-choice:active:not(:disabled) {
-  transform: scale(0.94);
 }
 
 .seq-choice:disabled {
@@ -109,26 +123,27 @@
 }
 
 .seq-choice--wrong {
-  opacity: 0.35;
+  --d: 2px;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.seq-choice--bounce {
+  --c: #a9e59a;
+  animation: seq-bounce 500ms ease;
 }
 
 .seq-choice--shake {
   animation: seq-shake 320ms ease;
 }
 
-.seq-choice--bounce {
-  animation: seq-bounce 500ms ease;
-}
-
 @keyframes seq-pulse {
   0%,
   100% {
-    opacity: 0.55;
     transform: scale(1);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.06);
+    transform: scale(1.18);
   }
 }
 
@@ -183,7 +198,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seq-cell--blank,
+  .seq-cell.creux::before,
   .seq-cell--pop,
   .seq-choice--shake,
   .seq-choice--bounce {

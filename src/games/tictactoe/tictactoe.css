@@ -1,9 +1,10 @@
 /* Morpion (docs/specs/MORPION-PENDU.md §2.1). Classes préfixées ttt-. Tient en 360 × 640 sans défiler :
-   barre 72 px + grille ≤ 360 px + pied 96 px. Cases ≥ 96 px (cible ≥ 72 px). */
+   barre 56 px, pastilles, plateau, pied. Cases ≥ 72 px. Matières : src/styles/relief.css. */
 
 .screen--tictactoe {
+  isolation: isolate;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 12px;
 }
 
 .ttt-topbar {
@@ -11,8 +12,6 @@
   max-width: 440px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 /* ---------- Choix du mode ---------- */
@@ -24,40 +23,38 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 20px;
+  gap: clamp(24px, 5dvh, 40px);
 }
 
 .ttt-mode {
-  border: none;
-  border-radius: 28px;
-  background: #f3ecfb;
-  box-shadow: 0 6px 0 #e2d6f1, var(--shadow);
-  min-height: 150px;
-  padding: 16px;
+  --d: 10px;
+  border-radius: 36px;
+  min-height: clamp(146px, 23dvh, 208px);
+  padding: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   animation: profile-card-in 480ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
-.ttt-mode + .ttt-mode {
+.ttt-mode--solo {
+  --c: #ffe49a;
+}
+
+.ttt-mode--duo {
+  --c: #bfecd2;
   animation-delay: 90ms;
-}
-
-.ttt-mode:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #e2d6f1, var(--shadow-sm);
 }
 
 .ttt-mode__players {
   display: flex;
   align-items: center;
-  gap: 28px;
-  font-size: 52px;
+  gap: 24px;
+  font-size: 84px;
+  line-height: 1;
 }
 
 .ttt-mode__label {
@@ -70,34 +67,33 @@
 .ttt-solo {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 22px;
 }
 
-/* Trois niveaux, cibles ≥ 72 px de haut ; le choisi est entouré. */
+/* Trois niveaux, comme les présélections des jeux de logique. */
 .ttt-levels {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 
 .ttt-level {
-  min-height: 76px;
-  border: 3px solid transparent;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  min-height: 84px;
+  border-radius: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+  padding: 6px 4px;
   cursor: pointer;
-  padding: 4px;
 }
 
 .ttt-level--on {
-  border-color: var(--accent);
-  background: #fff3e6;
+  --c: #fff0b8;
+  outline: 5px solid #ffb52e;
+  outline-offset: -1px;
+  transform: scale(1.07);
 }
 
 .ttt-level__label {
@@ -109,6 +105,17 @@
 
 /* ---------- Partie ---------- */
 
+.ttt-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3dvh, 30px);
+}
+
 .ttt-score {
   display: flex;
   align-items: center;
@@ -117,29 +124,39 @@
 
 .ttt-score__value {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--ink);
-  min-width: 64px;
+  min-width: 72px;
+  padding: 6px 8px;
   text-align: center;
+  white-space: nowrap;
 }
 
+/* Pastilles « à qui de jouer » : celle du tour ressort, l'autre est aplatie. */
 .ttt-player {
+  --d: 2px;
+  min-width: 92px;
+  min-height: 64px;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px 8px;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 9px;
   border-radius: 999px;
-  background: #ffffff;
-  box-shadow: var(--shadow-sm);
-  font-size: 30px;
-  border: 3px solid transparent;
-  transition: border-color 200ms ease, transform 200ms ease;
+  font-size: 42px;
+  line-height: 1;
+  opacity: 0.72;
+  transition: transform 200ms ease, opacity 200ms ease;
 }
 
 .ttt-player--active {
-  border-color: var(--accent);
-  transform: scale(1.06);
+  --c: #fff0b8;
+  --d: 7px;
+  outline: 5px solid #ffb52e;
+  outline-offset: -1px;
+  opacity: 1;
+  transform: translateY(-3px) scale(1.05);
 }
 
 .ttt-player--thinking .ttt-phone {
@@ -151,99 +168,111 @@
   align-items: center;
 }
 
+.ttt-mark,
+.ttt-phone {
+  flex: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 3px 2px rgba(52, 36, 10, 0.34));
+}
+
 .ttt-board {
-  width: min(100%, 360px, calc(100dvh - 260px));
+  width: min(100%, 388px, calc(100dvh - 344px));
   aspect-ratio: 1;
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  padding: 10px;
-  border-radius: 28px;
-  background: #e2d6f1;
-  box-shadow: var(--shadow);
+  padding: 14px;
+  border-radius: 30px;
 }
 
 .ttt-cell {
-  border: none;
-  border-radius: 18px;
-  background: var(--surface);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  --c: #f0deba;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 22px;
   padding: 0;
   cursor: pointer;
-  transition: background 200ms ease, transform 120ms ease;
 }
 
 .ttt-cell:active:not(:disabled) {
-  transform: scale(0.94);
-  background: #fff3e6;
+  --c: #fff0b8;
 }
 
 .ttt-cell:disabled {
   cursor: default;
 }
 
+/* Hors flux : la taille du jeton ne déforme jamais la grille. */
 .ttt-cell .ttt-mark {
-  width: 72%;
-  height: 72%;
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
   animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .ttt-cell--win {
-  background: #fff1b8;
-  animation: ttt-win 700ms ease-in-out 2;
+  --c: #ffe57a;
+  outline: 5px solid #ffb52e;
+  outline-offset: -2px;
+}
+
+.ttt-cell--win .ttt-mark {
+  filter: drop-shadow(0 0 7px #fff) drop-shadow(0 4px 3px rgba(52, 36, 10, 0.34));
+  animation: ttt-jump 620ms ease-in-out var(--hop, 0ms) 3;
 }
 
 /* Coup de pouce (facile) : l'alignement menacé par le téléphone clignote doucement. */
 .ttt-cell--danger {
+  outline: 4px solid transparent;
+  outline-offset: -2px;
   animation: ttt-danger 1s ease-in-out infinite;
 }
 
-.ttt-cell--danger:not([data-mark]) {
-  box-shadow: inset 0 0 0 4px var(--accent);
-}
-
-.ttt-board--over .ttt-cell:not(.ttt-cell--win) {
-  opacity: 0.55;
+.ttt-board--over .ttt-cell:not(.ttt-cell--win) .ttt-mark {
+  opacity: 0.5;
 }
 
 .ttt-footer {
-  min-height: 112px;
+  min-height: 130px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ttt-result {
   margin: 0;
+  padding: 10px 20px;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--ink);
   text-align: center;
   animation: pop 360ms ease;
 }
 
-@keyframes ttt-win {
+@keyframes ttt-jump {
   0%,
   100% {
-    transform: scale(1);
+    transform: none;
   }
-  50% {
-    transform: scale(1.06);
+  45% {
+    transform: translateY(-20%) scale(1.14);
+  }
+  75% {
+    transform: translateY(3%) scale(1.04, 0.94);
   }
 }
 
 @keyframes ttt-danger {
-  0%,
-  100% {
-    background: var(--surface);
-  }
   50% {
-    background: #ffe2c2;
+    outline-color: #ff8a1f;
   }
 }
 
@@ -262,17 +291,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ttt-cell .ttt-mark,
-  .ttt-cell--win,
+  .ttt-cell--win .ttt-mark,
   .ttt-cell--danger,
   .ttt-player--thinking .ttt-phone,
   .ttt-result,
   .ttt-mode {
     animation: none;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   .ttt-cell--danger {
-    background: #ffe2c2;
+    outline-color: #ff8a1f;
   }
 }

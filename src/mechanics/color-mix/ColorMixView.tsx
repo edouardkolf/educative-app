@@ -84,31 +84,24 @@ export function ColorMixView({ round, solved, onChoose }: MechanicViewProps<Colo
           ? { kind: 'swirl', from: COLOR_HEX[poured[0] as Color], to: COLOR_HEX[poured[1] as Color] }
           : { kind: 'solid', color: 'transparent' };
 
-  const [flasksLeft, flasksRight] = [PRIMARY_FLASKS.slice(0, 2), PRIMARY_FLASKS.slice(2)];
   const recipe = recipeFor(round.answer as Color);
   const flasksDisabled = phase !== 'idle' || poured.length >= 2;
 
   return (
     <div class="cmx-view" data-mix-recipe={recipe.join(',')}>
-      <div class="cmx-target">
-        {revealed ? (
-          <span class="cmx-target__object cmx-target__object--pop" aria-hidden="true">
-            {revealColor && <Emoji char={OBJECT_FOR_COLOR[revealColor]} />}
-          </span>
-        ) : (
-          <span class="cmx-target__bubble" aria-hidden="true">
+      <div class={`cmx-target relief${phase === 'revealed-correct' ? ' cmx-target--correct' : ''}`}>
+        <div class="cmx-target__well creux">
+          {revealed ? (
+            <span class="cmx-target__object cmx-target__object--pop" aria-hidden="true">
+              {revealColor && <Emoji char={OBJECT_FOR_COLOR[revealColor]} />}
+            </span>
+          ) : (
             <TargetDrop color={COLOR_HEX[target]} />
-          </span>
-        )}
+          )}
+        </div>
       </div>
 
-      <div class="cmx-lab">
-        <div class="cmx-flasks cmx-flasks--left">
-          {flasksLeft.map((color) => (
-            <Flask key={color} color={color} poured={poured.includes(color)} disabled={flasksDisabled} onTap={handleFlaskTap} />
-          ))}
-        </div>
-
+      <div class="cmx-table plateau">
         <div class="cmx-cauldron">
           {drop && (
             <svg key={drop.key} class="cmx-drop" viewBox="0 0 48 56" aria-hidden="true">
@@ -119,8 +112,8 @@ export function ColorMixView({ round, solved, onChoose }: MechanicViewProps<Colo
           <Erlenmeyer level={level} fill={liquidFill} mixing={phase === 'mixing'} splashKey={drop?.key ?? null} />
         </div>
 
-        <div class="cmx-flasks cmx-flasks--right">
-          {flasksRight.map((color) => (
+        <div class="cmx-flasks">
+          {PRIMARY_FLASKS.map((color) => (
             <Flask key={color} color={color} poured={poured.includes(color)} disabled={flasksDisabled} onTap={handleFlaskTap} />
           ))}
         </div>

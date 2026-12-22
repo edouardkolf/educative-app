@@ -1,5 +1,5 @@
-// Vue « ranger du plus petit au plus grand ». Aucun texte : émojis à l'échelle, cartes de points, silhouettes.
-import { useEffect, useRef, useState } from 'preact/hooks';
+// Vue « ranger du plus petit au plus grand ». Aucun texte : une étagère à niches, des cartes de pâte, deux étoiles repères.
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { MechanicViewProps } from '../../engine/types';
 import { MISS } from '../../engine/types';
 import { Emoji } from '../../ui/Emoji';
@@ -37,12 +37,18 @@ function dotLayout(n: number): Array<[number, number]> {
 
 function DotCard({ count }: { count: number }) {
   const r = count <= 6 ? 12 : count === 9 ? 10 : 9;
+  const bead = useId();
   return (
     <svg class="order-dots" viewBox="0 0 100 100" aria-hidden="true">
+      <radialGradient id={bead} cx="0.34" cy="0.28" r="0.75">
+        <stop offset="0.08" stop-color="#d9b99a" />
+        <stop offset="0.4" stop-color="#7a5538" />
+        <stop offset="1" stop-color="#3d2c1e" />
+      </radialGradient>
       {dotLayout(count).map(([x, y], i) => (
         <g key={i}>
-          <circle cx={x} cy={y} r={r} fill="#e63946" />
-          <circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.28} fill="#ff9aa3" />
+          <circle cx={x} cy={y + r * 0.22} r={r} fill="rgba(74, 40, 8, 0.28)" />
+          <circle cx={x} cy={y} r={r} fill={`url(#${bead})`} />
         </g>
       ))}
     </svg>
@@ -58,12 +64,21 @@ function ItemFace({ item, data }: { item: OrderItem; data: OrderRoundData }) {
   );
 }
 
-/** Silhouette de repère (étoile) : petite à gauche, grande à droite. */
-function Silhouette({ big }: { big: boolean }) {
+/** Repères du bas de l'étagère : petite étoile à gauche, rampe qui grossit, grande étoile à droite. */
+function Scale() {
   return (
-    <svg class={`order-mark order-mark--${big ? 'big' : 'small'}`} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4 6 20.8l1.4-6.7-5-4.6 6.7-.8z" fill="currentColor" />
-    </svg>
+    <div class="order-scale" aria-hidden="true">
+      <span class="order-mark order-mark--small">
+        <Emoji char="⭐" />
+      </span>
+      <svg class="order-wedge" viewBox="0 0 100 20" preserveAspectRatio="none">
+        <path class="order-wedge__edge" d="M2 11 L98 4 L98 18 L2 14 Z" transform="translate(0 2)" />
+        <path class="order-wedge__face" d="M2 11 L98 4 L98 18 L2 14 Z" />
+      </svg>
+      <span class="order-mark order-mark--big">
+        <Emoji char="⭐" />
+      </span>
+    </div>
   );
 }
 
@@ -116,7 +131,33 @@ function OrderBoard({ round, solved, onChoose }: MechanicViewProps<OrderRoundDat
   };
 
   return (
-    <div class={`order-view${done ? ' order-view--done' : ''}`} data-mode={mode}>
+    <div class={`order-view${done ? ' order-view--done' : ''}`} data-mode={mode} data-count={items.length} style={{ '--cols': items.length === 4 ? 2 : 3 }}>
+      <div class="plateau order-shelf">
+        <div class="order-slots">
+          {items.map((_, i) => {
+            const p = placed[i];
+            const item = p ? items.find((it) => it.id === p.id) : undefined;
+            return (
+              <div
+                key={i}
+                class={`creux order-slot${p ? ' order-slot--filled' : ''}`}
+                style={{ '--i': i }}
+                ref={(el) => {
+                  slotRefs.current[i] = el;
+                }}
+              >
+                {p && item && (
+                  <div class={`order-slot__item${mode === 'quantity' ? ' relief' : ''}`} style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px` }}>
+                    <ItemFace item={item} data={round.data} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <Scale />
+      </div>
+
       <div class="order-pool">
         {items.map((item) => {
           const isPlaced = placed.some((p) => p.id === item.id);
@@ -124,7 +165,7 @@ function OrderBoard({ round, solved, onChoose }: MechanicViewProps<OrderRoundDat
             <button
               key={item.id}
               type="button"
-              class={`order-item${isPlaced ? ' order-item--gone' : ''}${shaking === item.id ? ' order-item--shake' : ''}`}
+              class={`relief order-item${isPlaced ? ' order-item--gone' : ''}${shaking === item.id ? ' order-item--shake' : ''}`}
               data-choice={`item-${item.id}`}
               disabled={isPlaced}
               onClick={(e) => tap(item, e.currentTarget)}
@@ -134,34 +175,6 @@ function OrderBoard({ round, solved, onChoose }: MechanicViewProps<OrderRoundDat
           );
         })}
       </div>
-
-      <div class="order-slots">
-        {items.map((_, i) => {
-          const p = placed[i];
-          const item = p ? items.find((it) => it.id === p.id) : undefined;
-          return (
-            <div
-              key={i}
-              class={`order-slot${p ? ' order-slot--filled' : ''}`}
-              style={{ '--i': i }}
-              ref={(el) => {
-                slotRefs.current[i] = el;
-              }}
-            >
-              {!p && (i === 0 || i === items.length - 1) && <Silhouette big={i !== 0} />}
-              {p && item && (
-                <div class="order-slot__item" style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px` }}>
-                  <ItemFace item={item} data={round.data} />
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <svg class="order-wedge" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 6 L100 0 L100 12 L0 8 Z" fill="currentColor" />
-      </svg>
     </div>
   );
 }

@@ -29,7 +29,7 @@ const SCREENS = [
   ...['words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker'].map((g) => [`${g}-libre`, 'ce1', `#/${g}`]),
 ].filter(([n]) => !only.length || only.some((o) => n.startsWith(o)));
 
-const server = await createServer({ server: { port: Number(opt('port', 5600)) }, logLevel: 'error' });
+const server = await createServer({ server: { port: Number(opt('port', 5600)), fs: { strict: false } }, logLevel: 'error' });
 await server.listen();
 const base = server.resolvedUrls.local[0];
 const chrome = '/usr/bin/google-chrome';

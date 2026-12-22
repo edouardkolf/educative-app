@@ -1,8 +1,9 @@
-// Vue de la mécanique « memory ». Aucun texte : dos de carte à motif, faces = émojis des objets.
+// Vue de la mécanique « memory ». Aucun texte : tuiles de pâte (dos à étoile, face à dessin) sur un plateau de bois.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MechanicViewProps } from '../../engine/types';
 import { MISS } from '../../engine/types';
 import { Emoji } from '../../ui/Emoji';
+import { Icon } from '../../ui/icons/Icon';
 import { getObject } from '../../ui/objects';
 import { createTable, flip, gridFor, hideMismatch, isCleared, isFaceUp, takeMissSignal } from './logic';
 import type { MemoryTable } from './logic';
@@ -11,21 +12,6 @@ import './memory.css';
 
 const HIDE_MISMATCH_MS = 900;
 const PARTY_MS = 600;
-
-function CardBack() {
-  return (
-    <svg class="memory-back-star" viewBox="0 0 48 48" aria-hidden="true">
-      <path
-        d="M24 5l5.2 12.2 13.2 1.2-10 8.7 3 12.9L24 33l-11.4 7 3-12.9-10-8.7 13.2-1.2z"
-        fill="#fff6c9"
-        stroke="#fff6c9"
-        stroke-width="3"
-        stroke-linejoin="round"
-      />
-      <path d="M19 15.5l3-3" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
-    </svg>
-  );
-}
 
 function MemoryBoard({ round, solved, onChoose }: MechanicViewProps<MemoryRoundData>) {
   const { cards, maxMisses, peekMs } = round.data;
@@ -82,7 +68,7 @@ function MemoryBoard({ round, solved, onChoose }: MechanicViewProps<MemoryRoundD
   return (
     <div class={`memory-view${party || solved ? ' memory-view--party' : ''}`}>
       <div class="memory-area">
-        <div class="memory-grid" style={{ '--cols': cols, '--rows': rows }}>
+        <div class="memory-grid plateau" style={{ '--cols': cols, '--rows': rows }}>
           {cards.map((id, i) => {
             const faceUp = peeking || isFaceUp(table, i);
             const found = table.found[i] === true;
@@ -100,10 +86,12 @@ function MemoryBoard({ round, solved, onChoose }: MechanicViewProps<MemoryRoundD
                 onClick={() => onTap(i)}
               >
                 <span class="memory-card-inner">
-                  <span class="memory-face memory-face--back">
-                    <CardBack />
+                  <span class="memory-face memory-face--back relief">
+                    <span class="memory-seal">
+                      <Icon name="star" size="94%" class="memory-back-star" />
+                    </span>
                   </span>
-                  <span class="memory-face memory-face--front">
+                  <span class="memory-face memory-face--front relief">
                     {/* Objets validés au build : un id inconnu n'affiche rien (pas d'émoji non embarqué). */}
                     {getObject(id) && <Emoji char={getObject(id)!.emoji} />}
                   </span>

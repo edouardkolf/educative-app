@@ -4,19 +4,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: clamp(18px, 4dvh, 34px);
 }
 
 .tm-players {
   display: flex;
-  gap: 16px;
+  gap: 28px;
 }
 
 .tm-view .ttt-board {
-  width: min(100%, 340px, calc(100dvh - 240px));
+  width: min(100%, 388px, calc(100dvh - 250px));
 }
 
 /* Grille perdue : la ligne du téléphone ressort en rose doux, sans reproche. */
 .tm-board--lost .ttt-cell--win {
-  background: #ffd9e0;
+  --c: #ffd9e0;
+  outline-color: #ff9fc2;
 }
