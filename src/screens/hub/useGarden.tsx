@@ -56,8 +56,10 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
       if (games.includes('words')) {
         plants = plantsFromWords(computeProgress(await listPuzzles(profile.id, 'words')));
       } else if (games.includes('reading')) {
-        const { passed } = levelProgress(await listReadings(profile.id), profile.gameSettings?.reading);
-        plants = plantsFromLevels(LEVELS.map((l) => passed.has(l.id)));
+        const records = await listReadings(profile.id);
+        const { passed, current } = levelProgress(records, profile.gameSettings?.reading);
+        const tried = records.some((r) => r.status === 'completed' && r.levelId === current?.id);
+        plants = plantsFromLevels(LEVELS.map((l) => passed.has(l.id)), tried);
       }
       const last = games.includes('coloring')
         ? (await listColorings(profile.id)).filter((r) => r.status === 'completed' && findDrawing(r.drawingId)).at(-1)

@@ -26,6 +26,7 @@ describe('jardin du hub', () => {
   });
   it('fait pousser une fleur par niveau de lecture gagné', () => {
     expect(plantsFromLevels([true, true, false, false]).slice(0, 4)).toEqual(['bloom', 'bloom', 'sprout', 'empty']);
+    expect(plantsFromLevels([true, false, false], true).slice(0, 3)).toEqual(['bloom', 'bud', 'empty']);
   });
   it.each([[360, 640], [360, 800], [412, 915], [390, 844], [800, 1200], [1000, 600]])('garde tous les objets à l’écran en %i × %i', (w, h) => {
     const { k, left, top } = fitScene(w, h);

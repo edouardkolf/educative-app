@@ -108,14 +108,17 @@ test('hub CE1 : carte, mots invariables, morpion, pendu et les trois jeux de log
   await expect(hub).toHaveText(''); // toujours aucun texte visible
   // Chaque objet se touche : au moins 72 px, entièrement à l'écran, y compris sur le plus petit téléphone (JARDIN.md §3).
   await page.setViewportSize({ width: 360, height: 640 });
-  for (const place of await hub.locator('.garden-place').all()) {
-    const box = (await place.boundingBox())!;
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(72);
-    expect(box.x).toBeGreaterThanOrEqual(-1);
-    expect(box.y).toBeGreaterThanOrEqual(-1);
-    expect(box.x + box.width).toBeLessThanOrEqual(361);
-    expect(box.y + box.height).toBeLessThanOrEqual(641);
-  }
+  // Le décor se recale juste après le changement de taille : on réessaie jusqu'à ce qu'il soit posé.
+  await expect(async () => {
+    for (const place of await hub.locator('.garden-place').all()) {
+      const box = (await place.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(72);
+      expect(box.x).toBeGreaterThanOrEqual(-1);
+      expect(box.y).toBeGreaterThanOrEqual(-1);
+      expect(box.x + box.width).toBeLessThanOrEqual(361);
+      expect(box.y + box.height).toBeLessThanOrEqual(641);
+    }
+  }).toPass({ timeout: 5000 });
   const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight);
   expect(scrolls).toBe(false);
 });

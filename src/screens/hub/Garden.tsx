@@ -63,7 +63,9 @@ export interface GardenPlace {
 
 export interface GardenProps {
   games: readonly GardenPlace[];
-  map: { world: string; onOpen: () => void };
+  map: { world: string; onOpen: () => void; testId?: string };
+  /** Ce qui s'ouvre à la cabane quand ce n'est pas un jeu du hub (Petits Lecteurs : l'aventure de lecture). */
+  school?: { sprite: string; testId: string; label: string; state: string; badge?: ComponentChildren; onOpen: () => void };
   plants: readonly Plant[];
   /** Trous où la plante a grandi depuis la dernière visite. */
   fresh: ReadonlySet<number>;
@@ -71,12 +73,12 @@ export interface GardenProps {
   painting?: (sizePx: number) => ComponentChildren;
 }
 
-export function Garden({ games, map, plants, fresh, painting }: GardenProps) {
+export function Garden({ games, map, school: adventure, plants, fresh, painting }: GardenProps) {
   const { ref, box } = useBox();
   const places = assignPlaces(games.map((g) => g.id)) ?? {};
   const fit = box ? fitScene(box.width, box.height) : null;
   const byId = new Map(games.map((g) => [g.id, g]));
-  const school = places.enseigne ? byId.get(places.enseigne) : undefined;
+  const school = adventure ?? (places.enseigne ? byId.get(places.enseigne) : undefined);
   const mapBox = touchBox('carte', SPOTS.carte);
   let turn = 1;
 
@@ -86,7 +88,7 @@ export function Garden({ games, map, plants, fresh, painting }: GardenProps) {
         <div class="garden-scene" style={{ width: SCENE_W, height: SCENE_H, transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.k})` }}>
           <img class={`garden-ground${fit.left > 1 ? ' garden-ground--wide' : ''}`} src={SRC.decor} alt="" draggable={false} />
 
-          <button type="button" class="garden-place" data-testid="hub-tile-map" data-world={map.world} aria-label="Carte" onClick={map.onOpen}
+          <button type="button" class="garden-place" data-testid={map.testId ?? 'hub-tile-map'} data-world={map.world} aria-label="Carte" onClick={map.onOpen}
             style={{ left: mapBox[0], top: mapBox[1], width: mapBox[2], height: mapBox[3], zIndex: Math.round(SPOTS.carte[1]), '--turn': 0 }}>
             <Picture name="carte" at={SPOTS.carte} from={mapBox} />
           </button>
@@ -94,26 +96,29 @@ export function Garden({ games, map, plants, fresh, painting }: GardenProps) {
           {!school && <Picture name="cabane" at={SPOTS.cabane} />}
           {PLACES.map((place) => {
             const at = SPOTS[place];
-            const game = places[place] && byId.get(places[place]!);
+            const id = places[place];
+            const game = place === 'enseigne' && adventure ? adventure : id && byId.get(id);
             if (!game) return FILLERS[place] ? <Picture key={place} name={FILLERS[place]!} at={at} /> : null;
+            const sprite = 'sprite' in game ? game.sprite : game.id;
+            const corps = touchBox(sprite, at);
             // La cabane et son enseigne ne font qu'un seul endroit : on apprend à la cabane.
-            const zone = place === 'enseigne' ? union(touchBox(game.id, at), touchBox('cabane', SPOTS.cabane)) : touchBox(game.id, at);
-            const toile = game.id === 'coloring' ? SPRITES.coloring!.toile : undefined;
+            const zone = place === 'enseigne' ? union(corps, touchBox('cabane', SPOTS.cabane)) : corps;
+            const toile = sprite === 'coloring' ? SPRITES.coloring!.toile : undefined;
             const sheet = toile ? Math.min(toile[2]!, toile[3]!) - 4 : 0;
             return (
-              <button key={place} type="button" class="garden-place" data-testid={`hub-tile-${game.id}`} data-place={place} data-state={game.state}
+              <button key={place} type="button" class="garden-place" data-testid={'testId' in game ? game.testId : `hub-tile-${game.id}`} data-place={place} data-state={game.state} data-world={game === adventure ? map.world : undefined}
                 aria-label={game.label} onClick={game.onOpen}
                 style={{ left: zone[0], top: zone[1], width: zone[2], height: zone[3], zIndex: Math.round(at[1]), '--turn': turn++ }}>
                 {place === 'enseigne' && <Picture name="cabane" at={SPOTS.cabane} from={zone} class="garden-img--still" />}
                 <span class="garden-hop" style={{ transformOrigin: `${at[0] - zone[0]}px ${at[1] - zone[1]}px` }}>
-                  <Picture name={game.id} at={at} from={zone} class="garden-img--still" />
+                  <Picture name={sprite} at={at} from={zone} class="garden-img--still" />
                   {toile && painting && (
                     <span class="garden-canvas" style={{ left: at[0] + toile[0]! + (toile[2]! - sheet) / 2 - zone[0], top: at[1] + toile[1]! + (toile[3]! - sheet) / 2 - zone[1], width: sheet, height: sheet }}>
                       {painting(sheet)}
                     </span>
                   )}
                 </span>
-                {game.badge !== undefined && <span class="garden-badge" aria-hidden="true">{game.badge}</span>}
+                {game.badge !== undefined && <span class="garden-badge" aria-hidden="true" style={{ left: corps[0] + corps[2] - 28 - zone[0], top: corps[1] - 14 - zone[1] }}>{game.badge}</span>}
               </button>
             );
           })}

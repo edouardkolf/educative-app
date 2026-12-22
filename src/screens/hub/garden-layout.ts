@@ -64,10 +64,10 @@ export function grownSince(seen: readonly string[], now: readonly Plant[]): Set<
   return new Set(now.flatMap((p, i) => (GROWTH.indexOf(p) > Math.max(0, GROWTH.indexOf(seen[i] as Plant)) ? [i] : [])));
 }
 
-/** Lecture : une fleur par niveau gagné, dans l'ordre du parcours, et une pousse pour le niveau en cours. */
-export function plantsFromLevels(done: readonly boolean[]): Plant[] {
+/** Lecture : une fleur par niveau gagné, dans l'ordre du parcours. Niveau en cours : une pousse, puis un bouton dès qu'il a été essayé. */
+export function plantsFromLevels(done: readonly boolean[], currentTried = false): Plant[] {
   const current = done.indexOf(false);
-  return HOLES.map((_, i) => (done[i] ? 'bloom' : i === current ? 'sprout' : 'empty'));
+  return HOLES.map((_, i) => (done[i] ? 'bloom' : i === current ? (currentTried ? 'bud' : 'sprout') : 'empty'));
 }
 
 /** Échelle et décalage du décor : il couvre l'écran d'un téléphone sans jamais couper un objet à toucher. */

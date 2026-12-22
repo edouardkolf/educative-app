@@ -319,7 +319,7 @@ test('voix absente (speechSynthesis indéfinie) : accueil « reading-unavailable
   await onboardMs(page, 'Alice');
   await chooseProfile(page, 'Alice');
 
-  await expect(page.getByTestId('hub-tile-reading').locator('.hub-tile__badge')).toBeVisible();
+  await expect(page.getByTestId('hub-tile-reading').locator('.garden-badge')).toBeVisible();
   await openReading(page);
   await expect(page.getByTestId('reading-unavailable')).toBeVisible();
   for (const n of [1, 2, 3]) await expect(page.getByTestId(`reading-level-${n}`)).toBeDisabled();

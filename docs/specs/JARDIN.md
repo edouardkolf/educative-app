@@ -24,7 +24,8 @@ Un décor vide (`decor.webp`) et des objets détachés posés dessus. Un jeu gar
 
 - **Potager**, 40 trous, 8 séries de 5. CE1 : un trou par mot (`computeProgress`) ; pousse dès la première partie, **bouton** au
   deuxième jour réussi, fleur au troisième (« je sais »), fleur refermée = à revoir. Une erreur ne fait jamais rapetisser une
-  plante. Maternelle : une fleur par niveau de lecture gagné (les 40 premiers).
+  plante. Maternelle : une fleur par niveau de lecture gagné (les 40 premiers) ;
+  le niveau en cours est une pousse, puis un bouton dès qu'il a été essayé.
 - **Chevalet** : le dernier coloriage terminé.
 - Une plante qui a grandi depuis la dernière visite pousse à l'arrivée, avec un tintement. Le hub n'écrit rien en base ; ce que
   l'enfant avait vu est noté en `localStorage` (`jardin-vu:<profil>`).
