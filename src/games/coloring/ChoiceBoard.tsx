@@ -18,7 +18,7 @@ export interface ChoiceCard {
   isResume: boolean;
 }
 
-/** Cadre de couleur autour de la feuille (coloring-screen.css). */
+/** Marge de papier autour du dessin (coloring-screen.css). */
 const FRAME_PX = 8;
 
 export interface ChoiceBoardProps {
@@ -35,7 +35,7 @@ export function ChoiceBoard({ cards, onPick }: ChoiceBoardProps) {
         <button
           key={card.drawing.id}
           type="button"
-          class="clr-choice-card"
+          class="clr-choice-card relief"
           data-choice={card.isResume ? 'pick-resume' : `pick-${card.drawing.id}`}
           onClick={() => onPick(index)}
         >

@@ -1,6 +1,7 @@
 // Accueil du programme (LECTURE.md §16) : le parcours de niveaux, sans texte. On grimpe : le niveau 1 est en bas.
 // Le niveau en cours pulse et lance sa séance ; un niveau gagné se rejoue ; un niveau verrouillé tremble.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { returnTo } from '../../app/routes';
 import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons/Icon';
@@ -44,12 +45,13 @@ export function ReadingHome({ progress, voiceReady, onStart }: ReadingHomeProps)
 
   return (
     <div class="screen rd-home" data-testid="reading-home" data-voice={voiceReady ? 'ready' : 'off'}>
+      <GameBackdrop veil="soft" />
       <header class="rd-topbar rd-topbar--home">
         <IconButton size={56} onClick={() => returnTo('hub')} aria-label="Retour à l'accueil" data-testid="to-hub">
           <Icon name="home" size={36} />
         </IconButton>
         {!voiceReady && (
-          <div class="rd-unavailable" data-testid="reading-unavailable" role="status" aria-label="Le son du téléphone est coupé">
+          <div class="plaque rd-unavailable" data-testid="reading-unavailable" role="status" aria-label="Le son du téléphone est coupé">
             <Icon name="speaker-off" size={64} />
           </div>
         )}

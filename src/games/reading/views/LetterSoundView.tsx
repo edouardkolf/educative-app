@@ -18,8 +18,8 @@ export function LetterSoundView(props: ReadingViewProps) {
   return (
     <div class="rv rv-letters" data-game="letter-sound">
       {presenting && grapheme ? (
-        <div class="rv-present" data-testid="reading-new-letter">
-          <div class="rv-present-letter">
+        <div class="plaque rv-present" data-testid="reading-new-letter">
+          <div class="relief rv-present-letter">
             <LetterTile text={grapheme.upper} />
           </div>
           {grapheme.keyword && (

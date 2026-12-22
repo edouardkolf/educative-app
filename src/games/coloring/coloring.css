@@ -85,13 +85,17 @@
   line-height: 1; /* l'objet gris du palier 2 prend toute la taille du code */
 }
 
+.clr-code__visual > * {
+  filter: drop-shadow(0 2px 1.5px rgba(52, 36, 10, 0.35));
+}
+
 .clr-code__visual svg {
   width: 100%;
   height: 100%;
 }
 
-.clr-code__gray {
-  filter: grayscale(1);
+.clr-code__visual > .clr-code__gray {
+  filter: grayscale(1) drop-shadow(0 2px 1.5px rgba(52, 36, 10, 0.35));
   opacity: 0.85;
 }
 
@@ -113,7 +117,7 @@
 
 .clr-legend-bar {
   position: absolute;
-  top: -44px;
+  top: -66px; /* au-dessus de la planche et de sa pince */
   left: 0;
   right: 0;
   display: flex;
@@ -122,15 +126,17 @@
 
 .clr-legend {
   display: flex;
-  gap: 10px;
+  gap: 0;
   min-height: 40px;
+  padding: 3px 6px; /* six entrées tiennent entre les deux boutons à 360 px */
+  border-radius: 18px;
 }
 
 .clr-legend__entry {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 32px;
+  width: 30px;
 }
 
 .clr-legend__entry--hint {
@@ -277,12 +283,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
+}
+
+/* L'étagère de bois des fioles et du récipient. */
+.clr-atelier.plateau {
+  --d: 7px;
+  flex: none;
+  margin-bottom: 4px;
+  padding: 7px 8px 11px;
+  border-radius: 20px;
 }
 
 .clr-flasks {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .clr-flasks .cmx-flask {

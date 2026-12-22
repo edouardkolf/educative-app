@@ -19,8 +19,8 @@ export function SyllableMachineView(props: ReadingViewProps) {
 
   return (
     <div class="rv rv-machine-view" data-game="syllable-machine">
-      <div class={solved ? "rv-machine rv-machine--solved" : "rv-machine"}>
-        <span class="rv-rail rv-rail--top" aria-hidden="true" />
+      <div class={solved ? "plateau rv-machine rv-machine--solved" : "plateau rv-machine"}>
+        <span class="creux rv-rail rv-rail--top" aria-hidden="true" />
         <div
           class="rv-machine-stage"
           key={`${stimulus.syllable}-${question.target}`}
@@ -45,7 +45,7 @@ export function SyllableMachineView(props: ReadingViewProps) {
             </div>
           )}
         </div>
-        <span class="rv-rail rv-rail--bottom" aria-hidden="true" />
+        <span class="creux rv-rail rv-rail--bottom" aria-hidden="true" />
       </div>
       <ChoiceRow view={props} render={(c) => <LetterTile text={c.label} />} />
     </div>

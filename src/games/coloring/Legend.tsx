@@ -62,7 +62,7 @@ export interface LegendProps {
 export function Legend({ legend, hinted }: LegendProps) {
   const entries = COLORS.filter((c) => legend[c] !== undefined);
   return (
-    <div class="clr-legend" aria-hidden="true">
+    <div class="clr-legend plaque" aria-hidden="true">
       {entries.map((color) => {
         const symbol = legend[color] as CodeSymbol;
         return (

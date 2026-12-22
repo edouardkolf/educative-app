@@ -1,0 +1,14 @@
+.rv-drum-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rv-drum-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}

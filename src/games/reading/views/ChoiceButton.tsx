@@ -20,7 +20,7 @@ export function ChoiceButton({
   class: extra,
   children,
 }: ChoiceButtonProps) {
-  const classes = ["rv-choice", `rv-tone-${index % 3}`];
+  const classes = ["relief", "rv-choice", `rv-tone-${index % 3}`];
   if (flags.wrong) classes.push("rv-choice--wrong");
   if (flags.correct) classes.push("rv-choice--correct");
   if (flags.hint) classes.push("rv-choice--hint");

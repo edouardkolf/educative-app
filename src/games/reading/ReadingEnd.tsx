@@ -1,6 +1,7 @@
 // Fin de séance (LECTURE.md §2 et §16). Niveau gagné : fanfare, étoile, confettis, et le niveau suivant s'ouvre.
 // Niveau pas encore gagné : pas de fête, la voix invite à réessayer. Un seul bouton (coche) ramène à l'accueil.
 import { useEffect, useState } from 'preact/hooks';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons/Icon';
 import { playFanfare } from '../../ui/sound';
@@ -54,6 +55,7 @@ export function ReadingEnd({ info, onContinue }: ReadingEndProps) {
       data-validated={info.justValidated ? 'true' : undefined}
       style={`--rd-main:${colors.main};--rd-soft:${colors.soft};--rd-dark:${colors.dark};--m-dark:${colors.dark};--medal:110px`}
     >
+      <GameBackdrop veil="soft" />
       {info.passed && (
         <div class="rd-confetti" aria-hidden="true">
           {Array.from({ length: CONFETTI_COUNT }, (_, i) => (
@@ -73,7 +75,9 @@ export function ReadingEnd({ info, onContinue }: ReadingEndProps) {
           </span>
         )}
         <span class="rd-end__medal">
-          <LevelIcon level={info.level} />
+          <span class="rd-end__face">
+            <LevelIcon level={info.level} />
+          </span>
         </span>
         {next !== null && nextColors && (
           <span
@@ -84,7 +88,7 @@ export function ReadingEnd({ info, onContinue }: ReadingEndProps) {
             <span class="rd-end__next-face">
               <LevelIcon level={next} />
             </span>
-            <span class="rd-end__lock">
+            <span class="relief rd-end__lock">
               <Icon name="lock" size="100%" />
             </span>
           </span>

@@ -13,7 +13,7 @@ export function LetterTwinsView(props: ReadingViewProps) {
       : "";
   return (
     <div class="rv rv-letters rv-twins" data-game="letter-twins">
-      <div class="rv-stim rv-stim--letter">
+      <div class="plaque rv-stim rv-stim--letter">
         <LetterTile text={upper} />
       </div>
       <svg class="rv-arrow" viewBox="0 0 48 28" aria-hidden="true">

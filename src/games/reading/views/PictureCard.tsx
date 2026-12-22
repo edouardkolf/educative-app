@@ -29,7 +29,7 @@ export function PictureCard({
   const cls = extra ? `rv-stim ${extra}` : "rv-stim";
   if (!onTap) {
     return (
-      <div class={cls}>
+      <div class={`plaque ${cls}`}>
         <Pic id={id} />
       </div>
     );
@@ -37,7 +37,7 @@ export function PictureCard({
   return (
     <button
       type="button"
-      class={`${cls} rv-stim--tap`}
+      class={`relief ${cls} rv-stim--tap`}
       data-testid="reading-model"
       aria-label="réécouter le mot"
       onClick={onTap}

@@ -31,7 +31,7 @@ export function Atelier({ cup, busy, mixing, draining, pulseFlasks = false, onFl
 
   return (
     <div
-      class={`clr-atelier${pulseFlasks ? ' clr-atelier--pulse' : ''}`}
+      class={`clr-atelier plateau${pulseFlasks ? ' clr-atelier--pulse' : ''}`}
       data-drops={cup.drops.join(',')}
       data-paint={paint ?? 'none'}
       data-pulse={pulseFlasks ? 'true' : undefined}

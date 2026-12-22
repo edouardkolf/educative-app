@@ -36,27 +36,24 @@
   filter: drop-shadow(0 2px 2px rgba(61, 44, 30, 0.18));
 }
 
-/* Carte d'image posée seule (stimulus, modèle). */
+/* Carte d'image posée seule (stimulus, modèle) : épaisse quand on peut la toucher. */
 .rv-stim {
-  --card: calc(var(--u) * 40);
+  --card: calc(var(--u) * 42);
+  --d: 10px;
   width: var(--card);
   height: var(--card);
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--card) * 0.62);
-  background: radial-gradient(circle at 50% 35%, #fffef9 0 55%, #fff1cf 100%);
-  border: 5px solid #f2dca6;
+  font-size: calc(var(--card) * 0.84);
   border-radius: 26%;
-  box-shadow: var(--shadow);
 }
 .rv-stim--model {
-  --card: calc(var(--u) * 44);
+  --card: calc(var(--u) * 46);
 }
 .rv-pictures--end .rv-stim--model {
-  border-color: #b9dcf7;
-  background: radial-gradient(circle at 50% 35%, #fffef9 0 55%, #ddefff 100%);
+  --c: #cfe8ff;
 }
 
 /* ---------- Choix ---------- */
@@ -68,13 +65,16 @@
   flex-wrap: nowrap;
   justify-content: center;
   gap: var(--gap);
+  margin-bottom: 8px;
 }
 .rv-choices[data-n="2"] {
   --cw: calc(var(--u) * 36);
   --ch: calc(var(--u) * 36);
 }
 
+/* --rv-d et --rv-t : épaisseur et position de l'état, gardées si l'on tape un choix inerte. */
 .rv-choice {
+  --d: var(--rv-d, 9px);
   position: relative;
   flex: none;
   width: var(--cw);
@@ -84,41 +84,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--cw) * 0.6);
-  border: 5px solid var(--bd);
+  font-size: calc(var(--cw) * 0.84);
   border-radius: 26%;
-  background: var(--bg);
-  box-shadow:
-    0 5px 0 var(--bd),
-    var(--shadow-sm);
+  transform: var(--rv-t, none);
+}
+button.rv-choice {
   transition:
     transform 180ms ease,
     box-shadow 180ms ease,
     opacity 200ms ease,
     filter 200ms ease;
 }
+button.rv-choice[aria-disabled="true"]:active:not(:disabled) {
+  --d: var(--rv-d, 9px);
+  transform: var(--rv-t, none);
+}
 .rv-tone-0 {
-  --bg: var(--t0-bg);
-  --bd: var(--t0-bd);
+  --c: #ffdb7a;
 }
 .rv-tone-1 {
-  --bg: var(--t1-bg);
-  --bd: var(--t1-bd);
+  --c: #a9d8fc;
 }
 .rv-tone-2 {
-  --bg: var(--t2-bg);
-  --bd: var(--t2-bd);
-}
-.rv-choice:active:not([aria-disabled="true"]) {
-  transform: translateY(4px);
-  box-shadow:
-    0 1px 0 var(--bd),
-    var(--shadow-sm);
+  --c: #ffbdd4;
 }
 
 /* En attente (consigne en cours) : visible, un peu délavé, sans être grisé comme une erreur. */
 .rv-choice--waiting {
-  opacity: 0.88;
+  opacity: 0.9;
   filter: saturate(0.85);
 }
 /* Exemple guidé : seul le bon choix réagit. */
@@ -127,64 +120,76 @@
 }
 /* Voix qui énumère : mis en avant. */
 .rv-choice--spoken {
-  transform: scale(1.1);
+  --rv-t: scale(1.1);
   opacity: 1;
   filter: none;
-  box-shadow:
-    0 5px 0 var(--bd),
-    0 0 0 6px rgba(255, 255, 255, 0.9),
-    0 0 0 11px var(--bd),
-    var(--shadow);
+  outline: 6px solid #fff;
   z-index: 1;
 }
 /* Relance : clignote doucement. */
 .rv-choice--hint {
   animation: rv-hint 1.1s ease-in-out infinite;
-  box-shadow:
-    0 5px 0 var(--bd),
-    0 0 0 6px #fff,
-    0 0 0 10px #ffb347;
+  outline: 5px solid #ffb52e;
 }
-/* Faux : grisé, inerte. */
-.rv-choice--wrong {
-  --bg: #e6e0d4;
-  --bd: #c8c0b0;
+/* Faux : grisé, aplati, inerte. */
+.rv-choice.rv-choice--wrong {
+  --c: #d9d3c7;
+  --rv-d: 2px;
+  --rv-t: translateY(7px);
   filter: grayscale(1);
-  opacity: 0.5;
-  box-shadow: 0 3px 0 var(--bd);
+  opacity: 0.55;
   animation: rv-shake 380ms ease-in-out;
 }
 /* Juste : on fête. */
-.rv-choice--correct {
-  --bg: var(--ok-bg);
-  --bd: var(--ok-bd);
+.rv-choice.rv-choice--correct {
+  --c: #a9e59a;
+  --rv-d: 12px;
+  --rv-t: scale(1.1);
   opacity: 1;
   filter: none;
-  transform: scale(1.1);
+  z-index: 1;
+  outline: 6px solid #fff;
   animation: rv-pop 700ms ease-out;
-  box-shadow:
-    0 5px 0 var(--bd),
-    0 0 0 6px #fff,
-    0 0 0 11px #9be0a0,
-    var(--shadow);
 }
 .rv-choice--correct::after {
   content: "";
   position: absolute;
   top: -14px;
   right: -14px;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 3px solid #fff;
-  background: #5bbd63
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 70% no-repeat;
-  box-shadow: var(--shadow-sm);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 70% no-repeat,
+    radial-gradient(circle at 35% 30%, #8fe08a, #3cae48 60%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.6),
+    0 3px 0 #2b8a40,
+    0 6px 8px rgba(52, 36, 10, 0.3);
 }
 .rv-choice--dim {
-  opacity: 0.45;
+  opacity: 0.5;
   filter: saturate(0.6);
+}
+
+/* Lettres et syllabes : des cubes d'alphabet, face claire en creux dans un bloc de couleur. */
+.rv-letters .rv-choice,
+.rv-machine-view .rv-choice {
+  border-radius: 20%;
+  isolation: isolate;
+}
+.rv-letters .rv-choice::before,
+.rv-machine-view .rv-choice::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 9%;
+  border-radius: 16%;
+  background: linear-gradient(172deg, #fff3d8, #fffdf6 60%);
+  box-shadow:
+    inset 0 3px 4px rgba(74, 48, 12, 0.3),
+    0 2px 1px rgba(255, 255, 255, 0.8);
 }
 
 /* ---------- Lettres, syllabes ---------- */
@@ -197,6 +202,7 @@
   letter-spacing: 0.01em;
   color: var(--ink);
   white-space: nowrap;
+  text-shadow: 0 3px 0 rgba(120, 80, 30, 0.35);
 }
 .rv-letter[data-len="2"] {
   font-size: calc(var(--cw, calc(var(--u) * 28)) * 0.46);
@@ -221,16 +227,15 @@
 /* ---------- Haut-parleur ---------- */
 
 .rv-speaker {
+  --c: var(--clay-yellow);
+  --d: 12px;
   flex: none;
-  width: calc(var(--u) * 38);
-  height: calc(var(--u) * 38);
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 42);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff 0 40%, #ffe9b3 100%);
-  border: 5px solid #f2c460;
-  box-shadow: var(--shadow);
 }
 .rv-speaker svg {
   width: 74%;
@@ -238,16 +243,18 @@
   overflow: visible;
 }
 .rv-speaker-body {
-  fill: #f08a3c;
-  stroke: #c96a1f;
-  stroke-width: 4;
+  fill: #fff8ea;
+  stroke: #fff8ea;
+  stroke-width: 7;
   stroke-linejoin: round;
+  filter: drop-shadow(0 4px 0 #c8761d) drop-shadow(0 3px 3px rgba(52, 36, 10, 0.3));
 }
 .rv-speaker-wave {
   fill: none;
-  stroke: #f08a3c;
-  stroke-width: 7;
+  stroke: #fff8ea;
+  stroke-width: 9;
   stroke-linecap: round;
+  filter: drop-shadow(0 3px 0 #c8761d);
   animation: rv-wave 1.8s ease-in-out infinite;
 }
 .rv-speaker-wave--2 {
@@ -265,18 +272,21 @@
   justify-content: center;
   gap: var(--gap);
 }
+.rv-present {
+  padding: calc(var(--u) * 4) calc(var(--u) * 5) calc(var(--u) * 5);
+  border-radius: 32px;
+}
 .rv-present-letter {
   --cw: calc(var(--u) * 46);
+  --c: var(--clay-yellow);
+  --d: 8px;
   min-width: calc(var(--u) * 40);
-  height: calc(var(--u) * 46);
+  height: calc(var(--u) * 44);
   padding: 0 calc(var(--u) * 4);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fffdf7;
-  border: 5px solid #f2c460;
   border-radius: 24%;
-  box-shadow: var(--shadow);
   animation: rv-pop 700ms ease-out;
 }
 .rv-present-letter .rv-letter {
@@ -287,7 +297,7 @@
   font-size: calc(var(--u) * 22);
 }
 .rv-present-pic {
-  font-size: calc(var(--u) * 24);
+  font-size: calc(var(--u) * 28);
   display: flex;
 }
 .rv-letters .rv-choice {
@@ -308,13 +318,15 @@
 }
 .rv-arrow {
   flex: none;
-  width: calc(var(--u) * 12);
-  height: calc(var(--u) * 7);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 8.5);
+  overflow: visible;
   fill: none;
-  stroke: #f2b94a;
-  stroke-width: 6;
+  stroke: #ffb52e;
+  stroke-width: 10;
   stroke-linecap: round;
   stroke-linejoin: round;
+  filter: drop-shadow(0 4px 0 #b97a14) drop-shadow(0 4px 4px rgba(52, 36, 10, 0.3));
 }
 
 /* ---------- Tambour ---------- */
@@ -323,122 +335,94 @@
   justify-content: space-evenly;
 }
 .rv-drum-view .rv-stim {
-  --card: calc(var(--u) * 34);
+  --card: calc(var(--u) * 36);
 }
 .rv-drum {
   flex: none;
-  width: calc(var(--u) * 58);
-  height: calc(var(--u) * 50);
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 62);
   min-width: 72px;
   min-height: 72px;
+  margin: calc(var(--u) * -4) 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 24px;
-  transition:
-    opacity 200ms ease,
-    box-shadow 200ms ease;
+  border-radius: 50%;
+  transition: opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .rv-drum-skin-wrap {
   display: block;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 70%;
+  transform-origin: 50% 80%;
 }
+.rv-drum .rv-drum-art {
+  filter: drop-shadow(0 8px 6px rgba(52, 36, 10, 0.32));
+}
+/* La frappe : la caisse tressaute, la peau s'enfonce, les baguettes tombent dessus. */
 .rv-drum-skin-wrap--hit {
   animation: rv-drum-hit 260ms ease-out;
 }
-.rv-drum-art {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 6px 4px rgba(61, 44, 30, 0.22));
+.rv-drum-skin-wrap--hit .rv-drum-skin {
+  animation: rv-skin 260ms ease-out;
 }
-.rv-drum-body {
-  fill: #ef6b5a;
-  stroke: #b8402f;
-  stroke-width: 5;
-  stroke-linejoin: round;
-}
-.rv-drum-zig {
-  fill: none;
-  stroke: #fff4d8;
-  stroke-width: 6;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  opacity: 0.9;
-}
-.rv-drum-rim {
-  fill: #f6c453;
-  stroke: #c99625;
-  stroke-width: 5;
-}
-.rv-drum-skin {
-  fill: #fff6df;
-  stroke: #e2c07c;
-  stroke-width: 3;
-}
-.rv-stick {
-  stroke: #a9713b;
-  stroke-width: 9;
-  stroke-linecap: round;
-}
-.rv-stick-tip {
-  fill: #e9a24f;
-  stroke: #a9713b;
-  stroke-width: 4;
+.rv-drum-skin-wrap--hit .rv-stick {
+  animation: rv-stick 260ms ease-out;
 }
 .rv-drum--waiting {
   opacity: 0.88;
 }
 .rv-drum--ring {
-  box-shadow:
-    0 0 0 6px #fff,
-    0 0 0 11px #ffb347;
+  outline: 6px solid #ffb52e;
+  outline-offset: -4px;
 }
 .rv-drum--correct .rv-drum-skin-wrap {
   animation: rv-pop 700ms ease-out;
 }
 .rv-drum--correct {
-  box-shadow:
-    0 0 0 6px #fff,
-    0 0 0 11px #9be0a0;
+  outline: 7px solid #6fd35f;
+  outline-offset: -4px;
+  background: radial-gradient(circle, rgba(169, 229, 154, 0.85) 45%, rgba(169, 229, 154, 0) 70%);
 }
 
 .rv-dots {
   flex: none;
   display: flex;
-  gap: var(--gap);
+  gap: calc(var(--gap) * 0.7);
 }
+/* Une bille tombe dans son trou à chaque frappe. */
 .rv-dot {
   width: calc(var(--u) * 11);
   height: calc(var(--u) * 11);
   min-width: 30px;
   min-height: 30px;
   border-radius: 50%;
-  border: 4px dashed #e2d3b0;
-  background: rgba(255, 255, 255, 0.5);
 }
 .rv-dot--on {
-  border: 4px solid #fff;
-  box-shadow: var(--shadow-sm);
   animation: rv-pop 380ms ease-out;
+  box-shadow:
+    inset 0 -4px 6px rgba(80, 40, 0, 0.28),
+    0 3px 0 rgba(80, 40, 0, 0.45),
+    0 6px 6px rgba(52, 36, 10, 0.3);
 }
 .rv-dot--0 {
-  background: #f2a03c;
+  background: radial-gradient(circle at 35% 28%, #ffd9a8, #f2a03c 55%);
 }
 .rv-dot--1 {
-  background: #5aa9e6;
+  background: radial-gradient(circle at 35% 28%, #c3e3ff, #5aa9e6 55%);
 }
 
-/* Pied du tambour : pastilles de frappe et coche de validation, sur une ligne. */
+/* Pied du tambour : billes de frappe et coche de validation, sur une ligne. */
 .rv-drum-foot {
   flex: none;
   display: flex;
   align-items: center;
-  gap: calc(var(--gap) * 1.5);
+  gap: calc(var(--gap) * 1.2);
+  margin-bottom: 8px;
 }
 .rv-drum-ok {
+  --c: #4fc25c;
   flex: none;
   width: max(72px, calc(var(--u) * 21));
   height: max(72px, calc(var(--u) * 21));
@@ -446,15 +430,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 5px solid #fff;
-  background: #3cb24a;
-  color: #fff;
-  box-shadow: var(--shadow);
   animation: rv-pop 380ms ease-out;
-  transition: opacity 200ms ease, transform 120ms ease;
-}
-.rv-drum-ok:active {
-  transform: scale(0.94);
 }
 .rv-drum-ok--hidden {
   visibility: hidden;
@@ -467,7 +443,6 @@
   padding: 0;
   font-family: inherit;
   cursor: pointer;
-  transition: transform 120ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 .rv-speaker-btn {
@@ -476,38 +451,27 @@
   border-radius: 50%;
   flex: none;
 }
-.rv-stim--tap:active,
-.rv-speaker-btn:active {
-  transform: scale(0.95);
+.rv-speaker-btn:active .rv-speaker {
+  --d: 3px;
+  transform: translateY(6px);
 }
 
 /* ---------- Machine à syllabes ---------- */
 
 .rv-machine {
   --block-w: calc(var(--u) * 30);
-  --block-h: calc(var(--u) * 38);
+  --block-h: calc(var(--u) * 36);
   position: relative;
   flex: none;
   width: calc(var(--u) * 94);
   padding: calc(var(--u) * 3) 0;
-  border-radius: 24px;
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 7%, transparent 8%) 0
-      0 / 14px 14px,
-    linear-gradient(160deg, #c9d9f2, #a9bfe6);
-  border: 5px solid #8aa5d6;
-  box-shadow: var(--shadow);
 }
 .rv-rail {
+  --c: #b57a40;
   display: block;
-  height: 8px;
-  margin: 0 calc(var(--u) * 4);
-  border-radius: 4px;
-  background: repeating-linear-gradient(
-    90deg,
-    #7d98c9 0 14px,
-    #9bb2dc 14px 28px
-  );
+  height: 10px;
+  margin: 0 calc(var(--u) * 5);
+  border-radius: 5px;
 }
 .rv-machine-stage {
   min-height: calc(var(--block-h) + 18px);
@@ -534,28 +498,36 @@
   font-size: calc(var(--u) * 22);
   line-height: 1;
   color: #fff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-  border: 4px solid rgba(0, 0, 0, 0.12);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  box-shadow:
+    inset 0 3px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -6px 8px rgba(60, 25, 0, 0.24),
+    0 7px 0 var(--edge),
+    0 12px 10px rgba(52, 36, 10, 0.35);
 }
 .rv-block[data-len="2"],
 .rv-block[data-len="3"] {
   font-size: calc(var(--u) * 15);
 }
 .rv-block--left {
-  background: #f0813a;
+  --edge: #a9501a;
+  background: linear-gradient(172deg, #ffa25c, #f0813a 50%, #dc6f2a);
   border-radius: 22% 0 0 22%;
-  border-right-width: 0;
   animation: rv-slide-left 1.2s cubic-bezier(0.55, 0, 0.3, 1) 0.3s both;
 }
 .rv-block--right {
-  background: #3f9be0;
+  --edge: #24679c;
+  background: linear-gradient(172deg, #6bbaf2, #3f9be0 50%, #3285c6);
   border-radius: 0 22% 22% 0;
-  border-left-width: 0;
   animation: rv-slide-right 1.2s cubic-bezier(0.55, 0, 0.3, 1) 0.3s both;
 }
 .rv-machine-pic {
   font-size: calc(var(--u) * 24);
   display: flex;
+  padding: calc(var(--u) * 1.5);
+  border-radius: 24%;
+  background: var(--cream);
+  box-shadow: inset 0 2px 2px #fff, 0 5px 0 #dcc7a0, 0 9px 10px rgba(52, 36, 10, 0.3);
   animation: rv-pop 700ms ease-out;
 }
 .rv-machine--solved .rv-core {
@@ -581,13 +553,11 @@
   font-size: var(--word-size, calc(var(--u) * 20));
   line-height: 1;
   white-space: nowrap;
-  background: #fffdf7;
-  border: 5px solid #f2dca6;
   border-radius: 26px;
-  box-shadow: var(--shadow);
 }
 .rv-syl {
   display: inline-block;
+  text-shadow: 0 3px 0 rgba(120, 80, 30, 0.3);
   padding: 0 0.04em;
   border-radius: 0.2em;
   transition:
@@ -605,7 +575,7 @@
   transform: scale(1.12);
 }
 .rv-word--solved {
-  border-color: #5bbd63;
+  outline: 7px solid #6fd35f;
   animation: rv-pop 700ms ease-out;
 }
 .rv-mystery .rv-choices {
@@ -674,11 +644,9 @@
   from {
     transform: translateX(calc(var(--u) * -22));
     border-radius: 22%;
-    border-right-width: 4px;
   }
   75% {
     border-radius: 22%;
-    border-right-width: 4px;
   }
   to {
     transform: translateX(0);
@@ -688,14 +656,23 @@
   from {
     transform: translateX(calc(var(--u) * 22));
     border-radius: 22%;
-    border-left-width: 4px;
   }
   75% {
     border-radius: 22%;
-    border-left-width: 4px;
   }
   to {
     transform: translateX(0);
+  }
+}
+@keyframes rv-skin {
+  35% {
+    transform: translateY(2.5%) scale(0.95, 0.86);
+    filter: brightness(0.9);
+  }
+}
+@keyframes rv-stick {
+  35% {
+    transform: translateY(5%);
   }
 }
 @keyframes rv-glow {
@@ -719,7 +696,7 @@
     transition: none !important;
   }
   .rv-choice--spoken,
-  .rv-choice--correct {
-    transform: none;
+  .rv-choice.rv-choice--correct {
+    --rv-t: none;
   }
 }

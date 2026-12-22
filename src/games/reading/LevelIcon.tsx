@@ -1,6 +1,7 @@
 // Picto d'un niveau du parcours : la lettre elle-même pour les niveaux « lettres », un dessin par jeu sinon.
 import { Emoji } from '../../ui/Emoji';
 import { getGrapheme, keywordPicture } from './curriculum';
+import { DrumArt } from './views/DrumArt';
 import type { LevelTrack, ReadingLevel } from './levels';
 import { STAGE_COLORS, StageIcon, type StageColors } from './StageIcon';
 
@@ -11,17 +12,6 @@ export const TRACK_COLORS: Record<LevelTrack, StageColors> = {
   blend: STAGE_COLORS[3],
   read: STAGE_COLORS[5],
 };
-
-function Drum() {
-  return (
-    <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false" class="rd-stage-icon">
-      <path d="M22 6L31 22M42 6L33 22" fill="none" stroke="#a9713a" stroke-width="4" stroke-linecap="round" />
-      <path d="M8 28V46C8 53 19 58 32 58S56 53 56 46V28Z" fill="#ef6b5b" stroke="#b84434" stroke-width="3" stroke-linejoin="round" />
-      <path d="M12 32L19 52L26 34L32 54L38 34L45 52L52 32" fill="none" stroke="#fde3c8" stroke-width="3" stroke-linejoin="round" />
-      <ellipse cx="32" cy="28" rx="24" ry="9" fill="#fbf2dc" stroke="#d09a26" stroke-width="4" />
-    </svg>
-  );
-}
 
 export function LevelIcon({ level }: { level: ReadingLevel }) {
   switch (level.game) {
@@ -38,7 +28,7 @@ export function LevelIcon({ level }: { level: ReadingLevel }) {
       );
     }
     case 'syllable-drum':
-      return <Drum />;
+      return <DrumArt class="rd-stage-icon" />;
     case 'same-start':
       return <StageIcon stage={1} />;
     case 'same-end':

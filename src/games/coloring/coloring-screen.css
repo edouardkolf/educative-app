@@ -8,6 +8,7 @@
   gap: 12px;
   height: 100dvh;
   overflow: hidden;
+  isolation: isolate; /* le fond du monde (z-index -1) reste dans l'écran */
 }
 
 .clr-topbar {
@@ -36,6 +37,43 @@
   padding: 0 12px 12px;
 }
 
+/* ---------- La feuille sur sa planche ---------- */
+
+.clr-board.plateau {
+  --d: 7px;
+  position: relative;
+  flex: none;
+  padding: 12px;
+  border-radius: 22px;
+}
+
+/* Feuille de papier épaisse : une marge et une tranche autour du dessin, sans toucher à sa taille. */
+.clr-board .clr-drawing {
+  box-shadow:
+    0 0 0 4px #fffdf6,
+    0 3px 0 4px #d6c097,
+    0 7px 10px 4px rgba(52, 36, 10, 0.36);
+}
+
+/* La pince qui tient la feuille : hors du dessin, elle ne cache aucune case. */
+.clr-board::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: 50%;
+  width: 76px;
+  height: 19px;
+  margin-left: -38px;
+  border-radius: 8px;
+  background: linear-gradient(175deg, #c4e4ff, var(--clay-blue) 50%, #5b9fd8);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.8),
+    0 3px 0 #3f78a8,
+    0 6px 6px rgba(52, 36, 10, 0.3);
+  pointer-events: none;
+}
+
 /* ---------- Écran de choix ---------- */
 
 /* Portrait : la première feuille en grand, les deux autres dessous. */
@@ -55,40 +93,50 @@
 }
 
 .clr-choice-card {
+  --c: #fffaec;
+  --d: 6px;
+  position: relative;
   flex: 0 0 auto;
-  border: none;
-  background: var(--frame);
   padding: 8px;
   cursor: pointer;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(61, 44, 30, 0.2);
+  border-radius: 18px;
   rotate: var(--tilt);
-  transition: transform 200ms ease;
   animation: clr-card-in 380ms cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
 }
 
 .clr-choice-card .clr-drawing {
-  box-shadow: none;
+  box-shadow: 0 0 0 1px rgba(120, 90, 40, 0.18);
   pointer-events: none;
 }
 
+/* La punaise, une couleur par feuille. */
+.clr-choice-card::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--pin) 32%, color-mix(in srgb, var(--pin) 70%, #4a2c08));
+  box-shadow: 0 4px 5px rgba(52, 36, 10, 0.38);
+}
+
 .clr-choice-card:nth-child(1) {
-  --frame: #ffc300;
+  --pin: var(--clay-orange);
   --tilt: -1deg;
 }
 .clr-choice-card:nth-child(2) {
-  --frame: #1d7fd8;
+  --pin: var(--clay-blue);
   --tilt: 1.5deg;
   animation-delay: 90ms;
 }
 .clr-choice-card:nth-child(3) {
-  --frame: #e63946;
+  --pin: var(--clay-coral);
   --tilt: -1.5deg;
   animation-delay: 180ms;
-}
-
-.clr-choice-card:active {
-  transform: scale(0.96);
 }
 
 @keyframes clr-card-in {
@@ -100,28 +148,54 @@
 
 /* ---------- Frigo ---------- */
 
-/* La porte : bords arrondis, poignée à gauche. */
+/* Un frigo modelé : le congélateur en haut, la grande porte bombée dessous, leurs poignées à gauche. */
 .clr-fridge {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 16px 16px 16px 34px;
-  border-radius: 26px;
-  background: linear-gradient(100deg, #dcebf5, #f3f9fd 30%, #e3eff7);
+  margin-bottom: 8px;
+  padding: 82px 14px 14px 36px;
+  border-radius: 40px 40px 26px 26px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.75) 22%, rgba(255, 255, 255, 0) 45%, rgba(40, 90, 120, 0.14)),
+    linear-gradient(180deg, #e6f6fb, #c3e3ee);
   box-shadow:
-    inset 0 0 0 3px #c3d9e8,
-    0 4px 14px rgba(61, 44, 30, 0.18);
+    inset 0 3px 3px #fff,
+    inset -6px -8px 12px rgba(42, 96, 126, 0.25),
+    0 9px 0 #7fadc2,
+    0 17px 18px rgba(52, 36, 10, 0.34);
 }
 
+/* La porte du congélateur, sa poignée, et le joint qui la sépare de la grande porte. */
 .clr-fridge::before {
   content: '';
   position: absolute;
-  left: 12px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 66px;
+  border-radius: 40px 40px 12px 12px;
+  background:
+    linear-gradient(#f9fdff, #86aebf) 22px 22px / 62px 14px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 60%);
+  box-shadow:
+    inset 0 -6px 9px rgba(42, 96, 126, 0.22),
+    0 4px 0 #86aebf,
+    0 6px 0 #fff;
+}
+
+.clr-fridge::after {
+  content: '';
+  position: absolute;
+  left: 11px;
   top: 34%;
-  width: 10px;
-  height: 110px;
-  border-radius: 5px;
-  background: #a9c4d6;
+  width: 14px;
+  height: 120px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #fbfeff, #b4d2df 55%, #7ea6b8);
+  box-shadow:
+    inset 0 2px 2px #fff,
+    3px 5px 6px rgba(30, 70, 95, 0.35);
 }
 
 .clr-fridge-grid {
@@ -136,15 +210,21 @@
 .clr-fridge-tile {
   position: relative;
   border: none;
-  background: #ffffff;
-  border-radius: 8px;
+  background: #fffdf6;
+  border-radius: 9px;
   padding: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(61, 44, 30, 0.22);
+  box-shadow:
+    0 3px 0 #d6c097,
+    0 7px 8px rgba(30, 70, 95, 0.3);
   rotate: -2deg;
+}
+
+.clr-fridge-tile:active {
+  transform: translateY(2px);
 }
 
 .clr-fridge-tile:nth-child(3n + 2) {
@@ -165,23 +245,25 @@
   border-radius: 5px;
 }
 
+/* Aimants en relief. */
 .clr-fridge-magnet {
+  --magnet: var(--clay-orange);
   position: absolute;
   z-index: 1;
-  top: -5px;
+  top: -7px;
   left: 50%;
   transform: translateX(-50%);
-  width: 14px;
-  height: 14px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
-  background: #f77f00;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  background: radial-gradient(circle at 35% 30%, #fff 0 6%, var(--magnet) 36%, color-mix(in srgb, var(--magnet) 68%, #4a2c08));
+  box-shadow: 0 3px 4px rgba(52, 36, 10, 0.4);
 }
 .clr-fridge-tile:nth-child(3n + 2) .clr-fridge-magnet {
-  background: #43aa3b;
+  --magnet: var(--clay-green);
 }
 .clr-fridge-tile:nth-child(3n) .clr-fridge-magnet {
-  background: #8e44ad;
+  --magnet: var(--clay-lilac);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,6 +278,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(58, 40, 16, 0.55);
   z-index: 10;
+}
+
+/* Le dessin décroché : une grande feuille épaisse. */
+.clr-fridge-open .clr-drawing {
+  box-shadow:
+    0 0 0 7px #fffdf6,
+    0 5px 0 7px #d6c097,
+    0 14px 24px 7px rgba(20, 12, 0, 0.4);
 }

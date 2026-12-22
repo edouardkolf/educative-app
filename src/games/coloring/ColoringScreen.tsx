@@ -6,6 +6,7 @@ import { COLORS } from '../../engine/types';
 import { useProfile } from '../../app/context';
 import { useSession } from '../../app/SessionProvider';
 import { returnTo } from '../../app/routes';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons/Icon';
 import { TutorialHand } from '../../ui/TutorialHand';
@@ -190,7 +191,7 @@ export function ColoringScreen() {
       const el = stageRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const side = Math.min(window.innerWidth - 24, 440, rect.height);
+      const side = Math.min(window.innerWidth - 28, 440, rect.height);
       setSizePx(Math.max(240, side));
     };
     measure();
@@ -616,6 +617,7 @@ export function ColoringScreen() {
   if (!profile || phase === 'loading') {
     return (
       <div class="screen clr-screen" data-testid="coloring" data-phase="loading">
+        <GameBackdrop />
         <div class="clr-topbar">
           <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
             <Icon name="home" size={36} />
@@ -628,6 +630,7 @@ export function ColoringScreen() {
   if (phase === 'fridge') {
     return (
       <div class="screen clr-screen" data-testid="coloring" data-phase="fridge">
+        <GameBackdrop />
         <div class="clr-topbar">
           <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
             <Icon name="home" size={36} />
@@ -644,6 +647,7 @@ export function ColoringScreen() {
   if (phase === 'choosing') {
     return (
       <div class="screen clr-screen" data-testid="coloring" data-phase="choosing">
+        <GameBackdrop veil="soft" />
         <div class="clr-topbar">
           <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
             <Icon name="home" size={36} />
@@ -682,6 +686,7 @@ export function ColoringScreen() {
 
   return (
     <div class="screen clr-screen" data-testid="coloring" data-phase={phase} data-tier={s.tier}>
+      <GameBackdrop />
       <div class="clr-topbar">
         <IconButton size={56} onClick={goHome} aria-label="Retour à l'accueil" data-testid="to-hub">
           <Icon name="home" size={36} />
@@ -693,24 +698,26 @@ export function ColoringScreen() {
       </div>
 
       <div class="clr-stage" ref={stageRef}>
-        <DrawingView
-          drawing={s.drawing}
-          detail={s.detail}
-          tier={s.tier}
-          targets={s.zones}
-          legend={s.legend}
-          painted={s.painted}
-          hints={hints as Record<string, 0 | 1 | 2>}
-          transient={transient}
-          celebrating={celebrating}
-          reducedMotion={reduced}
-          sizePx={sizePx}
-          interactive={phase === 'painting' && atelierAnim === 'idle'}
-          onZoneTap={handleZoneTap}
-          containerRef={(el) => {
-            drawingContainerRef.current = el;
-          }}
-        />
+        <div class="clr-board plateau">
+          <DrawingView
+            drawing={s.drawing}
+            detail={s.detail}
+            tier={s.tier}
+            targets={s.zones}
+            legend={s.legend}
+            painted={s.painted}
+            hints={hints as Record<string, 0 | 1 | 2>}
+            transient={transient}
+            celebrating={celebrating}
+            reducedMotion={reduced}
+            sizePx={sizePx}
+            interactive={phase === 'painting' && atelierAnim === 'idle'}
+            onZoneTap={handleZoneTap}
+            containerRef={(el) => {
+              drawingContainerRef.current = el;
+            }}
+          />
+        </div>
         {!celebrating && (
           <Atelier
             cup={cup}

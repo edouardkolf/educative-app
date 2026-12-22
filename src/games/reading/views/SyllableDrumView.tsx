@@ -3,33 +3,13 @@ import { useEffect, useState } from "preact/hooks";
 import { Icon } from "../../../ui/icons/Icon";
 import { playTap } from "../../../ui/sound";
 import type { ReadingViewProps } from "../types";
+import { DrumArt } from "./DrumArt";
 import { PictureCard } from "./PictureCard";
 import {
   addTap,
   DRUM_MAX_TAPS,
   drumPulseTimes,
 } from "./logic";
-
-function DrumArt() {
-  return (
-    <svg viewBox="0 0 220 190" class="rv-drum-art" aria-hidden="true">
-      <line class="rv-stick" x1="52" y1="14" x2="92" y2="60" />
-      <line class="rv-stick" x1="168" y1="14" x2="128" y2="60" />
-      <circle class="rv-stick-tip" cx="52" cy="14" r="9" />
-      <circle class="rv-stick-tip" cx="168" cy="14" r="9" />
-      <path
-        class="rv-drum-body"
-        d="M20 84v72c0 14 40 26 90 26s90-12 90-26V84z"
-      />
-      <path
-        class="rv-drum-zig"
-        d="M30 98l20 66 20-66 20 66 20-66 20 66 20-66 20 66 20-66"
-      />
-      <ellipse class="rv-drum-rim" cx="110" cy="84" rx="90" ry="26" />
-      <ellipse class="rv-drum-skin" cx="110" cy="84" rx="80" ry="20" />
-    </svg>
-  );
-}
 
 export function SyllableDrumView(props: ReadingViewProps) {
   const { question, wrongChoices, solved, hintChoice, disabled, guided } = props;
@@ -120,13 +100,13 @@ export function SyllableDrumView(props: ReadingViewProps) {
           {Array.from({ length: DRUM_MAX_TAPS }, (_, i) => (
             <span
               key={i}
-              class={i < shown ? `rv-dot rv-dot--on rv-dot--${i % 2}` : "rv-dot"}
+              class={i < shown ? `rv-dot rv-dot--on rv-dot--${i % 2}` : "creux rv-dot"}
             />
           ))}
         </div>
         <button
           type="button"
-          class={canValidate ? "rv-drum-ok" : "rv-drum-ok rv-drum-ok--hidden"}
+          class={canValidate ? "relief rv-drum-ok" : "relief rv-drum-ok rv-drum-ok--hidden"}
           data-choice="drum-ok"
           aria-disabled={canValidate ? "false" : "true"}
           aria-label="j'ai fini"

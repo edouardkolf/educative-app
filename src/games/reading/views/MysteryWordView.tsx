@@ -39,7 +39,7 @@ export function MysteryWordView(props: ReadingViewProps) {
   return (
     <div class="rv rv-mystery" data-game="mystery-word">
       <div
-        class={solved ? "rv-word rv-word--solved" : "rv-word"}
+        class={solved ? "plaque rv-word rv-word--solved" : "plaque rv-word"}
         style={{
           "--word-size": `calc(var(--u) * ${wordFontUnits(letters).toFixed(2)})`,
         }}

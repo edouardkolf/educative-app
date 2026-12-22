@@ -1,7 +1,7 @@
 // Grand haut-parleur stylisé (stimulus « on écoute ») : aucune lettre, aucun texte.
 export function Speaker() {
   return (
-    <div class="rv-speaker" aria-hidden="true">
+    <div class="relief rv-speaker" aria-hidden="true">
       <svg viewBox="0 0 120 120">
         <path
           class="rv-speaker-body"

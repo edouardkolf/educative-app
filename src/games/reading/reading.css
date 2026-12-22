@@ -13,6 +13,13 @@
   background: linear-gradient(180deg, #dff1ff 0%, #fff3da 60%, #fff7e8 100%);
 }
 
+/* Le fond du monde (GameBackdrop) passe derrière tout l'écran. */
+.rd-home,
+.rd-session,
+.rd-end {
+  isolation: isolate;
+}
+
 .rd-home,
 .rd-session {
   height: 100dvh;
@@ -48,8 +55,6 @@
   justify-content: center;
   height: 72px;
   border-radius: 36px;
-  background: #fff;
-  box-shadow: var(--shadow-sm);
 }
 
 /* ---------- Chemin des étapes ---------- */
@@ -68,9 +73,11 @@
   align-items: stretch;
   gap: 22px;
   position: relative;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  /* Le chemin disparaît en douceur sous la barre du haut. */
+  mask-image: linear-gradient(transparent, #000 28px);
 }
 
 .rd-path::-webkit-scrollbar {
@@ -85,6 +92,32 @@
   position: relative;
   display: flex;
   justify-content: center;
+}
+
+/* Chemin de sable : chaque pas trace la courbe qui monte vers le médaillon suivant. */
+.rd-step:not(:last-child)::before {
+  --sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' overflow='visible' fill='none' stroke-linecap='round'%3E%3Cg vector-effect='non-scaling-stroke'%3E%3Cpath d='M0 100C0 45 100 55 100 0' stroke='%23a9824a' stroke-width='30' vector-effect='non-scaling-stroke' transform='translate(0 3)'/%3E%3Cpath d='M0 100C0 45 100 55 100 0' stroke='%23fff0c4' stroke-width='29' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 100C0 45 100 55 100 0' stroke='%23efd497' stroke-width='22' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 100C0 45 100 55 100 0' stroke='%23d6b273' stroke-width='5' stroke-dasharray='1 17' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 50%;
+  width: 44%;
+  height: calc(100% + 22px);
+  /* Marge de 20 px autour du tracé pour que l'épaisseur du chemin ne soit pas coupée. */
+  border: 20px solid transparent;
+  margin: -20px;
+  box-sizing: content-box;
+  background: var(--sand) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.rd-step[data-side='left']::before {
+  left: 50%;
+}
+
+.rd-step[data-side='right']::before {
+  right: 50%;
+  transform: scaleX(-1);
 }
 
 .rd-step[data-side='left'] {
@@ -193,7 +226,7 @@
 }
 
 .rd-medal:disabled {
-  opacity: 0.55;
+  filter: grayscale(0.85) brightness(0.92);
   animation: none;
   cursor: default;
 }
@@ -215,6 +248,8 @@
   font-size: calc(var(--medal, 84px) * 0.5);
   line-height: 1;
   color: var(--m-dark);
+  /* Lettre modelée : liseré clair au-dessus, petite tranche dessous. */
+  text-shadow: 0 -1px 0 #fff, 0 3px 0 color-mix(in srgb, var(--m-main) 55%, transparent);
 }
 
 .rd-glyph--wide {
@@ -279,49 +314,49 @@
 
 .rd-dots {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
+  margin: 0 auto;
+  padding: 0 10px;
+  height: 36px;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
+/* Billes de pâte : en creux à venir, colorées une fois jouées, la courante plus grosse. */
 .rd-dot {
-  flex: 0 1 18px;
-  height: 14px;
+  flex: 0 1 auto;
+  width: 17px;
   min-width: 8px;
-  border-radius: 999px;
-  background: rgba(122, 106, 88, 0.22);
-  transition: background 250ms ease, transform 250ms ease;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e3d3b3;
+  box-shadow: inset 0 2px 3px rgba(74, 48, 12, 0.4);
+  transition: transform 250ms ease;
 }
 
 .rd-dot[data-state='done'] {
-  background: var(--rd-main);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rd-main) 35%, #fff), var(--rd-main) 55%, var(--rd-dark));
+  box-shadow: 0 2px 2px rgba(52, 36, 10, 0.35);
 }
 
 .rd-dot[data-state='current'] {
-  background: #fff;
-  box-shadow: inset 0 0 0 3px var(--rd-main);
-  transform: scale(1.2);
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd261 55%, #d99a1e);
+  box-shadow: 0 2px 3px rgba(52, 36, 10, 0.4);
+  transform: scale(1.3);
 }
 
 .rd-replay {
+  --c: var(--clay-yellow);
   flex: none;
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.rd-replay:active {
-  transform: scale(0.94);
 }
 
 .rd-question {
@@ -372,48 +407,54 @@
   height: 100%;
 }
 
+.rd-end__medal,
+.rd-end__next {
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 24%, color-mix(in srgb, var(--m-main, var(--rd-main)) 55%, #fff), var(--m-main, var(--rd-main)) 62%);
+  box-shadow:
+    0 7px 0 var(--m-dark),
+    0 15px 14px rgba(30, 25, 10, 0.38),
+    inset 0 3px 3px rgba(255, 255, 255, 0.7),
+    inset 0 -5px 7px rgba(40, 30, 10, 0.2);
+}
+
 .rd-end__medal {
   position: relative;
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: #fff;
-  padding: 16px;
-  box-shadow: var(--shadow);
+  width: 132px;
+  height: 132px;
+  padding: 10px;
   animation: rd-pop 700ms 500ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
-.rd-end__next {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: var(--m-main);
-  padding: 6px;
-  box-shadow: var(--shadow);
-  margin-top: 150px;
-  animation: rd-pop 700ms 1300ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-
+.rd-end__face,
 .rd-end__next-face {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: var(--m-soft);
+  background: radial-gradient(circle at 38% 28%, #fff, var(--m-soft, var(--rd-soft)) 60%);
+  box-shadow: inset 0 2px 5px rgba(60, 40, 10, 0.22);
   padding: 14%;
 }
 
+.rd-end__next {
+  width: 104px;
+  height: 104px;
+  padding: 8px;
+  position: absolute;
+  bottom: 2%;
+  animation: rd-pop 700ms 1300ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
 .rd-end__lock {
+  --d: 3px;
   position: absolute;
   right: -8px;
   bottom: -8px;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: #fff;
   padding: 6px;
-  box-shadow: var(--shadow-sm);
   animation: rd-unlock 600ms 1900ms ease-in both;
 }
 
@@ -442,8 +483,9 @@
   left: calc(50% + var(--cx) * 0.45);
   width: 12px;
   height: 18px;
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--cc);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), inset 0 -3px 2px rgba(0, 0, 0, 0.18), 0 2px 3px rgba(52, 36, 10, 0.3);
   animation: rd-fall 2600ms var(--cd) ease-in both;
 }
 
