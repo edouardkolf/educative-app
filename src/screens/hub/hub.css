@@ -217,3 +217,14 @@
   justify-content: center;
   z-index: 2;
 }
+
+/* Le jardin (JARDIN.md) occupe tout l'écran ; l'avatar et le soleil restent posés par-dessus. */
+.hub--garden {
+  height: 100dvh;
+  padding: 0;
+}
+
+/* Le soleil du temps restant ne prend jamais la touche destinée au panneau de la carte. */
+.hub--garden .time-ring {
+  pointer-events: none;
+}

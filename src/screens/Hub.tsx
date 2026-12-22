@@ -1,5 +1,5 @@
-// Écran hub (docs/specs/HUB.md §2.1) : avatar (→ profils), anneau de temps, tuile carte et tuiles de
-// jeu. Aucun texte visible : seulement des aria-label, pour une enfant de 4 ans non lectrice.
+// Écran hub (docs/specs/HUB.md §2.1, JARDIN.md) : avatar (→ profils), anneau de temps, et le jardin où chaque jeu
+// est un objet du décor. Au-delà de six jeux, le hub garde ses tuiles. Aucun texte visible : seulement des aria-label, pour une enfant de 4 ans non lectrice.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Route } from '../app/routes';
 import { markHistoryAnchor, navigate, returnTo } from '../app/routes';
@@ -15,6 +15,9 @@ import { WorldBackdrop } from './map/WorldBackdrop';
 import { decorViewOf } from './map/decor';
 import { LEVELS_PER_WORLD, worldIdAt } from './map/layout';
 import { HubTile } from './hub/HubTile';
+import { Garden } from './hub/Garden';
+import { assignPlaces } from './hub/garden-layout';
+import { useGarden } from './hub/useGarden';
 import './hub/hub.css';
 
 type TileState = 'ready' | 'checking' | 'unavailable';
@@ -61,6 +64,8 @@ export function Hub() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, gameIdsKey]);
 
+  const garden = useGarden(profile ?? null, gameIds);
+
   if (!profile) return null;
 
   const goTo = (route: Route) => {
@@ -74,9 +79,25 @@ export function Hub() {
   const world = worldIdAt(worldIndex);
   const count = 1 + gameIds.length;
 
+  const inGarden = assignPlaces(gameIds) !== null;
+
   return (
-    <div class="hub" data-testid="hub">
-      <WorldBackdrop world={world} veil="soft" />
+    <div class={`hub${inGarden ? ' hub--garden' : ''}`} data-testid="hub">
+      {inGarden ? (
+        <Garden
+          games={gameIds.flatMap((id) => {
+            const game = getGame(id);
+            if (!game) return [];
+            const state: TileState = states[id] ?? (game.checkAvailability ? 'checking' : 'ready');
+            const badge = state === 'unavailable' ? <Icon name="speaker-off" size={40} /> : undefined;
+            return [{ id, label: game.tileLabel, state, badge, onOpen: () => goTo(game.route) }];
+          })}
+          map={{ world, onOpen: () => goTo({ name: 'map' }) }}
+          {...garden}
+        />
+      ) : (
+        <WorldBackdrop world={world} veil="soft" />
+      )}
       <button
         type="button"
         class="hub-avatar"
@@ -87,7 +108,7 @@ export function Hub() {
         <Emoji char={profile.avatar} />
       </button>
       {remainingRatio !== null && <TimeRing ratio={remainingRatio} />}
-      <div class="hub-tiles" data-count={count}>
+      {!inGarden && <div class="hub-tiles" data-count={count}>
         <HubTile
           testId="hub-tile-map"
           ariaLabel="Carte"
@@ -119,7 +140,7 @@ export function Hub() {
             </HubTile>
           );
         })}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -75,9 +75,8 @@ test('hub MS : carte, coloriage, lecture, robot, memory, ranger et labyrinthe (p
   await expect(hub.getByTestId('hub-tile-words')).toHaveCount(0);
   await expect(hub.getByTestId('hub-tile-code-breaker')).toHaveCount(0);
   for (const id of ['reading', 'robot', 'memory', 'order', 'maze']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
-  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '7');
-  // La tuile lecture vient juste après le coloriage (ordre du registre).
-  await expect(hub.locator('[data-testid^="hub-tile-"]').nth(2)).toHaveAttribute('data-testid', 'hub-tile-reading');
+  await expect(hub.locator('.garden-place')).toHaveCount(7);
+  await expect(hub.getByTestId('hub-tile-reading')).toHaveAttribute('data-place', 'enseigne'); // à la cabane
   await expect(page.getByTestId('parent-access')).toHaveCount(0);
   await expect(hub).toHaveText(''); // aucun texte visible (règle 2, HUB.md §3)
 
@@ -93,7 +92,7 @@ test('hub MS : carte, coloriage, lecture, robot, memory, ranger et labyrinthe (p
 
 // ==================== 2. Hub d'un enfant CE1 : carte + 6 jeux, grille de 3 colonnes ====================
 
-test('hub CE1 : carte, mots invariables, morpion, pendu et les trois jeux de logique, en 3 colonnes sans défiler', async ({
+test('hub CE1 : carte, mots invariables, morpion, pendu et les trois jeux de logique, dans le jardin sans défiler', async ({
   page,
 }) => {
   await onboardWithChild(page, 'Timéo', 'ce1');
@@ -104,17 +103,19 @@ test('hub CE1 : carte, mots invariables, morpion, pendu et les trois jeux de log
     await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
   }
   await expect(hub.getByTestId('hub-tile-coloring')).toHaveCount(0);
-  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '7');
+  await expect(hub.locator('.garden-place')).toHaveCount(7);
   await expect(hub.getByTestId('hub-tile-dictation')).toHaveCount(0); // dictée retirée le 30/11/2026
   await expect(hub).toHaveText(''); // toujours aucun texte visible
-  const cols = await page
-    .locator('.hub-tiles')
-    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(cols).toBe(3);
-  // 7 tuiles : la carte s'étend sur les 3 colonnes (pas de trou), JEUX-LOGIQUE.md §5.
-  const mapBox = await hub.getByTestId('hub-tile-map').boundingBox();
-  const gridBox = await page.locator('.hub-tiles').boundingBox();
-  expect(mapBox!.width).toBeGreaterThan(gridBox!.width * 0.9);
+  // Chaque objet se touche : au moins 72 px, entièrement à l'écran, y compris sur le plus petit téléphone (JARDIN.md §3).
+  await page.setViewportSize({ width: 360, height: 640 });
+  for (const place of await hub.locator('.garden-place').all()) {
+    const box = (await place.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(72);
+    expect(box.x).toBeGreaterThanOrEqual(-1);
+    expect(box.y).toBeGreaterThanOrEqual(-1);
+    expect(box.x + box.width).toBeLessThanOrEqual(361);
+    expect(box.y + box.height).toBeLessThanOrEqual(641);
+  }
   const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight);
   expect(scrolls).toBe(false);
 });
