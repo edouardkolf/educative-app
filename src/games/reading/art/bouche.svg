@@ -1,7 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <ellipse cx="28" cy="38" rx="23" ry="19" fill="#ff5d73"/>
-  <ellipse cx="28" cy="38" rx="14" ry="11.5" fill="#8a1c3a"/>
-  <ellipse cx="28" cy="44" rx="9" ry="5" fill="#ff93a6"/>
-  <circle cx="47" cy="23" r="6" fill="#8a63dd"/>
-  <path d="M51.5 23V7Q61 8 59 18" fill="none" stroke="#8a63dd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="levre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8C9C"/><stop offset=".5" stop-color="#F9596F"/><stop offset="1" stop-color="#E03A57"/></linearGradient>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E0F29"/><stop offset="1" stop-color="#8E2140"/></linearGradient>
+    <linearGradient id="langue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9DAE"/><stop offset="1" stop-color="#EE6C86"/></linearGradient>
+    <linearGradient id="note" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A583F0"/><stop offset="1" stop-color="#7347CC"/></linearGradient>
+    <clipPath id="dedans"><path d="M28 104 C44 95 56 88 66 89 C73 90 77 93 82 93 C87 93 91 90 98 89 C108 88 120 95 136 104 C126 127 106 143 82 143 C58 143 38 127 28 104 Z"/></clipPath>
+  </defs>
+  <path d="M13 104 C26 90 42 67 60 65 C70 64 76 71 82 71 C88 71 94 64 104 65 C122 67 138 90 151 104 C140 137 113 160 82 160 C51 160 24 137 13 104 Z" transform="translate(1 6)" fill="#B62843" stroke="#B62843" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M13 104 C26 90 42 67 60 65 C70 64 76 71 82 71 C88 71 94 64 104 65 C122 67 138 90 151 104 C140 137 113 160 82 160 C51 160 24 137 13 104 Z" fill="url(#levre)" stroke="url(#levre)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M28 104 C44 95 56 88 66 89 C73 90 77 93 82 93 C87 93 91 90 98 89 C108 88 120 95 136 104 C126 127 106 143 82 143 C58 143 38 127 28 104 Z" fill="url(#fond)"/>
+  <g clip-path="url(#dedans)">
+    <path d="M30 84 H134 V104 C118 113 100 116 82 116 C64 116 46 113 30 104 Z" fill="#C9B9BD" transform="translate(0 3)"/>
+    <path d="M30 84 H134 V104 C118 113 100 116 82 116 C64 116 46 113 30 104 Z" fill="#FFFDF8"/>
+    <ellipse cx="82" cy="146" rx="34" ry="19" fill="url(#langue)"/>
+    <path d="M82 132 V146" stroke="#D9557A" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <path d="M34 85 C44 74 52 70 61 70" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+  <path d="M58 153 C73 158 91 158 106 153" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".4"/>
+  <g fill="#5B36A8" stroke="#5B36A8" transform="translate(1 4)" stroke-width="0"><ellipse cx="133" cy="48" rx="15" ry="11.5" transform="rotate(-18 133 48)"/><path d="M146 44 V12 C150 22 168 22 166 42" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g fill="url(#note)" stroke="#8A63DD" stroke-width="0"><ellipse cx="133" cy="48" rx="15" ry="11.5" transform="rotate(-18 133 48)"/><path d="M146 44 V12 C150 22 168 22 166 42" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <ellipse cx="128" cy="44" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-18 128 44)"/>
 </svg>

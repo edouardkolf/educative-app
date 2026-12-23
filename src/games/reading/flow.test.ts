@@ -53,7 +53,7 @@ const q2 = question('first-sound', 'i');
 const q3 = question('letter-sound', 'o');
 
 function answerFor(q: ReadingQuestion, chosen: string, retry = false, now = 10_000) {
-  return buildAnswer({ question: q, chosen, replays: 1, hinted: false, retry, readyAt: now - 1200, now });
+  return buildAnswer({ question: q, chosen, replays: 1, retry, readyAt: now - 1200, now });
 }
 
 describe('buildAnswer', () => {
@@ -72,10 +72,10 @@ describe('buildAnswer', () => {
 
   it('le tambour compte 3 choix et ms ne devient jamais négatif', () => {
     const drum: ReadingQuestion = { ...q1, game: 'syllable-drum', choices: [], answer: '2' };
-    const a = buildAnswer({ question: drum, chosen: '2', replays: 0, hinted: true, retry: false, readyAt: 5000, now: 4000 });
+    const a = buildAnswer({ question: drum, chosen: '2', replays: 0, retry: false, readyAt: 5000, now: 4000 });
     expect(a.choiceCount).toBe(3);
     expect(a.ms).toBe(0);
-    expect(a.hinted).toBe(true);
+    expect(a.hinted).toBe(false);
   });
 });
 

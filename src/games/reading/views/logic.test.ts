@@ -4,8 +4,6 @@ import {
   addTap,
   choiceFlags,
   DRUM_MAX_TAPS,
-  drumPulseTimes,
-  mysteryHintTimeline,
   wordFontUnits,
   type ChoiceStateProps,
 } from "./logic";
@@ -30,7 +28,6 @@ const base: ChoiceStateProps = {
   question,
   wrongChoices: [],
   solved: false,
-  hintChoice: null,
   spokenChoice: null,
   guided: false,
   disabled: false,
@@ -73,11 +70,9 @@ describe("choiceFlags", () => {
       wrong: false,
     });
   });
-  it("relance et voix", () => {
-    const p = { ...base, hintChoice: "a", spokenChoice: "i" };
-    expect(choiceFlags(p, "a").hint).toBe(true);
-    expect(choiceFlags(p, "i").spoken).toBe(true);
-    expect(choiceFlags({ ...p, solved: true }, "a").hint).toBe(false);
+  it("met en avant le choix que dit la voix", () => {
+    expect(choiceFlags({ ...base, spokenChoice: "i" }, "i").spoken).toBe(true);
+    expect(choiceFlags({ ...base, spokenChoice: "i" }, "a").spoken).toBe(false);
   });
 });
 
@@ -88,20 +83,9 @@ describe("tambour", () => {
     expect(n).toBe(DRUM_MAX_TAPS);
     expect(addTap(0)).toBe(1);
   });
-  it("pulse autant de fois que la réponse", () => {
-    expect(drumPulseTimes("3")).toHaveLength(3);
-    expect(drumPulseTimes("1")).toEqual([0]);
-    expect(drumPulseTimes("x")).toEqual([]);
-    expect(drumPulseTimes("9")).toHaveLength(DRUM_MAX_TAPS);
-  });
 });
 
 describe("mot mystère", () => {
-  it("allume les syllabes deux fois avant de faire clignoter la réponse", () => {
-    const t = mysteryHintTimeline(3, 2, 500);
-    expect(t.steps.map((s) => s.index)).toEqual([0, 1, 2, 0, 1, 2]);
-    expect(t.blinkAt).toBeGreaterThan(t.steps[5]?.at ?? 0);
-  });
   it("un mot long tient en largeur", () => {
     expect(wordFontUnits(6) * 0.72 * 6).toBeLessThanOrEqual(80.01);
     expect(wordFontUnits(2)).toBe(26);

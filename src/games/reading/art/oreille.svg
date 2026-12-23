@@ -1,7 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <ellipse cx="40" cy="32" rx="17" ry="24" fill="#ffc29a"/>
-  <path d="M42 17C33 17 31 28 36 33C41 37 39 43 34 46" fill="none" stroke="#e8915c" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="44" cy="50" rx="6" ry="6.5" fill="#ffb083"/>
-  <path d="M20 23Q14 32 20 41" fill="none" stroke="#3fa7ee" stroke-width="5" stroke-linecap="round"/>
-  <path d="M11 17Q2 32 11 47" fill="none" stroke="#3fa7ee" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="peau" x1=".25" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#FFE0C4"/><stop offset=".5" stop-color="#F8BE94"/><stop offset="1" stop-color="#E59A6C"/></linearGradient>
+    <linearGradient id="creux" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C87449"/><stop offset="1" stop-color="#D98A5E"/></linearGradient>
+    <linearGradient id="conque" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9532F"/><stop offset="1" stop-color="#C4704A"/></linearGradient>
+    <linearGradient id="onde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CB8F2"/><stop offset="1" stop-color="#2B86CC"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#onde)" stroke-width="11" stroke-linecap="round">
+    <path d="M55 66 Q40 90 55 114"/>
+    <path d="M32 50 Q7 90 32 130"/>
+  </g>
+  <path d="M76 66 C68 44 82 17 112 14 C146 11 165 38 161 70 C158 95 145 105 138 121 C132 137 126 157 106 159 C88 160 79 149 79 135 C79 126 78 121 75 114 C71 102 80 84 76 66 Z" transform="translate(2 5)" fill="#CC7C50"/>
+  <path d="M76 66 C68 44 82 17 112 14 C146 11 165 38 161 70 C158 95 145 105 138 121 C132 137 126 157 106 159 C88 160 79 149 79 135 C79 126 78 121 75 114 C71 102 80 84 76 66 Z" fill="url(#peau)"/>
+  <path d="M89 66 C84 46 94 31 112 29 C134 27 148 45 145 69 C143 89 130 100 123 115 C119 125 116 134 108 136 C98 138 93 130 92 120 C91 110 90 104 90 96 C90 86 92 76 89 66 Z" fill="url(#creux)"/>
+  <path d="M106 45 C123 47 131 60 127 76 C124 91 112 98 108 112" fill="none" stroke="#C87449" stroke-width="17" stroke-linecap="round" transform="translate(1 3)"/>
+  <path d="M106 45 C123 47 131 60 127 76 C124 91 112 98 108 112" fill="none" stroke="#F8BE94" stroke-width="16" stroke-linecap="round"/>
+  <path d="M106 45 C123 47 131 60 127 76 C124 91 112 98 108 112" fill="none" stroke="#FFE0C4" stroke-width="5" stroke-linecap="round" transform="translate(-1 -3)" opacity=".75"/>
+  <path d="M91 80 C95 68 110 64 116 73 C121 82 114 92 108 101 C104 108 104 119 97 118 C90 117 90 106 90 98 C89 91 89 86 91 80 Z" fill="url(#conque)"/>
+  <path d="M77 84 C86 80 97 86 98 96 C99 106 91 112 81 111 C74 108 74 92 77 84 Z" fill="#CC7C50" transform="translate(1 3)"/>
+  <path d="M77 84 C86 80 97 86 98 96 C99 106 91 112 81 111 C74 108 74 92 77 84 Z" fill="#F8BE94"/>
+  <ellipse cx="86" cy="93" rx="5" ry="4" fill="#FFE0C4" opacity=".8"/>
+  <path d="M84 44 C89 28 101 21 116 21 C132 21 145 31 150 46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  <ellipse cx="101" cy="146" rx="9" ry="6" fill="#fff" opacity=".35"/>
 </svg>

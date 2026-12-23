@@ -126,11 +126,6 @@ button.rv-choice[aria-disabled="true"]:active:not(:disabled) {
   outline: 6px solid #fff;
   z-index: 1;
 }
-/* Relance : clignote doucement. */
-.rv-choice--hint {
-  animation: rv-hint 1.1s ease-in-out infinite;
-  outline: 5px solid #ffb52e;
-}
 /* Faux : grisé, aplati, inerte. */
 .rv-choice.rv-choice--wrong {
   --c: #d9d3c7;
@@ -373,10 +368,6 @@ button.rv-choice[aria-disabled="true"]:active:not(:disabled) {
 .rv-drum--waiting {
   opacity: 0.88;
 }
-.rv-drum--ring {
-  outline: 6px solid #ffb52e;
-  outline-offset: -4px;
-}
 .rv-drum--correct .rv-drum-skin-wrap {
   animation: rv-pop 700ms ease-out;
 }
@@ -570,10 +561,6 @@ button.rv-choice[aria-disabled="true"]:active:not(:disabled) {
 .rv-syl--1 {
   color: #2f78c4;
 }
-.rv-syl--lit {
-  background: #ffe28a;
-  transform: scale(1.12);
-}
 .rv-word--solved {
   outline: 7px solid #6fd35f;
   animation: rv-pop 700ms ease-out;
@@ -585,15 +572,6 @@ button.rv-choice[aria-disabled="true"]:active:not(:disabled) {
 
 /* ---------- Animations ---------- */
 
-@keyframes rv-hint {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.09);
-  }
-}
 @keyframes rv-shake {
   0%,
   100% {
