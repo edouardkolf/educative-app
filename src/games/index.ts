@@ -64,13 +64,12 @@ export const GAMES: readonly GameDefinition[] = [
     defaultTracks: ['ms'],
     store: 'colorings',
   },
-  // Le parent peut aussi l'ajouter en CE1 (fiche enfant).
   {
     id: 'drawing',
     route: { name: 'drawing' },
     parentLabel: 'Dessin libre',
     tileLabel: 'Dessin',
-    defaultTracks: ['ms'],
+    defaultTracks: ['ms', 'ce1'],
   },
   // « J'apprends à lire » : programme de lecture de zéro au CP (docs/specs/LECTURE.md). Premier jeu du hub MS après la carte.
   {

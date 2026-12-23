@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSoundEnabled } from './sound';
-import { __resetVoiceForTests, cancelSpeech, checkVoice, speak, speakSequence } from './voice';
+import { __resetVoiceForTests, cancelSpeech, checkVoice, speak, speakable, speakSequence } from './voice';
 
 // ---------- Faux speechSynthesis ----------
 
@@ -140,7 +140,32 @@ describe('checkVoice', () => {
   });
 });
 
+describe('speakable', () => {
+  it.each([
+    ['é', 'et'],
+    ['É', 'et'],
+    ['e\u0301', 'et'], // forme décomposée
+    ['è', 'haie'],
+    ['È', 'haie'],
+    ['ê', 'haie'],
+    ["Elle s'appelle é.", "Elle s'appelle et."],
+    ['é è é', 'et haie et'],
+  ])('lettre seule : %s se dit « %s »', (text, said) => {
+    expect(speakable(text)).toBe(said);
+  });
+
+  it.each(['lé', 'été', 'école', 'mère', 'Écoute le son.', 'bébé', 'zède', 'a', 'eu'])('%s ne change pas', (text) => {
+    expect(speakable(text)).toBe(text);
+  });
+});
+
 describe('speak', () => {
+  it("ne laisse jamais la synthèse épeler « e accent aigu »", () => {
+    const synth = installFakeVoiceApi([voice('Amélie', 'fr-FR')]);
+    void speak('é');
+    expect(synth.spoken[0]?.text).toBe('et');
+  });
+
   it("son coupé : 'skipped' sans appeler synth.speak", async () => {
     setSoundEnabled(false);
     const synth = installFakeVoiceApi([voice('Amélie', 'fr-FR')]);

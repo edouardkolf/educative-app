@@ -59,8 +59,8 @@ L'écran (`#/drawing`, `src/games/drawing/DrawingScreen.tsx`) :
 
 ## 6. Visibilité
 
-Visible par défaut en maternelle (`defaultTracks: ['ms']`). En CE1, le parent l'ajoute dans la fiche enfant, « Jeux libres »,
-comme pour un enfant dont il a déjà choisi les jeux à la main. La place `est2` du jardin lui est réservée.
+Visible par défaut en maternelle et, depuis le 23/12/2026 (demande du PM), en CE1 (`defaultTracks: ['ms', 'ce1']`). Pour un
+enfant dont le parent a déjà choisi les jeux à la main, il s'ajoute dans la fiche enfant, « Jeux libres ». La place `est2` du jardin lui est réservée.
 
 ## 7. Deux apps
 
