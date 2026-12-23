@@ -14,7 +14,7 @@ Un décor vide (`decor.webp`) et des objets détachés posés dessus. Un jeu gar
 | `est` | labyrinthe de haies | morpion de pierre |
 | `ouest` | chevalet : coloriage | fleur en pot : pendu |
 | `centre` | robot | robot |
-| `est2` | feuille pendue à un fil : dessin libre | la même, si le parent ajoute le jeu |
+| `est2` | feuille pendue à un fil : dessin libre | la même |
 | `sudouest` | nappe et cartes : memory | coffre à cadenas : code secret |
 | `sudest` | trois lapins : ranger | hibou : devine le nombre |
 
