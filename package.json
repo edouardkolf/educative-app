@@ -15,6 +15,7 @@
     "preview:coloring": "node scripts/coloring-preview.mjs",
     "preview:map": "node scripts/map-preview.mjs",
     "preview:critters": "node scripts/critters-preview.mjs",
+    "preview:lives": "node scripts/lives-preview.mjs",
     "preview:hub": "node scripts/hub-preview.mjs"
   },
   "dependencies": {

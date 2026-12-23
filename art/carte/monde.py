@@ -142,12 +142,22 @@ def vivant(k,x,y,s=1.0,flip=False,**plus):
     """Un animal ou un objet qu'on peut toucher : absent du décor, posé par l'app (calques de vivants.py). s = échelle, 1 = celle du calque."""
     VIVANTS.append(dict(k=k,x=round(float(x),1),y=round(float(y),1),s=round(float(s),3),**(dict(f=1) if flip else {}),**plus))
 # ---------- rendu ----------
+def plan():
+    """--ids : au lieu du décor, une image où chaque objet a son numéro (rouge + vert), et la liste des objets : nom, pixel de leur pied."""
+    m=bpy.data.materials.new('ids'); m.use_nodes=True; nt=m.node_tree; e=nt.nodes.new('ShaderNodeEmission'); a=nt.nodes.new('ShaderNodeObjectInfo'); nt.links.new(a.outputs['Color'],e.inputs[0]); nt.links.new(e.outputs[0],nt.nodes['Material Output'].inputs[0]); M.sc.view_layers[0].material_override=m; L=[]
+    for o in M.sc.collection.objects:
+        if o.type!='MESH': continue
+        L.append((o.data.name.split('.')[0],*(round(float(v),1) for v in pix(o.location)),0 if o.location.length<1e-6 else 1)); n=len(L); o.color=(n%256/255,n//256/255,0,1)
+    c=M.sc.cycles; c.samples=1; c.use_denoising=False; c.use_adaptive_sampling=False; c.pixel_filter_type='BOX'; c.max_bounces=0; M.sc.view_settings.view_transform='Raw'; M.sc.render.dither_intensity=0; M.sc.world=None; return L
 def rendu(jour=True,sun=3.1,amb=.72,surfond=None):
     light(sc:=M.sc,sun,amb); c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.sensor_fit='VERTICAL'; c.ortho_scale=M.HPX/U; c.clip_end=900; o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); o.rotation_euler=(math.pi/2-E,0,0); o.location=w(W/2,M.YR)+150*np.array([0,-CE,SE]); sc.camera=o
     pct=int(opt('pct',100)); sc.render.resolution_x=W*2; sc.render.resolution_y=int(M.HPX)*2; sc.render.resolution_percentage=pct; sc.render.use_border=True; sc.render.use_crop_to_border=True; sc.cycles.samples=int(opt('spp',26)); sc.cycles.transparent_max_bounces=12; sc.render.border_min_x=0; sc.render.border_max_x=1
+    ids=plan() if '--ids' in A else None
+    if ids: sc.render.resolution_percentage=200
     n=int(opt('tranches',max(1,round(M.HPX/1220)))) if pct==100 else 1; ov=30; st=M.HPX/n; only=opt('seule',None); nom=['foret','mer','montagne','nuages'][M.i]; inf=[]
     for k in range(n):
         y0=max(0,int(k*st)-(ov if k else 0)); y1=int((k+1)*st) if k<n-1 else int(M.HPX); inf.append((y0,y1))
         if only is not None and str(k) not in only.split(','): continue
-        sc.render.border_max_y=1-y0/int(M.HPX); sc.render.border_min_y=1-y1/int(M.HPX); f=f'{SORTIE}/{APP}/{nom}-{k}.png' if pct==100 else f'{SORTIE}/{APP}/{nom}-apercu.png'; sc.render.filepath=f; t0=time.time(); bpy.ops.render.render(write_still=True); print(nom,k,round(time.time()-t0),'s',flush=True)
+        sc.render.border_max_y=1-y0/int(M.HPX); sc.render.border_min_y=1-y1/int(M.HPX); f=f'{SORTIE}/{APP}/ids-{nom}-{k}.png' if ids else f'{SORTIE}/{APP}/{nom}-{k}.png' if pct==100 else f'{SORTIE}/{APP}/{nom}-apercu.png'; sc.render.filepath=f; t0=time.time(); bpy.ops.render.render(write_still=True); print(nom,k,round(time.time()-t0),'s',flush=True)
+    if ids: json.dump(dict(top=M.TOP,bot=M.BOT,tranches=inf,objets=ids),open(f'{SORTIE}/{APP}/ids-{nom}.json','w')); return
     json.dump(dict(top=M.TOP,bot=M.BOT,bande=[M.top,M.bot],tranches=inf,ov=ov,vivants=VIVANTS),open(f'{SORTIE}/{APP}/{nom}.json','w'))

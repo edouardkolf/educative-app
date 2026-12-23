@@ -2,6 +2,7 @@
 // Un geste décrit chaque pièce comme une fonction du temps (en secondes) ; la scène en tire des images clés
 // (transform et opacity seulement, jouées par le navigateur), puis remet tout en place.
 // Unités : pixels de la carte à sa largeur de référence. L'origine est le point posé au sol, y vers le bas.
+import { clock } from './clock';
 import { imageOf } from './images';
 
 /** État d'une pièce à un instant : décalage, hauteur au-dessus du sol, rotation (degrés), échelles, opacité, teinte. */
@@ -67,6 +68,7 @@ export class Stage {
   private moved: Motion = () => ({});
   /** Sens de la lumière dans le repère de l'animal : à l'envers s'il est retourné. */
   private readonly light: 1 | -1;
+  private cut: (() => void) | null = null;
   private shade: ((t: number) => number) | null = null;
 
   constructor(
@@ -248,17 +250,31 @@ export class Stage {
     });
   }
 
-  /** Images prêtes (au plus 400 ms d'attente), puis tout part ensemble. Se résout quand tout est remis en place. */
-  async run(): Promise<void> {
+  /**
+   * Images prêtes (au plus 400 ms d'attente), puis tout part ensemble, `times` fois de suite (Infinity : jusqu'à `stop`).
+   * Se résout quand tout est remis en place.
+   */
+  async run(times = 1): Promise<void> {
     this.settle();
+    const cut = new Promise<void>((resolve) => { this.cut = resolve; });
     try {
       const images = this.added.flatMap((el) => (el instanceof HTMLImageElement ? [el] : [...el.querySelectorAll('img')]));
-      await Promise.race([Promise.all(images.map((i) => i.decode().catch(() => undefined))), new Promise((r) => setTimeout(r, 400))]);
-      this.animations.forEach((a) => a.play());
-      await Promise.all(this.animations.map((a) => a.finished.catch(() => undefined)));
+      if (images.length > 0) await Promise.race([cut, Promise.all(images.map((i) => i.decode().catch(() => undefined))), new Promise((r) => setTimeout(r, 400))]);
+      this.animations.forEach((a) => {
+        a.effect?.updateTiming({ iterations: times });
+        a.playbackRate = clock.rate;
+        a.play();
+      });
+      await Promise.race([cut, Promise.all(this.animations.map((a) => a.finished.catch(() => undefined)))]);
     } finally {
       this.clear();
     }
+  }
+
+  /** Coupe court : tout revient en place tout de suite. */
+  stop(): void {
+    this.cut?.();
+    this.clear();
   }
 
   /** Fige le geste à un instant (planches de contrôle). */
@@ -268,8 +284,8 @@ export class Stage {
   }
 
   clear(): void {
-    this.animations.forEach((a) => a.cancel());
-    this.added.forEach((el) => el.remove());
-    this.restore.forEach((f) => f());
+    this.animations.splice(0).forEach((a) => a.cancel());
+    this.added.splice(0).forEach((el) => el.remove());
+    this.restore.splice(0).forEach((f) => f());
   }
 }

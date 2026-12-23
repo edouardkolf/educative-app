@@ -31,7 +31,7 @@ render(
 );
 
 rows.forEach(({ f, act, critter }) => {
-  document.querySelectorAll<HTMLElement>(`[data-row="${f}-${act}"] .critter`).forEach((root, i) => {
+  document.querySelectorAll<HTMLElement>(`[data-row="${f}-${act}"] .critter__turn`).forEach((root, i) => {
     root.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
     const stage = new Stage(critter.k, root);
     ACTS[f]![act]!(stage);
