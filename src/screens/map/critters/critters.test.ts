@@ -5,6 +5,8 @@ import { MAP_WIDTH } from '../layout';
 import { ACTS } from './acts';
 import { CRITTERS, FAMILIES, familyOf, hitOf, kidsOf, layersOf, shadowOf } from './cast';
 import { hasImage, imageOf } from './images';
+import { LIVES } from './lives';
+import { PLACES } from './places';
 import type { Frame, Motion, Stage } from './stage';
 
 /** Fausse scène : note les images demandées et les mouvements, sans rien dessiner. */
@@ -75,5 +77,28 @@ describe('animaux et objets de la carte', () => {
       const left = c.x + (c.f ? -(x + w) : x) * c.s;
       expect(Math.min(MAP_WIDTH, left + w * c.s) - Math.max(0, left), c.k).toBeGreaterThan(24);
     }
+  });
+
+  it('chaque famille a une vie permanente', () => {
+    for (const kind of kinds) expect(LIVES[familyOf(kind)], kind).toBeTypeOf('function');
+  });
+
+  it('promenades et cachettes correspondent aux animaux du décor (art/carte/cachettes.py)', () => {
+    expect(PLACES).toHaveLength(CRITTERS.length);
+    PLACES.forEach(({ walks, ways }, i) => {
+      const c = CRITTERS[i]!;
+      const { w, ax } = imageOf(`${c.k}-corps`);
+      for (const [dx] of walks) {
+        expect(c.x + dx, `${i} ${c.k}`).toBeGreaterThan(0);
+        expect(c.x + dx, `${i} ${c.k}`).toBeLessThan(MAP_WIDTH);
+      }
+      for (const way of ways) {
+        const end = c.x + way.pts[way.pts.length - 1]![0];
+        // Hors de l'écran pour de bon, ou caché par un morceau de décor qui existe.
+        if (way.type === 'bord') expect(end < -Math.max(ax, w - ax) * c.s || end > MAP_WIDTH + Math.max(ax, w - ax) * c.s, `${i} ${c.k}`).toBe(true);
+        else expect(way.front, `${i} ${c.k}`).toBeDefined();
+        if (way.front) expect(existsSync(`src/screens/map/caches/${way.front.src.split('/').pop()?.split('?')[0]}`) || way.front.src.startsWith('data:'), `${i} ${c.k}`).toBe(true);
+      }
+    });
   });
 });

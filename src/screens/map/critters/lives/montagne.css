@@ -1,0 +1,24 @@
+/* Demi-tour : l'animal pivote au lieu de basculer d'un coup ; son ombre, qui change d'image, revient en fondu. */
+.critter[data-critter^='vache'] .critter__turn,
+.critter[data-critter='bouquetin'] .critter__turn {
+  transition: transform 0.24s ease-in-out;
+}
+
+.critter[data-critter^='vache'] .critter__shadow > *,
+.critter[data-critter='bouquetin'] .critter__shadow > * {
+  animation: ombre-tournee 0.4s;
+}
+
+@keyframes ombre-tournee {
+  0%,
+  45% { opacity: 0; }
+}
+
+/* L'aigle prend de la hauteur dans ses cercles : son ombre pâlit. */
+.critter[data-critter='aigle'] .critter__shadow > * {
+  transition: opacity 1.2s;
+}
+
+.critter[data-critter='aigle'][data-mood='haut']:not([data-act]) .critter__shadow > * {
+  opacity: 0.35;
+}

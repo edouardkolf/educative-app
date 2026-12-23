@@ -46,7 +46,8 @@ def lieux(i,v):
         if not 0<=x<W: return True
         return bool(permis[p[y,x]]) or bool(grand[p[y,x]] and T)
     def mouille(x,y):
-        a=max(0,x-gx); b=max(a,min(W,x+gx+1)); z=p[max(0,y-14):y+10,a:b]; return z.size==0 or permis[z].all()
+        a=max(0,x-gx); b=max(a,min(W,x+gx+1)); z=p[max(0,y-14):y+10,a:b]; return int((~permis[z]).sum())
+    depart=mouille(X,Y) if E else 0   # un bateau à quai frôle déjà la plage : il peut en partir
     def chemin(P):
         F,B=set(),set()
         for (x0,y0),(x1,y1) in zip(P,P[1:]):
@@ -54,7 +55,7 @@ def lieux(i,v):
             for t in np.linspace(0,1,n+1):
                 x,y=round(x0+(x1-x0)*t),round(y0+(y1-y0)*t)
                 if E:
-                    if not mouille(x,y): return None
+                    if mouille(x,y)>depart: return None
                 elif not sol(x,y): return None
                 o,_=voit(x,y); o=[j for j in o.tolist() if j not in ignore]
                 for j in o:

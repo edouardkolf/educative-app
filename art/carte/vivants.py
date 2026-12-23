@@ -16,8 +16,8 @@ E={}
 def esp(k,s,sol=None,couches=None,poses=None,rz=0,z=0,ombre=True,face=None,**kw): E[k]=dict(s=s,sol=sol,couches=couches,poses=poses or {},rz=rz,z=z,ombre=ombre and sol,face=face,**kw)
 un=lambda f:{'corps':f}
 esp('lapin',1.5,'herbe',un(A.rabbit),dict(oreilles=lambda:A.rabbit(pose='oreilles')),-.25); esp('lapin2',1.4,'herbe',un(lambda:A.rabbit(*BR,-.12)),dict(oreilles=lambda:A.rabbit(*BR,-.12,'oreilles')),-.25)
-esp('renard',1.5,'herbe',un(A.fox),dict(tete=lambda:A.fox('tete')),-.25); esp('herisson',1.7,'herbe',un(A.hedgehog),dict(boule=A.boule),-.25); esp('faon',1.5,'herbe',un(A.fawn),rz=-.25)
-esp('ecureuil',1.5,'herbe',un(A.squirrel),dict(mange=lambda:A.squirrel('mange')),-.25); esp('chouette',1.15,'herbe',un(A.owl),dict(clin=lambda:A.owl('clin'),ailes=lambda:A.owl('ailes')),-.15,ombre=False)
+esp('renard',1.5,'herbe',un(A.fox),dict(tete=lambda:A.fox('tete')),-.25); esp('herisson',1.7,'herbe',un(A.hedgehog),dict(boule=A.boule),-.25); esp('faon',1.5,'herbe',un(A.fawn),dict(broute=lambda:A.fawn(True)),-.25)
+esp('ecureuil',1.5,'herbe',un(A.squirrel),dict(mange=lambda:A.squirrel('mange')),-.25); esp('chouette',1.15,'herbe',un(A.owl),dict(clin=lambda:A.owl('clin'),dort=lambda:A.owl('dort'),ailes=lambda:A.owl('ailes')),-.15,ombre=False)
 PL_=rotm(0,-1.35,0)
 esp('cane',1.35,'eau',un(A.duck),dict(plonge=lambda:B().joint(A.duck(),(.15,0,-.14),1,PL_)),.1,-.04); esp('caneton',.97,'eau',un(lambda:A.duck(adulte=False)),rz=.2,z=-.02); esp('grenouille',.92,'eau',un(A.frog),dict(gonfle=lambda:A.frog('gonfle')),.25,.02,mouille=False)
 esp('porte',1.22,None,un(OF.porte_cabane)); esp('balancoire',1.22,None,un(OF.balancoire_),dict(ecureuil=lambda:OF.balancoire_().joint(A.squirrel(),(1.13,-.28,.62),.62,rotm(0,0,-.15))))
@@ -26,8 +26,8 @@ esp('tortue',1.7,'eau',un(A.turtle),dict(rentree=lambda:A.turtle('rentree')),.25
 for i,(a,b_) in enumerate((('#ff8a1f','#ffffff'),('#ffd23a','#46b3ff'),('#ff6f91','#ffe37a'),('#7d8bff','#ffffff'))): esp(f'poisson{i}',1.15,'eau',un(lambda a=a,b_=b_:A.fish(a,b_)),z=.01)
 for i,(q,rz) in enumerate(((('#ffffff','#ff5a5f','#e8433f'),.15),(('#fff2c9','#46b3ff','#3d8fe8'),-.2))): esp(f'voilier{i}',1.0,'eau',un(lambda q=q:OM.boat(*q)),dict(vent=lambda q=q:OM.boat(*q,vent=.22)),rz)
 esp('pirate',1.12,'eau',un(OM.pirate),rz=.12,z=-.02); esp('coffre',1.35,'sable',un(OM.chest),dict(ferme=lambda:OM.chest(True)))
-for i in(0,1): esp(f'vache{i}',1.25,'herbe',dict(corps=lambda i=i:A.cow(i,False),cloche=A.cloche_vache))
-esp('mouton',1.5,'herbe',un(A.sheep)); esp('bouquetin',1.32,'herbe',un(A.ibex)); esp('marmotte',1.55,'herbe',un(A.marmot),dict(bras=lambda:A.marmot('bras'))); esp('aigle',1.5,'neige',un(A.eagle),dict(bas=lambda:A.eagle(-.42),haut=lambda:A.eagle(.30)),1.05,1.0)
+for i in(0,1): esp(f'vache{i}',1.25,'herbe',dict(corps=lambda i=i:A.cow(i,False),cloche=A.cloche_vache),dict(broute=lambda i=i:A.cow(i,True,True)))
+esp('mouton',1.5,'herbe',un(A.sheep),dict(broute=lambda:A.sheep(broute=True))); esp('bouquetin',1.32,'herbe',un(A.ibex)); esp('marmotte',1.55,'herbe',un(A.marmot),dict(bras=lambda:A.marmot('bras'))); esp('aigle',1.5,'neige',un(A.eagle),dict(bas=lambda:A.eagle(-.42),haut=lambda:A.eagle(.30)),1.05,1.0)
 esp('bonhomme',1.2,'neige',dict(corps=lambda:A.snowman(('corps',)),tete=lambda:A.snowman(('tete',)),chapeau=lambda:A.snowman(('chapeau',)))); esp('chalet',1.12,None,un(OT.porte_chalet)); esp('refuge',.98,None,un(lambda:OT.porte_chalet(True)))
 esp('luge',1.35,'neige',un(OT.sled),dict(lapin=lambda:OT.sled().joint(A.rabbit(),(.06,0,.19),.80,rotm(0,0,-.75))),.62)
 for i,c in enumerate(('#46a6ff','#ff6b6b','#ffb02e')): esp(f'oiseau{i}',1.35,None,un(lambda c=c:A.bird(c)),dict(bas=lambda c=c:A.bird(c,'bas')),face=(0,.3))
@@ -84,7 +84,7 @@ for k,e in E.items():
     if e['ombre']:
         L=sum([pose(f(),dict(e,mouille=False),n) for n,f in e['couches'].items()],[]); bpy.context.view_layer.update(); bx=boite(L)
         for o in L: o.visible_camera=False
-        att.hide_render=False; sol.hide_render=True; g=90 if e['z']>.5 else 34; cadre=lambda bx:(bx[0]-6,bx[1]+g,bx[2]-6,bx[3]+g+60*(e['z']>.5)); cliche(f'{k}-ombre',cadre(bx),True)
+        att.hide_render=False; sol.hide_render=True; g=90 if e['z']>.5 else 64; cadre=lambda bx:(bx[0]-6,bx[1]+g,bx[2]-6,bx[3]+g+60*(e['z']>.5)); cliche(f'{k}-ombre',cadre(bx),True)
         # animal retourné : la lumière vient toujours du même côté, son ombre n'est donc pas l'image en miroir
         from mathutils import Matrix
         p=Vector(w(X0,Y0)); mir=Matrix.Translation(p)@Matrix.Diagonal((-1,1,1,1))@Matrix.Translation(-p)

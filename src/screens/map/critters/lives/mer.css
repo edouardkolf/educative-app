@@ -1,0 +1,71 @@
+/* La mer, vue de dessus. États posés par mer.ts (`data-mood`) : « sous » la surface (vu à travers l'eau), au « fond » (disparaît),
+   « saut » (traverse la surface : pas de fondu). Une surprise ramène toujours à la surface, en couleur. */
+.critter:is([data-critter^='poisson'], [data-critter='dauphin'], [data-critter='baleine'], [data-critter='tortue'], [data-critter='poulpe'])
+  :is(.critter__life, .critter__clip, .critter__kid-move > .critter__layer, .critter__shadow .critter__img) {
+  transition: opacity 1.3s ease-in-out;
+}
+
+.critter[data-mood='saut'] :is(.critter__life, .critter__clip, .critter__shadow .critter__img) {
+  transition: none !important;
+}
+
+.critter[data-act][data-mood] :is(.critter__life, .critter__clip, .critter__kid-move > .critter__layer, .critter__shadow .critter__img) {
+  transition-duration: 0.2s !important;
+}
+
+.critter:is([data-mood='fond'], [data-mood='sous']):not([data-act]) .critter__shadow .critter__img,
+.critter[data-mood='fond']:not([data-act]) .critter__life {
+  opacity: 0;
+}
+
+/* Laisser voir la mer au travers suffit à bleuir et à adoucir. */
+.critter:is([data-mood='sous'], [data-mood='fond']):not([data-act]) :is(.critter__clip, .critter__kid-move > .critter__layer) {
+  opacity: 0.55;
+}
+
+.critter[data-critter^='poisson']:not([data-act]) .critter__kid-move > .critter__layer {
+  opacity: 0.78;
+}
+
+/* Déjà invisible : la silhouette prend tout de suite l'aspect qu'elle aura en remontant. */
+.critter[data-mood='fond']:not([data-act]) :is(.critter__clip, .critter__shadow .critter__img) {
+  transition: none !important;
+}
+
+/* Les gros nageurs ne sont plus que des ombres. */
+.critter:is([data-critter='dauphin'], [data-critter='baleine']):is([data-mood='sous'], [data-mood='fond']):not([data-act]) .critter__clip {
+  opacity: 0.38;
+}
+
+.critter[data-critter='dauphin']:is([data-mood='sous'], [data-mood='fond']):not([data-act]) .critter__layer {
+  filter: brightness(0.45);
+}
+
+/* Après une surprise, le dauphin s'efface d'abord, et n'est assombri qu'une fois sous l'eau (le filtre ne s'anime pas). */
+.critter[data-critter='dauphin']:not([data-act]) .critter__layer {
+  transition: filter 0s 0.35s, scale 0.3s ease-out;
+}
+
+.critter[data-critter='dauphin']:not([data-mood='saut']) :is(.critter__clip, .critter__shadow .critter__img) {
+  transition-duration: 0.35s;
+}
+
+/* Le souffle de la baleine et la gerbe du dauphin ne sont là que pendant une surprise (sinon, mer.ts les dessine quand il faut). */
+:is([data-sprite='baleine-jet'], [data-sprite='dauphin-gerbe']).critter__layer {
+  scale: 1 0;
+  transform-origin: 50% 100%;
+  transition: scale 0.3s ease-out;
+}
+
+.critter[data-act] :is([data-sprite='baleine-jet'], [data-sprite='dauphin-gerbe']).critter__layer {
+  scale: 1 1;
+}
+
+/* Un bateau vire de bord, le crabe s'enterre : l'ombre s'efface, puis revient. */
+.critter:is([data-critter^='voilier'], [data-critter='pirate'], [data-critter='crabe']) .critter__shadow .critter__img {
+  transition: opacity 0.5s ease-in-out;
+}
+
+.critter:is([data-mood='vire'], [data-mood='sable']):not([data-act]) .critter__shadow .critter__img {
+  opacity: 0;
+}

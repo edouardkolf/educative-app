@@ -56,7 +56,7 @@ for i in range(int(15*M.k)):
     if p:
         k=r.integers(4); fl=r.random()<.5; banc=[]; m_=[(0,0),(19,9),(-15,13)][:r.integers(1,4)]
         for dx,dy in m_:
-            x,y=p[0]+dx,p[1]+dy-5; s=1.05+.25*r.random(); r.normal(); banc.append([dx,dy-5,round(s/1.15,3)]); o=w(x,y,-.02); rd=B(); rd.tube([(o[0]+math.cos(a)*.27*s,o[1]+math.sin(a)*.16*s,-.022) for a in np.linspace(.5,5.8,26)],[.002+.010*math.sin(math.pi*q/25) for q in range(26)],'#d9f3ff',5); put(rd.mesh('rond',M.MAT))
+            x,y=p[0]+dx,p[1]+dy-5; s=1.05+.25*r.random(); r.normal(); banc.append([dx,dy-5,round(s/1.15,3)])
         vivant(f'poisson{k}',*p,1,fl,banc=banc)
 PT=[(crab().mesh('c',M.MAT),1.4,17),(starfish().mesh('s',M.MAT),1.15,10),(shell().mesh('h',M.MAT),1.1,8),(starfish('#ff6f91').mesh('s',M.MAT),.95,9),(shell('#ffd9a0').mesh('h',M.MAT),1.0,8)]
 for i in range(int(24*M.k)):

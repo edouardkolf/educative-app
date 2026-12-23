@@ -31,5 +31,11 @@ export function startLives(layer: HTMLElement): () => void {
     void actor.run(life);
   }), { root: scrollerOf(layer), rootMargin: '220px 400px' });
   roots.forEach((r) => observer.observe(r));
-  return () => { observer.disconnect(); roots.forEach(stop); };
+  // Papillons, lucioles, reflets (MapLife) : une tranche de décor est plus haute que l'écran, on arrête ceux qu'on ne voit pas.
+  const sparks = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute('data-off', !isIntersecting)), {
+    root: scrollerOf(layer),
+    rootMargin: '120px',
+  });
+  layer.parentElement?.querySelectorAll('.map-life').forEach((el) => sparks.observe(el));
+  return () => { observer.disconnect(); sparks.disconnect(); roots.forEach(stop); };
 }

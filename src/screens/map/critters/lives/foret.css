@@ -1,0 +1,4 @@
+/* Forêt : les canetons nagent derrière leur mère, elle passe devant eux quand la file tourne sur la mare. */
+.critter[data-critter='cane'] .critter__kid {
+  z-index: -1;
+}

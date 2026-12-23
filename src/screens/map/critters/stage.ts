@@ -88,6 +88,7 @@ export class Stage {
     const n = Math.max(2, Math.ceil(this.d * FRAMES_PER_SECOND));
     const frames: Keyframe[] = [];
     let last: number | undefined;
+    let side = 1;
     for (let i = 0; i <= n; i += 1) {
       const f = motion((i / n) * this.d);
       const frame: Keyframe = { offset: i / n, transform: transformOf(f) };
@@ -95,6 +96,9 @@ export class Stage {
       if (f.hue !== undefined) frame.filter = `hue-rotate(${f.hue.toFixed(0)}deg)`;
       // Une pose qui apparaît remplace l'autre d'un coup : pas de fondu, qui laisserait voir le fond.
       if (last !== undefined && f.o !== undefined && Math.abs(f.o - last) > 0.9) frames.push({ ...frame, opacity: last });
+      // Un demi-tour change de côté d'un coup : passer par une largeur nulle le ferait disparaître une image.
+      if (i > 0 && (f.sx ?? 1) * side < 0) frames.push({ ...frame, transform: transformOf({ ...f, sx: -(f.sx ?? 1) }) });
+      side = (f.sx ?? 1) < 0 ? -1 : 1;
       frames.push(frame);
       last = f.o;
     }

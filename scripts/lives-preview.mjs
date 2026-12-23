@@ -13,7 +13,7 @@ const only = option('only', '').split(',').filter(Boolean);
 mkdirSync(outDir, { recursive: true });
 const critters = JSON.parse(readFileSync('src/screens/map/decor/vivants.json', 'utf8'));
 const chosen = critters.map((c, i) => ({ ...c, i })).filter((c) => only.length === 0 || only.some((o) => o === String(c.i) || o === c.k || o === c.k.replace(/\d$/, '')));
-const server = await createServer({ server: { port: 5300 + Math.floor(Math.random() * 2000) }, logLevel: 'error' });
+const server = await createServer({ server: { port: 5300 + Math.floor(Math.random() * 2000), hmr: false, watch: null }, logLevel: 'error' });
 await server.listen();
 const chrome = '/usr/bin/google-chrome';
 const browser = await chromium.launch(existsSync(chrome) ? { executablePath: chrome, args: ['--no-sandbox'] } : {});
