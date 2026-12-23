@@ -16,6 +16,7 @@ Petits Lecteurs), chacune sur son tracé.
 | `nuage_frontiere.py` | La mer de nuages, dessinée à l'identique par la montagne et le ciel |
 | `fonds.py` | Fonds d'écran des mondes (`src/screens/map/fonds/`) |
 | `vivants.py` | Les animaux et objets qu'on peut toucher, rendus à part : calques, poses, ombres, accessoires |
+| `cachettes.py` | Où chaque animal peut se promener et se cacher, et les morceaux de décor à reposer devant lui |
 | `assemble.py` | Fond les raccords, découpe la carte, écrit `decor.json` et `vivants.json` (qui est où) |
 | `planche.py` | Planche-contact des animaux : `python3 planche.py [--sortie=…] [fox owl …]` (30 s) |
 
@@ -40,6 +41,15 @@ mettre à jour `trace/` et refaire le rendu.
 
 Ils ne sont pas peints dans le décor : le monde appelle `vivant('lapin', x, y, échelle, retourné)`, qui note seulement la
 place. L'app pose par-dessus l'image rendue par `vivants.py` et joue l'un des deux gestes de `src/screens/map/critters/acts.ts`.
+
+## Promenades et cachettes
+
+À refaire après chaque nouveau décor, une fois `assemble.py` passé (≈ 2 min par app) :
+
+```
+for m in foret mer montagne nuages; do python3 $m.py petits-malins --ids; done     # numéro de chaque objet, 5 s par tranche
+python3 cachettes.py petits-malins <src/screens/map de l'app>                      # caches/lieux.json + morceaux de décor
+```
 
 ## Ajouter ou retoucher un animal
 

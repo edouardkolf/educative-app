@@ -14,7 +14,9 @@ mondes et aux deux apps.
 4. **Des surprises à découvrir** (PM, 22/12/2026) : chaque animal et chaque objet (bateaux, portes, ballons…) joue au
    hasard l'un de ses deux gestes quand on le touche. **Aucun son**, ni bruit ni voix. **Rien ne le signale** :
    ni scintillement, ni aide ; c'est à l'enfant de trouver.
-5. **Le niveau à jouer se voit en premier** : halo doré, alors que les niveaux verrouillés sont en pierre grise.
+5. **Les animaux vivent en permanence** (PM, 23/12/2026) : ils respirent, se promènent, et ne sont pas toujours à l'écran :
+   derrière un arbre, sous la mer, hors du cadre. Rien ne flotte sans raison (un dauphin saute puis replonge).
+6. **Le niveau à jouer se voit en premier** : halo doré, alors que les niveaux verrouillés sont en pierre grise.
 
 ## Architecture
 
@@ -29,6 +31,10 @@ mondes et aux deux apps.
   (calques, poses, ombres, accessoires), `acts.ts` leurs gestes (74), `stage.ts` les joue (Web Animations, `transform` et
   `opacity`). Un seul geste à la fois par animal. Ils sont **sous** les médaillons : un niveau touché reste prioritaire.
   « Réduire les animations » : rien ne bouge.
+- `critters/lives/` : la vie permanente, un fichier par monde ; `actor.ts` : ce qu'un animal sait faire (rester, aller, se cacher).
+  `director.ts` ne fait vivre que les animaux proches de l'écran. Un toucher coupe la scène, joue la surprise, puis la vie reprend.
+  `caches/lieux.json` (art/carte/cachettes.py) : promenades sûres, cachettes et sorties de chaque animal, avec le morceau de
+  décor à reposer devant lui quand il passe derrière un arbre. « Réduire les animations » : rien ne bouge.
 - `WorldBackdrop.tsx` + `fonds/` : fonds d'écran des mondes, sous un voile blanc.
 
 ## Conséquences à connaître
@@ -40,4 +46,5 @@ mondes et aux deux apps.
 
 - `npx vitest run src/screens/map`
 - `npm run preview:map -- <dossier> [--width=360]`
+- `npm run preview:lives -- <dossier> --only=lapin,16` : la vie d'un animal, à intervalles réguliers, sur la vraie carte
 - `npm run preview:critters -- <dossier> [--only=lapin,porte]` : chaque geste figé à huit instants

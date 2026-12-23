@@ -2,6 +2,7 @@
 // Un geste décrit chaque pièce comme une fonction du temps (en secondes) ; la scène en tire des images clés
 // (transform et opacity seulement, jouées par le navigateur), puis remet tout en place.
 // Unités : pixels de la carte à sa largeur de référence. L'origine est le point posé au sol, y vers le bas.
+import { clock } from './clock';
 import { imageOf } from './images';
 
 /** État d'une pièce à un instant : décalage, hauteur au-dessus du sol, rotation (degrés), échelles, opacité, teinte. */
@@ -67,6 +68,7 @@ export class Stage {
   private moved: Motion = () => ({});
   /** Sens de la lumière dans le repère de l'animal : à l'envers s'il est retourné. */
   private readonly light: 1 | -1;
+  private cut: (() => void) | null = null;
   private shade: ((t: number) => number) | null = null;
 
   constructor(
@@ -86,6 +88,7 @@ export class Stage {
     const n = Math.max(2, Math.ceil(this.d * FRAMES_PER_SECOND));
     const frames: Keyframe[] = [];
     let last: number | undefined;
+    let side = 1;
     for (let i = 0; i <= n; i += 1) {
       const f = motion((i / n) * this.d);
       const frame: Keyframe = { offset: i / n, transform: transformOf(f) };
@@ -93,6 +96,9 @@ export class Stage {
       if (f.hue !== undefined) frame.filter = `hue-rotate(${f.hue.toFixed(0)}deg)`;
       // Une pose qui apparaît remplace l'autre d'un coup : pas de fondu, qui laisserait voir le fond.
       if (last !== undefined && f.o !== undefined && Math.abs(f.o - last) > 0.9) frames.push({ ...frame, opacity: last });
+      // Un demi-tour change de côté d'un coup : passer par une largeur nulle le ferait disparaître une image.
+      if (i > 0 && (f.sx ?? 1) * side < 0) frames.push({ ...frame, transform: transformOf({ ...f, sx: -(f.sx ?? 1) }) });
+      side = (f.sx ?? 1) < 0 ? -1 : 1;
       frames.push(frame);
       last = f.o;
     }
@@ -248,17 +254,31 @@ export class Stage {
     });
   }
 
-  /** Images prêtes (au plus 400 ms d'attente), puis tout part ensemble. Se résout quand tout est remis en place. */
-  async run(): Promise<void> {
+  /**
+   * Images prêtes (au plus 400 ms d'attente), puis tout part ensemble, `times` fois de suite (Infinity : jusqu'à `stop`).
+   * Se résout quand tout est remis en place.
+   */
+  async run(times = 1): Promise<void> {
     this.settle();
+    const cut = new Promise<void>((resolve) => { this.cut = resolve; });
     try {
       const images = this.added.flatMap((el) => (el instanceof HTMLImageElement ? [el] : [...el.querySelectorAll('img')]));
-      await Promise.race([Promise.all(images.map((i) => i.decode().catch(() => undefined))), new Promise((r) => setTimeout(r, 400))]);
-      this.animations.forEach((a) => a.play());
-      await Promise.all(this.animations.map((a) => a.finished.catch(() => undefined)));
+      if (images.length > 0) await Promise.race([cut, Promise.all(images.map((i) => i.decode().catch(() => undefined))), new Promise((r) => setTimeout(r, 400))]);
+      this.animations.forEach((a) => {
+        a.effect?.updateTiming({ iterations: times });
+        a.playbackRate = clock.rate;
+        a.play();
+      });
+      await Promise.race([cut, Promise.all(this.animations.map((a) => a.finished.catch(() => undefined)))]);
     } finally {
       this.clear();
     }
+  }
+
+  /** Coupe court : tout revient en place tout de suite. */
+  stop(): void {
+    this.cut?.();
+    this.clear();
   }
 
   /** Fige le geste à un instant (planches de contrôle). */
@@ -268,8 +288,8 @@ export class Stage {
   }
 
   clear(): void {
-    this.animations.forEach((a) => a.cancel());
-    this.added.forEach((el) => el.remove());
-    this.restore.forEach((f) => f());
+    this.animations.splice(0).forEach((a) => a.cancel());
+    this.added.splice(0).forEach((el) => el.remove());
+    this.restore.splice(0).forEach((f) => f());
   }
 }

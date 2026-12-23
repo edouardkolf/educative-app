@@ -1,0 +1,33 @@
+/* Le ciel flotte sans arrêt : balancements lents, à des rythmes tous différents pour que rien ne bouge ensemble.
+   `translate`, `rotate` et `scale` s'ajoutent au `transform` des scènes (stage.ts) : ni à-coup, ni reprise à zéro quand on touche.
+   Actif seulement quand le scénario tourne (`data-mood`), donc près de l'écran. */
+@keyframes ciel-flotte { from { translate: 0 var(--bas, 3px); } to { translate: 0 var(--haut, -5px); } }
+@keyframes ciel-penche { from { rotate: calc(var(--angle, 2deg) * -1); } to { rotate: var(--angle, 2deg); } }
+@keyframes ciel-tourne { to { rotate: 360deg; } }
+@keyframes ciel-respire { from { scale: 1; } to { scale: 1.025; } }
+@keyframes ciel-derive { from { translate: -3px 0; } to { translate: 5px 1px; } }
+@keyframes ciel-queue { 0% { rotate: -11deg; } 30% { rotate: 7deg; } 55% { rotate: -4deg; } 100% { rotate: 12deg; } }
+
+.critter[data-critter^='ballon'][data-mood] .critter__flip { animation: ciel-flotte 3.7s ease-in-out infinite alternate; }
+.critter[data-critter^='ballon'][data-mood] .critter__clip { transform-origin: 0 -80px; animation: ciel-penche 2.9s ease-in-out infinite alternate; --angle: 1.6deg; }
+.critter[data-critter='ballon1'][data-mood] .critter__flip { animation-duration: 3.1s; }
+.critter[data-critter='ballon1'][data-mood] .critter__clip { animation-duration: 3.4s; }
+.critter[data-critter='ballon2'][data-mood] .critter__flip { animation-duration: 4.3s; }
+
+.critter[data-critter='fusee'][data-mood] .critter__flip { animation: ciel-flotte 2.3s ease-in-out infinite alternate; }
+.critter[data-critter='fusee'][data-mood] .critter__clip { transform-origin: 6px -20px; animation: ciel-penche 3.3s ease-in-out infinite alternate; --angle: 1.8deg; }
+
+.critter[data-critter='lune'][data-mood] .critter__clip { transform-origin: -18px 0; animation: ciel-penche 4.7s ease-in-out infinite alternate; --angle: 2.4deg; }
+
+.critter[data-critter='soleil'][data-mood] [data-sprite='soleil-rayons'] { transform-origin: 75.4px 75.5px; animation: ciel-tourne 110s linear infinite; }
+.critter[data-critter='soleil'][data-mood] .critter__move { animation: ciel-respire 2.6s ease-in-out infinite alternate; }
+.critter[data-critter='soleil'][data-mood] .critter__kid { animation: ciel-derive 5.3s ease-in-out infinite alternate; }
+/* Couché derrière son nuage, le soleil ne répond pas au doigt. */
+.critter[data-critter='soleil'][data-mood='couche'] .critter__hit { pointer-events: none; }
+
+.critter[data-critter='cerfvolant'][data-mood] .critter__flip { animation: ciel-flotte 1.7s ease-in-out infinite alternate; }
+.critter[data-critter='cerfvolant'][data-mood] .critter__clip { animation: ciel-penche 2.1s ease-in-out infinite alternate; --angle: 4deg; }
+.critter[data-critter='cerfvolant'][data-mood] [data-sprite='cerfvolant-queue'] { transform-origin: 3.5px -1.6px; animation: ciel-queue 1.5s ease-in-out infinite alternate; }
+
+/* Bourrelet de nuage qui s'ouvre sous la licorne : la teinte mauve du ciel de nuit. */
+.critter__img--nuit { filter: brightness(0.66) sepia(0.7) hue-rotate(196deg) saturate(2.7); }

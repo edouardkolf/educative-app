@@ -6,9 +6,11 @@ import { MapScenery } from '../../src/screens/map/MapScenery';
 import { WorldBackdrop } from '../../src/screens/map/WorldBackdrop';
 import { DECOR } from '../../src/screens/map/decor';
 import { MAP_WIDTH, WORLD_ORDER, mapScale, nodePosition, nodeSizeAt, trackHeightFor } from '../../src/screens/map/layout';
+import { clock } from '../../src/screens/map/critters/clock';
 import { Icon } from '../../src/ui/icons/Icon';
 
 const params = new URLSearchParams(location.search);
+clock.rate = Number(params.get('rate') ?? 1);
 const width = Number(params.get('width') ?? 412);
 
 function Map() {

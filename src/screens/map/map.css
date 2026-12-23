@@ -89,6 +89,12 @@
   animation: map-life-twinkle calc(2.6s * var(--speed)) ease-in-out calc(1s * var(--late)) infinite alternate;
 }
 
+/* Hors de l'écran (critters/director.ts). */
+.map-life[data-off],
+.map-life[data-off] * {
+  animation: none;
+}
+
 @keyframes map-life-firefly {
   0% { opacity: 0; transform: none; }
   35% { opacity: 1; }
