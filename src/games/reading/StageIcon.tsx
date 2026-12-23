@@ -1,4 +1,5 @@
 // Pictos des cinq étapes (LECTURE.md §2) : gonflés en pâte à modeler (sources SVG dans art/).
+// L'oreille et la bouche sont dessinées avec leur modelé (dégradés) : leur SVG est rendu tel quel en 224 px, sans `gonfle.py`.
 // 1 oreille, 2 bouche qui chante, 3 lettre et serpentin de son, 4 lettre et éclair, 5 livre ouvert.
 import bouche from './art/bouche.webp';
 import eclair from './art/eclair.webp';

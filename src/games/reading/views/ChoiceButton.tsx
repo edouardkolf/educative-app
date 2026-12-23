@@ -1,4 +1,4 @@
-// Bouton de choix partagé par les vues : porte data-choice et traduit les états (faux, juste, relance…) en classes.
+// Bouton de choix partagé par les vues : porte data-choice et traduit les états (faux, juste…) en classes.
 import type { ComponentChildren } from "preact";
 import type { ChoiceFlags } from "./logic";
 
@@ -23,7 +23,6 @@ export function ChoiceButton({
   const classes = ["relief", "rv-choice", `rv-tone-${index % 3}`];
   if (flags.wrong) classes.push("rv-choice--wrong");
   if (flags.correct) classes.push("rv-choice--correct");
-  if (flags.hint) classes.push("rv-choice--hint");
   if (flags.spoken) classes.push("rv-choice--spoken");
   if (flags.waiting) classes.push("rv-choice--waiting");
   if (flags.off) classes.push("rv-choice--off");

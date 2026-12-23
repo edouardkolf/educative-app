@@ -139,7 +139,6 @@ export interface AttemptInfo {
   chosen: string;
   /** Appuis sur le haut-parleur avant cette première tentative. */
   replays: number;
-  hinted: boolean;
   retry: boolean;
   /** Instant où les choix sont devenus tapables (fin de la consigne), en ms. */
   readyAt: number;
@@ -157,7 +156,7 @@ export function buildAnswer(info: AttemptInfo): ReadingAnswer {
     chosen: correct ? null : chosen,
     choiceCount: question.game === 'syllable-drum' ? DRUM_CHOICE_COUNT : question.choices.length,
     replays: info.replays,
-    hinted: info.hinted,
+    hinted: false,
     retry: info.retry,
     ms: Math.max(0, Math.round(info.now - info.readyAt)),
     at: info.now,

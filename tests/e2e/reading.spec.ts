@@ -390,3 +390,38 @@ test('étape de départ 5 : mot mystère, lettre rare, puis jumelles', async ({ 
   expect(await playCurrent(page, 'letter-sound', 8)).toBe('sound-k');
   expect(await playCurrent(page, 'letter-twins', 8)).toBe('twins-1');
 });
+
+// ==================== Relance : la voix répète, rien ne montre la réponse (§2) ====================
+
+for (const stage of [1, 3, 5] as const) {
+  test(`étape ${stage} : après 9 s sans réponse, la voix répète mais aucun choix ne se distingue`, async ({ page }) => {
+    test.slow();
+    await installFakeVoice(page, 'fr');
+    await onboardMs(page, 'Alice', stage);
+    await chooseProfile(page, 'Alice');
+    await openReading(page);
+    // Le premier essai d'un jeu est un exemple guidé (la main montre) : on le passe.
+    await startCurrentLevel(page);
+    await answerCurrent(page);
+    const session = page.getByTestId('reading-session');
+    await expect(session.locator('.rv-choice--correct, .rv-drum--correct')).toHaveCount(0);
+    await expect(session.locator('[data-choice]:not([data-choice="drum-ok"])').first()).toHaveAttribute('aria-disabled', 'false');
+    await page.waitForTimeout(800);
+    // Photo des choix : classes (sans la teinte) et animations sans fin en cours dans le jeu.
+    const look = () =>
+      session.evaluate((root) => ({
+        classes: [...root.querySelectorAll('.rv *')].map((el) => el.getAttribute('class')),
+        loops: [...root.querySelectorAll('.rv *')].flatMap((el) => el.getAnimations()).filter((a) => a.playState === 'running').length,
+      }));
+    const before = await look();
+    const spoken = (await spokenTexts(page)).length;
+    const seen: unknown[] = [];
+    for (let i = 0; i < 26; i += 1) {
+      await page.waitForTimeout(500);
+      seen.push(await look());
+    }
+    for (const now of seen) expect(now).toEqual(before);
+    expect(before.loops).toBe(0);
+    if (stage !== 5) expect((await spokenTexts(page)).length).toBeGreaterThan(spoken);
+  });
+}

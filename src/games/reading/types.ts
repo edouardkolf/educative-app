@@ -186,7 +186,10 @@ export interface ReadingAnswer {
   choiceCount: number;
   /** Appuis sur le haut-parleur avant la première tentative. */
   replays: number;
-  /** La relance (bonne réponse qui clignote) s'est déclenchée avant la première tentative. */
+  /**
+   * La bonne réponse clignotait déjà quand l'enfant a répondu. Aide supprimée en décembre 2026 : toujours `false` depuis,
+   * gardé pour relire les anciennes séances.
+   */
   hinted: boolean;
   /** Question reposée après une erreur dans la même séance : ne compte pas dans la maîtrise. */
   retry: boolean;
@@ -204,8 +207,6 @@ export interface ReadingViewProps {
   wrongChoices: readonly string[];
   /** Bonne réponse donnée : la vue fête et n'accepte plus rien. */
   solved: boolean;
-  /** Relance : ce choix clignote doucement (ou null). Pour le tambour : le tambour pulse `answer` fois. */
-  hintChoice: string | null;
   /** Choix en cours d'énumération par la voix (mis en avant), ou null. */
   spokenChoice: string | null;
   /** Exemple guidé : seul le bon choix réagit. */

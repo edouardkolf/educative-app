@@ -8,39 +8,17 @@ import { PictureCard } from "./PictureCard";
 import {
   addTap,
   DRUM_MAX_TAPS,
-  drumPulseTimes,
 } from "./logic";
 
 export function SyllableDrumView(props: ReadingViewProps) {
-  const { question, wrongChoices, solved, hintChoice, disabled, guided } = props;
+  const { question, wrongChoices, solved, disabled, guided } = props;
   const [taps, setTaps] = useState(0);
   const [bounce, setBounce] = useState(0);
-  const [pulseKey, setPulseKey] = useState(0);
-  const [ring, setRing] = useState(false);
 
   // Nouvelle question ou erreur : les points s'effacent, on recommence.
   useEffect(() => {
     setTaps(0);
   }, [question, wrongChoices.length]);
-
-  // Relance : le tambour pulse `answer` fois en rythme.
-  useEffect(() => {
-    if (hintChoice === null || solved) {
-      setRing(false);
-      return;
-    }
-    const timers: number[] = [];
-    drumPulseTimes(question.answer).forEach((at) => {
-      timers.push(
-        window.setTimeout(() => {
-          setPulseKey((k) => k + 1);
-          setRing(true);
-          timers.push(window.setTimeout(() => setRing(false), 380));
-        }, at),
-      );
-    });
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [hintChoice, solved, question]);
 
   const inert = solved || disabled;
   const shown = solved
@@ -66,7 +44,6 @@ export function SyllableDrumView(props: ReadingViewProps) {
   const classes = ["rv-drum"];
   if (solved) classes.push("rv-drum--correct");
   if (disabled && !solved) classes.push("rv-drum--waiting");
-  if (ring) classes.push("rv-drum--ring");
 
   return (
     <div class="rv rv-drum-view" data-game="syllable-drum" data-taps={shown}>
@@ -85,9 +62,9 @@ export function SyllableDrumView(props: ReadingViewProps) {
         onClick={hit}
       >
         <span
-          key={`${bounce}-${pulseKey}`}
+          key={bounce}
           class={
-            bounce > 0 || pulseKey > 0
+            bounce > 0
               ? "rv-drum-skin-wrap rv-drum-skin-wrap--hit"
               : "rv-drum-skin-wrap"
           }

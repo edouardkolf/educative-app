@@ -34,7 +34,7 @@ import type { ReadingAnswer, ReadingQuestion, ReadingSessionPlan, ReadingViewPro
 
 /** Attente maximale de la voix avant d'activer les choix (LECTURE.md §11). */
 export const ACTIVATE_MAX_MS = 6000;
-/** Relance : délai sans tentative après la fin de la consigne. */
+/** Relance : délai sans tentative avant que la voix répète. Elle ne montre jamais la réponse (LECTURE.md §2). */
 export const HINT_AFTER_MS = 9000;
 /** Pause minimale après une bonne réponse avant la question suivante. */
 export const SOLVED_PAUSE_MS = 900;
@@ -51,7 +51,8 @@ interface RecordSlot {
 interface TurnState {
   attempted: boolean;
   solved: boolean;
-  hinted: boolean;
+  /** La relance parlée a déjà eu lieu (une seule par question). */
+  reminded: boolean;
   guided: boolean;
   retry: boolean;
   activated: boolean;
@@ -63,7 +64,7 @@ interface TurnState {
 const NEW_TURN: TurnState = {
   attempted: false,
   solved: false,
-  hinted: false,
+  reminded: false,
   guided: false,
   retry: false,
   activated: false,
@@ -113,7 +114,6 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
   const [turn, setTurn] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
-  const [hint, setHint] = useState<string | null>(null);
   const [spoken, setSpoken] = useState<string | null>(null);
   const [disabled, setDisabled] = useState(true);
   const [guided, setGuided] = useState(() => isDemoTurn(flow));
@@ -291,7 +291,7 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
     clearHintTimer();
     const t = turnRef.current;
     if (!turnAlive(turnId) || !t.activated || t.attempted || t.solved) return;
-    if (t.hinted && !t.guided) return;
+    if (t.reminded && !t.guided) return;
     hintTimerRef.current = later(() => onHintTime(turnId), HINT_AFTER_MS);
   }
 
@@ -302,10 +302,7 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
     if (!turnAlive(turnId) || !q || t.attempted || t.solved) return;
     const speechId = ++speechIdRef.current;
     cancelSpeech();
-    if (!t.guided) {
-      t.hinted = true;
-      setHint(q.answer);
-    }
+    if (!t.guided) t.reminded = true;
     void say(q.prompt).then(() => {
       if (speechAlive(turnId, speechId)) armHint(turnId);
     });
@@ -323,7 +320,6 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
     cancelSpeech();
     setWrong([]);
     setSolved(false);
-    setHint(null);
     setSpoken(null);
     setDisabled(true);
     setGuided(demo);
@@ -357,7 +353,6 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
     const t = turnRef.current;
     t.solved = true;
     setSolved(true);
-    setHint(null);
     clearHintTimer();
     playSuccess();
     const praise = say(q.praise);
@@ -394,7 +389,6 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
         question: q,
         chosen: id,
         replays: t.replays,
-        hinted: t.hinted,
         retry: t.retry,
         readyAt: t.readyAt,
         now: Date.now(),
@@ -488,7 +482,6 @@ export function useQuestionFlow(opts: UseQuestionFlowOptions): QuestionFlow {
       : {
           wrongChoices: wrong,
           solved,
-          hintChoice: hint,
           spokenChoice: spoken,
           guided,
           disabled,
