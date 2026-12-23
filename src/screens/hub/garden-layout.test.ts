@@ -13,8 +13,8 @@ describe('jardin du hub', () => {
     expect(assignPlaces(['words', 'reading', 'robot'])).toEqual({ enseigne: 'words', centre: 'robot', est: 'reading' });
   });
   it('garde le fil à linge pour le dessin : aucun autre jeu n’y déborde', () => {
-    const ce1 = defaultGameIds('ce1');
-    expect(assignPlaces([...ce1, 'drawing'])?.est2).toBe('drawing');
+    expect(assignPlaces(defaultGameIds('ce1'))?.est2).toBe('drawing');
+    const ce1 = defaultGameIds('ce1').filter((id) => id !== 'drawing');
     expect(assignPlaces([...ce1, 'maze'])).toBeNull();
     expect(assignPlaces(ce1)?.est2).toBeUndefined();
   });

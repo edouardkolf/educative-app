@@ -198,13 +198,15 @@ Les réponses `retry: true` et les exemples guidés ne comptent jamais.
 - Séance de révision (`opts.stage`) : seulement les items de cette étape, aucun item nouveau.
 - `requeueAfterMiss` : la question ratée est reposée 2 à 4 places plus loin (ou en dernier), une fois au plus.
 
-## 6. Voix (`speech.ts`, `src/ui/voice.ts` inchangé)
+## 6. Voix (`speech.ts`, `src/ui/voice.ts`)
 
 - Sons : voyelles telles quelles (`a`, `i`, `o`, `u`, `é`, `ou`, `on`, `oi`), `e` → « eu » ; consonnes = consonne +
   « eu » (« leu », « meu », « peu »…), `c`/`k`/`q` → « queu », `g` → « gueu », `ch` → « cheu ». La synthèse lit « eu »
   de façon stable ; « re » ou « fe » seuls risqueraient d'être épelés.
 - Syllabes : toujours la syllabe entière (« la », « mi »), **jamais** deux sons enchaînés pour en fabriquer une.
   Prévoir une table d'exceptions `SYLLABLE_SPEECH` pour celles que la synthèse lit mal (sigles, mots outils).
+- **É et È seuls** : le téléphone les épelait « e accent aigu », « e accent grave » (retour du PM, 23/12/2026). `voice.ts`
+  (`speakable`) envoie à leur place un mot de même son, « et » et « haie ». Tout ce qui passe par ce module est couvert.
 - **Pas de « et »** entre deux sons : son, `pauseMs` 450, son, `pauseMs` 450, syllabe.
 - Débit `SOUND_RATE` 0,8 pour les sons, syllabes et mots ; consignes au débit par défaut du module voix.
 - Consignes : une phrase courte, tutoiement, vocabulaire d'une enfant de 4 ans.

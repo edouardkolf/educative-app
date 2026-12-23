@@ -159,6 +159,18 @@ function waitForVoices(synth: SpeechSynthesis, timeoutMs: number): Promise<Speec
   });
 }
 
+// ---------- Lettres accentuées ----------
+
+/** Homophones : un « é » isolé est épelé « e accent aigu » par la synthèse, alors que « et » se lit [e] et « haie » [ɛ]. */
+const ACCENTED_LETTERS: Readonly<Record<string, string>> = { é: 'et', è: 'haie', ê: 'haie' };
+
+/** Remplace é, è, ê isolés (capitales comprises) par un mot de même son ; dans un mot ou une syllabe, rien ne change. */
+export function speakable(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(/(^|[^\p{L}])([éèê])(?!\p{L})/giu, (_, before: string, letter: string) => before + ACCENTED_LETTERS[letter.toLowerCase()]);
+}
+
 // ---------- API ----------
 
 export async function checkVoice(timeoutMs = 2000): Promise<VoiceCheck> {
@@ -259,7 +271,7 @@ function speakNow(text: string, opts: { rate?: number }): Promise<SpeakResult> {
 
     let utterance: SpeechSynthesisUtterance;
     try {
-      utterance = new UtteranceCtor(text);
+      utterance = new UtteranceCtor(speakable(text));
     } catch {
       return Promise.resolve('failed');
     }

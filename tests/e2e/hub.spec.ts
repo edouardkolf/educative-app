@@ -90,20 +90,20 @@ test('hub MS : carte, coloriage, dessin, lecture, robot, memory, ranger et labyr
   await expect(profileCard(page, 'Alice')).toBeVisible();
 });
 
-// ==================== 2. Hub d'un enfant CE1 : carte + 6 jeux, grille de 3 colonnes ====================
+// ==================== 2. Hub d'un enfant CE1 : carte + 7 jeux ====================
 
-test('hub CE1 : carte, mots invariables, morpion, pendu et les trois jeux de logique, dans le jardin sans défiler', async ({
+test('hub CE1 : carte, mots invariables, dessin, morpion, pendu et les trois jeux de logique, dans le jardin sans défiler', async ({
   page,
 }) => {
   await onboardWithChild(page, 'Timéo', 'ce1');
   await chooseProfile(page, 'Timéo');
 
   const hub = page.getByTestId('hub');
-  for (const id of ['map', 'words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']) {
+  for (const id of ['map', 'words', 'drawing', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']) {
     await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
   }
   await expect(hub.getByTestId('hub-tile-coloring')).toHaveCount(0);
-  await expect(hub.locator('.garden-place')).toHaveCount(7);
+  await expect(hub.locator('.garden-place')).toHaveCount(8);
   await expect(hub.getByTestId('hub-tile-dictation')).toHaveCount(0); // dictée retirée le 30/11/2026
   await expect(hub).toHaveText(''); // toujours aucun texte visible
   // Chaque objet se touche : au moins 72 px, entièrement à l'écran, y compris sur le plus petit téléphone (JARDIN.md §3).

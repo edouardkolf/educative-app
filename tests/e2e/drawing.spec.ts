@@ -23,10 +23,7 @@ async function openDrawing(page: Page, track: 'ms' | 'ce1' = 'ms'): Promise<void
   }
   await page.getByTestId('add-child').click();
   await page.locator('input[name=name]').fill('Mila');
-  if (track === 'ce1') {
-    await page.locator('.pa-track-option', { hasText: 'CE1' }).click();
-    await page.getByTestId('game-toggle-drawing').click();
-  }
+  if (track === 'ce1') await page.locator('.pa-track-option', { hasText: 'CE1' }).click();
   await page.getByTestId('save-child').click();
   await page.getByTestId('back-to-game').click();
   await chooseProfile(page, 'Mila');
@@ -334,7 +331,7 @@ test('fin du temps de jeu : le geste en cours se termine, puis écran de fin ; l
   expect(await kept(page)).toEqual([1]);
 });
 
-test('en CE1, ajouté par le parent : sept jeux et la carte tiennent dans le jardin', async ({ page }) => {
+test('en CE1, sans rien régler : sept jeux et la carte tiennent dans le jardin', async ({ page }) => {
   await openDrawing(page, 'ce1');
   await stroke(page, [0.1, 0.3], [0.9, 0.3]);
   await backToHub(page);

@@ -8,8 +8,8 @@ describe('defaultGameIds', () => {
     expect(defaultGameIds('ms')).toEqual(['coloring', 'drawing', 'reading', 'robot', 'memory', 'order', 'maze']);
   });
 
-  it("'ce1' donne les mots invariables, le morpion, le pendu et les jeux de logique", () => {
-    expect(defaultGameIds('ce1')).toEqual(['words', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']);
+  it("'ce1' donne les mots invariables, le dessin, le morpion, le pendu et les jeux de logique", () => {
+    expect(defaultGameIds('ce1')).toEqual(['words', 'drawing', 'tictactoe', 'hangman', 'guess-number', 'code-breaker', 'robot']);
   });
 
   it('un parcours inconnu se replie sur le premier parcours (ms)', () => {
@@ -21,6 +21,7 @@ describe('visibleGameIds', () => {
   it('profile.games absent : le défaut du parcours', () => {
     expect(visibleGameIds({ trackId: 'ce1', games: undefined })).toEqual([
       'words',
+      'drawing',
       'tictactoe',
       'hangman',
       'guess-number',
